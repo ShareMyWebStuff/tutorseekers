@@ -1,0 +1,324 @@
+# TutorSeekers: foundation build plan
+
+You are building the foundations of TutorSeekers, a website that connects parents with tutors. Tutors will later run their lessons from it. This plan covers the foundations only.
+
+**Target repository:** `https://github.com/ShareMyWebStuff/tutorseekers`. All code, commits and branches go here and nowhere else. Every other repository named in this plan is read-only.
+
+## How to work
+
+1. Read this whole file before writing any code.
+2. Do **one phase at a time**, in order. Break the phase into a task list and work through it.
+3. At the end of a phase, run `npm run check` and the phase's "Done when" list. Fix anything that fails.
+4. Commit the phase to the `staging` branch, tick it off under **Progress**, and write a short summary: what was built, what was tested and what I need to do.
+5. **Stop and wait for me to say "next".**
+6. Ask me only if a decision is expensive to undo. Otherwise choose the simplest sensible option and record it under **Decisions**.
+7. Never push to `main`, run a production command or delete data unless I ask.
+8. Library APIs change. Check the current official documentation before using Next.js, Better Auth, Drizzle, React Email, shadcn or Railway infrastructure as code. If this plan disagrees with the docs about an API, follow the docs and tell me.
+
+## Progress
+
+- [ ] Phase 1: Project, tooling and theme
+- [ ] Phase 2: Database
+- [ ] Phase 3: GeoNames import
+- [ ] Phase 4: Authentication and emails
+- [ ] Phase 5: Step-by-step sign-up
+- [ ] Phase 6: Nearby places search
+- [ ] Phase 7: Railway and Cloudflare deployment
+- [ ] Phase 8: Final review
+
+## Decisions
+
+(Add to this list as you go.)
+
+## Stack
+
+| Job | Choice |
+|---|---|
+| App | Next.js (App Router), TypeScript strict, npm |
+| UI | shadcn/ui on its default Base UI, Tailwind CSS |
+| Database | PostgreSQL with PostGIS |
+| ORM | Drizzle, with SQL migrations |
+| Login | Better Auth with its admin plugin |
+| Email | Resend, with React Email templates |
+| Validation | Zod, shared by browser and server |
+| Tests | Vitest, plus Playwright for the main journeys |
+| Hosting | Railway |
+| File storage | Cloudflare R2 (set up now, used later) |
+
+## Reference repositories
+
+Read-only. Copy ideas, wording and assets, not architecture.
+
+1. `https://github.com/ShareMyWebStuff/tutorseekers-running-on-ecs`: the **main reference** for the logo, colours and sign-up fields. The code is on the branch `feature/1-create-mono-nextjs-express`; `main` only has a README. Paths below marked **[ecs]** start at `frontend/packages/frontend-uk/`.
+2. `https://github.com/ShareMyWebStuff/tutorseekers-co-uk`: a later version, used for what the first repo lacks: email wording and step-by-step form behaviour. Marked **[co-uk]**.
+
+3. `https://github.com/ShareMyWebStuff/template-geo-next-stripe`: the **GeoNames cleansing code**, in `apps/geo-data/`. Marked **[geo]**. Use it for Phase 3 only.
+
+If they disagree, follow the first. If you cannot open the first (it may be private), ask me for the files.
+
+**Do not bring across any AWS code or dependency.** That includes CDK, ECS, SES, S3 and every `@aws-sdk/*` package. Also leave behind MySQL, stored procedures, Express, Redux, NextUI, Pusher/soketi and the monorepo structure.
+
+## Folder structure
+
+```
+.railway/railway.ts
+.github/workflows/verify.yml     checks on pull requests
+.github/workflows/ship.yml       deploys staging and main
+public/                          logo
+src/app/                         pages
+src/components/
+src/db/                          schema and queries
+src/emails/                      React Email templates
+src/lib/                         auth, email, postcode logic
+drizzle/                         migrations
+data/subjects/                   CSV files for seeding
+scripts/seed.ts
+scripts/import-geonames.ts
+scripts/grant-admin.ts
+scripts/setup-buckets.ts
+tests/
+compose.yaml                     local PostGIS
+.env.example
+AGENTS.md
+CLAUDE.md                        contains only: @AGENTS.md
+PLAN.md                          this file
+```
+
+---
+
+## Phase 1: Project, tooling and theme
+
+- Create the Next.js app at the root of the target repository, which holds only this file. Keep `PLAN.md`. Create a `staging` branch from `main` and work there.
+- Set up Prettier, ESLint and strict TypeScript, with scripts `format`, `format:check`, `lint`, `typecheck`, `test`, and `check`, which runs all of the non-modifying ones.
+- Install shadcn and apply the theme below. Light mode only for now.
+- Copy the logo (`public/images/general/logo.png`) from **[ecs]**. Resize it for the web, as the original is 3059px wide.
+- Do not copy the old `favicon.ico`: it is the default Next.js triangle. Make a favicon and app icons from the logo's gold magnifying glass and graduation cap on a navy background.
+- The logo has pale cream lettering, so **always show it on navy**, including in emails. It is unreadable on white.
+- Build a header, a footer, a simple home page, and placeholder pages for the safeguarding policy, terms and privacy notice. Mark the placeholders clearly as drafts.
+- Write `AGENTS.md`: commands, folder structure, the working rules above and the security rules below. Keep it under 100 lines.
+
+Theme:
+
+```css
+/* Brand colours from [ecs] tailwind.config.ts */
+--navy: #1C4966;
+--navy-dark: #0E2443;
+--sky-light: #D2E6F3;
+--gold: #E6B25C;
+
+--background: #FFFFFF;
+--foreground: var(--navy-dark);
+--card: #FFFFFF;
+--card-foreground: var(--navy-dark);
+--primary: var(--navy);
+--primary-foreground: #FFFFFF;
+--secondary: var(--sky-light);
+--secondary-foreground: var(--navy-dark);
+--accent: var(--gold);
+--accent-foreground: var(--navy-dark);
+--muted: #E8EDF0;
+--border: #D2DBE0;
+--ring: var(--navy);
+--radius: 0.5rem;
+```
+
+- Header and footer: navy background, with the logo and white text.
+- Use gold for highlights and backgrounds, not for text on white, as it is too pale to read.
+- Choose the remaining tokens (muted text, input, destructive) to match. All text must meet WCAG AA contrast.
+
+**Done when:** `npm run check` and `npm run build` pass, and the home page works at 375px and 1440px wide.
+
+## Phase 2: Database
+
+- `compose.yaml` runs PostGIS locally. Scripts: `db:up`, `db:down`, `db:generate`, `db:migrate`, `db:seed`.
+- The first migration enables the `postgis` extension.
+- Use a small Drizzle custom type for `geography(Point, 4326)`, so distances are in metres.
+
+Tables:
+
+| Table | Key columns |
+|---|---|
+| Better Auth tables | As its schema generator creates them, including `role` |
+| `profiles` | `user_id` (PK, FK), `title`, `gender`, `preferred_name`, `first_name`, `last_name`, `address_line_1`, `address_line_2`, `town`, `county`, `postcode`, `country_code`, `phone`, `mobile`, `place_id` (FK, nullable), `location`, a timestamp for each confirmation in Phase 5, `created_at`, `updated_at` |
+| `places` | `geoname_id` (PK), `name`, `label`, `ascii_name`, `country_code`, `admin1_name`, `admin2_name`, `feature_code`, `population`, `location`, `active`, `updated_at` |
+| `postcodes` | `country_code` + `code` (PK, uppercase, no spaces), `display_code`, `place_name`, `location`. About 1.8 million rows for GB |
+| `postcode_districts` | `country_code` + `code` (PK), `place_name`, `location` |
+| `geo_imports` | `id`, `country_code`, `started_at`, `finished_at`, `places_count`, `postcodes_count`, `districts_count`, `status`, `error` |
+| `subjects`, `subject_levels` | Fixed lists |
+
+- Add GiST indexes to the location columns, an index for finding places by name, and a `text_pattern_ops` index on `postcodes.code` for partial searches.
+- `seed.ts` loads subjects and levels from CSVs based on `apps/database/data/subjects/` in **[co-uk]**. Clean the comment lines at the top of those files. It must be **safe to run on every deploy**: insert or update only, never delete.
+
+**Done when:** a fresh database migrates and seeds, and running the seed twice changes nothing.
+
+## Phase 3: GeoNames import
+
+Load two things for the UK: **populated places** (cities, towns, villages) and **postcodes** (full postcodes and districts).
+
+Command: `npm run geonames:import -- GB`. It accepts one or more country codes and defaults to `GB`. I will run it whenever I want fresh data; it is not part of a deploy.
+
+The original cleansing code is in **[geo]**. Read `src/geonames/read-in-city-file.ts`, `read-in-postcode-file.ts`, `read-in-partial-file.ts` and `src/config/config.ts` before starting. If you cannot open that repo, carry on: everything you need is written below. Rewrite it for PostgreSQL rather than copying it: it writes text files for a MySQL load and builds 15-mile boxes that PostGIS makes unnecessary.
+
+**Rules to keep from it**
+
+- Read places from feature class `P`, and region names from classes `ADM1` to `ADM4` in the same file.
+- Where several places share a name, add a region to the label, such as `Newport ( Wales )`. Use the first of these that makes it unique: ADM1, ADM2, ADM3, ADM4, then ADM1 and ADM2 together. Places with a unique name keep the plain name.
+- Report rows that are incomplete or point to an unknown region.
+
+**Behaviour to change** (the first three were confirmed by running the code on a small made-up file)
+
+| Old behaviour | New behaviour |
+|---|---|
+| If any same-named places are still tied after labelling, it deletes all but one place with that name in the whole country, including ones already labelled. The Welsh city of Newport was lost this way in the test | Never delete a place because its label is not unique. Keep both, and show the county |
+| Treats the same name in the same area as a duplicate, however far apart. Two villages 40 km apart became one | A duplicate must also be within 2 km |
+| Keeps historical, abandoned and destroyed places | Leave them out |
+| Keeps the most recently edited duplicate, which can change between imports | Keep the one already in our table. Otherwise use the larger population, then the most recent edit, then the higher ID |
+
+After the first GB import, compare it with `database/data/geo/geo_locations.csv` at the root of **[ecs]** (18,959 places). Report both totals and 20 places that are in the old list but missing from the new one. Tell me if this suggests a rule is wrong.
+
+Sources (check formats against GeoNames' own readme files):
+
+- `https://download.geonames.org/export/dump/{CC}.zip`: places and regions
+- `https://download.geonames.org/export/zip/GB_full.csv.zip`: full GB postcodes, such as `M20 2RN`
+- `https://download.geonames.org/export/zip/{CC}.zip`: for GB, districts such as `M20`
+
+Cleansing rules:
+
+1. Keep only feature class `P` (populated places).
+2. Drop historical, abandoned and destroyed places: `PPLH`, `PPLCH`, `PPLQ`, `PPLW`.
+3. Trim names, and skip rows without a name or valid coordinates.
+4. Remove duplicates and build labels using the rules above.
+5. Postcodes and districts: uppercase, with spaces removed in `code`. If one is listed several times, store one row, using the average position.
+6. Skip postcodes without valid coordinates and report how many.
+
+Loading rules:
+
+1. Download and check everything before touching live tables. **Stream the postcode file** rather than holding it in memory, and load it with PostgreSQL `COPY`.
+2. Load into temporary tables, then update the live tables **in one transaction**.
+3. Match places on `geoname_id`: insert new ones and update changed ones. Match postcodes and districts on their code, and remove ones that no longer exist (nothing links to them).
+4. Places missing from the new file become `active = false`. **Never delete or renumber a place**, because users' profiles point to it. **[co-uk]** rebuilt its location table with new IDs on each load, so a saved location could end up pointing at a different place.
+5. Stop without changing anything if the new file has over 10% fewer places, postcodes or districts than the last successful import. Allow `--force` to override.
+6. Prevent two imports running at once, using a PostgreSQL advisory lock.
+7. Record each run in `geo_imports` and print a summary for places and postcodes: added, updated, deactivated or removed.
+
+Credit GeoNames in the footer, as its licence requires.
+
+**Done when:** a real GB import works; a second run reports no changes; tests using small fixture files cover the cleansing rules (including two Newports and two Newtons), the labels, the 10% check, and a user's place surviving a reload.
+
+## Phase 4: Authentication and emails
+
+Roles: `admin`, `tutor`, `parent`.
+
+- Public sign-up can only create `tutor` or `parent`. **The server decides this.** A request asking for `admin` must be rejected.
+- Create admins only with `npm run admin:grant -- user@example.com`. It must require an existing, verified account.
+- Email and password login, minimum 8 characters, with email verification required before sign-in.
+- Pages: sign in, forgot password, reset password, verify email (with a resend button), and a protected dashboard showing name, role and location.
+- Check the session and role on the server for every protected page and action. Do not rely on hiding links or on middleware alone.
+- Keep Better Auth's rate limiting on, using database storage so limits survive restarts.
+- Do not reveal whether an email address already has an account.
+
+The **[ecs]** site sent a verification email on sign-up and a password reset email. Its templates were stored in AWS and are not in the repo. Use the wording from **[co-uk]** (`lib/auth.ts`, `lib/email/auth-email.ts` and `emails/`, under `apps/web/`), which also added the others:
+
+| When | Email |
+|---|---|
+| Account created | Verify your email address |
+| Email verified | Welcome, with separate wording for tutors and parents |
+| Reset requested | Password reset link |
+| Password changed by reset | Confirmation that it was changed |
+| Email change requested | Confirm the change, sent to the current address |
+
+- Build one shared layout and reuse the old wording, but use the logo and colours from Phase 1.
+- Send HTML and plain text. Never log tokens or links in staging or production.
+- Outside production, send every email to `EMAIL_OVERRIDE_TO` with the intended recipient in the subject. If there is no Resend key locally, print the email to the console.
+- Log failed sends, and let the user request another verification email.
+
+**Done when:** all five emails preview correctly, and tests cover sign-up, verification, reset and the rejected `admin` request.
+
+## Phase 5: Step-by-step sign-up
+
+Fields and rules: `src/schemas/auth/register-*.ts` and `src/constants/` in **[ecs]**. Step order and form behaviour: `components/auth/sign-up-wizard.tsx` and `components/auth/signup-wizard/` in **[co-uk]**, under `apps/web/`.
+
+The old **[ecs]** site created the login first and asked for details afterwards. Here the account is created **only at the last step**.
+
+| Step | Everyone | Tutors also give |
+|---|---|---|
+| 1. Account type | Dropdown: Parent / Guardian or Tutor | |
+| 2. Name | Preferred name (2–50 characters) | Title (Miss, Mrs, Ms, Mr, Mx, Dr, Prof), gender (Female, Male, Prefer not to say), first name, last name, phone and mobile (both optional) |
+| 3. Location | Postcode, then choose a town from the nearby list | Address line 1, address line 2 (optional), county, country |
+| 4. Checks | Read the safeguarding policy; aged 18 or over; no other account; agree to the terms | Right to work in the UK |
+| 5. Create account | Email, password, repeat password | |
+
+- Show progress. Let people go back without losing what they entered. Show errors beside each field.
+- Validate each step in the browser and **the whole form again on the server**.
+- Create the account and profile together. If one fails, do not leave half an account behind.
+- In step 3, use the Phase 6 postcode lookup to offer nearby towns. Save the chosen place's `geoname_id` and the postcode's position. If the lookup fails, let the person type their town and continue.
+- Keep the postcode and address private. Other users may only ever see the town.
+- **Never save the password in browser storage.** The **[co-uk]** form wrote the whole form there, including the password and address. Hold the form in memory only.
+- Never put personal details in a URL.
+
+Build the postcode lookup function from Phase 6 here if you need it first.
+
+**Done when:** Playwright signs up one parent and one tutor from start to finish, and the form works by keyboard and at 375px wide.
+
+## Phase 6: Nearby places search
+
+A signed-in page at `/places`. Someone enters a full or partial postcode and sees towns and villages within 15 miles, closest first.
+
+| They enter | What happens |
+|---|---|
+| `M20 2RN` or `m202rn` | Find the full postcode in `postcodes`. If it is not there, use its district and say the result is approximate |
+| `M20` | Use the district in `postcode_districts` |
+| `M20 2` or `M20 2R` | Use the average position of the postcodes that start with it |
+| `SW1` | Not a district itself, so use the average position of the districts that start with it (`SW1A`, `SW1E` and so on) |
+| `M` | Ask for more of the postcode |
+| Anything else | Explain what a valid postcode looks like |
+
+- Always check for an exact district first, so `M2` means the district M2, not everything starting with M2.
+- With no space, `M202` could mean `M20 2` or the start of district `M2` with `02`. Treat it as `M20 2`, as no postcode sector has two digits.
+- Search with `ST_DWithin` at 24,140 metres. Order by distance, show active places only and return at most 50.
+- Show each place's label, county and distance in miles to one decimal place.
+- Include loading, empty and error states.
+- Allow 30 searches a minute per user. Use only our own database, with no outside postcode service.
+- Keep the lookup in one server module, so sign-up and future tutor searches share it.
+
+**Done when:** tests cover every row in the table above plus the 15-mile boundary, and signed-out visitors cannot use the page or its endpoint.
+
+## Phase 7: Railway and Cloudflare deployment
+
+Two Railway environments: `staging` and `production`. Pushing to the `staging` branch deploys staging. Pushing to `main` deploys production.
+
+- `.railway/railway.ts` defines a PostGIS database with a volume, and the web service, both in Railway's European region. Do not use `railway.json` or `railway.toml`, which are deprecated.
+- `/api/health` checks that the app can reach the database.
+- The web service's pre-deploy command runs `db:migrate` and then `db:seed`.
+- `ship:staging` and `ship:production` run, in order: bucket setup, `railway config plan`, `railway config apply --yes`, `railway up --ci`. Name the environment in every command.
+- **Never add `--confirm-destructive`.** If a change would delete something, the deploy must stop.
+- `geonames:staging` and `geonames:production` run the import inside the deployed web service, for example with `railway ssh`. Make sure the scripts and `tsx` are available there.
+- `verify.yml` runs `check` and `build` on pull requests, with a PostGIS service for the tests. `ship.yml` runs the same checks before deploying. Use a separate Railway token for each environment.
+- `setup-buckets.ts` creates `tutorseekers-{env}-photos` and `tutorseekers-{env}-recordings` if missing, in the EU jurisdiction, and applies a 7-day expiry to the `lessons/` prefix in recordings. Use Cloudflare's own API or CLI, **not an AWS SDK**. It must never delete a bucket or file.
+- Hide staging from search engines and put it behind a password.
+- Write `docs/deployment.md`: one-time setup, every secret and where it goes, normal releases, reloading GeoNames, rolling back, and backing up and restoring the database.
+
+Do not deploy anything yourself. Give me the exact steps for the first staging deploy, then help me fix anything that fails.
+
+**Done when:** the workflows and configuration pass whatever checks can run without my accounts, and I have the steps.
+
+## Phase 8: Final review
+
+- Review the whole project against this plan and list anything missing.
+- Check every page and action for missing login or role checks.
+- Check for secrets in the repo and its history, and for any AWS package.
+- Test setup from a clean clone using only the README.
+- List known limitations and suggest what to build next.
+
+---
+
+## Security rules for every phase
+
+- Keep secrets in environment variables. Commit only `.env.example`, without values.
+- Validate all input on the server.
+- Never log passwords, tokens, full postcodes or addresses. The old **[ecs]** backend printed passwords and reset codes to its logs; do not copy that.
+- Use only made-up people in seeds, tests and staging.
+
+## Not in this build
+
+Tutor profiles and vetting, student accounts, Google login, bookings, payments, messaging, file uploads, live lessons, recordings, ID checks, and countries other than the UK. Do not build these, but avoid choices that would block them.
