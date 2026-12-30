@@ -158,7 +158,7 @@ it.each([
 ])("stops when %s fall by over 10%%, unless forced", async (kind, content) => {
   await load({});
   await expect(load(content)).rejects.toThrow(kind);
-  expect(await db.$count(places, places.active)).toBe(20);
+  expect(await db.$count(places, eq(places.active, true))).toBe(20);
   expect(await db.$count(postcodes)).toBe(20);
   expect(await db.$count(postcodeDistricts)).toBe(1);
 
@@ -194,5 +194,5 @@ it("changes nothing when a file is damaged", async () => {
   await expect(
     importCountry(client, "GB", async () => ({ places: "/no/such/file.zip" })),
   ).rejects.toThrow();
-  expect(await db.$count(places, places.active)).toBe(20);
+  expect(await db.$count(places, eq(places.active, true))).toBe(20);
 });
