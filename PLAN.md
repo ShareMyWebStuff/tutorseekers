@@ -19,12 +19,12 @@ You are building the foundations of TutorSeekers, a website that connects parent
 
 - [x] Phase 1: Project, tooling and theme
 - [x] Phase 2: Database
-- [ ] Phase 3: GeoNames import
+- [x] Phase 3: GeoNames import
 - [x] Phase 4: Authentication and emails
 - [x] Phase 5: Step-by-step sign-up
 - [x] Phase 6: Nearby places search
 - [x] Phase 7: Railway and Cloudflare deployment
-- [ ] Phase 8: Final review
+- [x] Phase 8: Final review
 
 ## Decisions
 
@@ -44,7 +44,9 @@ Phase 2
 - drizzle-kit wrongly puts quotes around `geography(Point, 4326)` in new migrations. If you add another such column, remove the quotes by hand.
 
 Phase 3
-- Real import: waiting for access to GeoNames. The tick stays off until it has run.
+- Real import on 30 December 2026: 43,655 places, 1,839,678 postcodes and 3,002 districts, in about a minute. A second run changed nothing.
+- Compared with the old list of 18,959: no rule looks wrong. The old list held alternative names too, so it covers only 8,099 different places. Over half of the new ones were added to GeoNames after the old list was made.
+- 179 old rows have no match. 94 are historical records we leave out on purpose. Many looked like big places: the old "York" 12105022 is the Archdiocese of York. The real York, London and Rochester are all there. Of the rest, 67 are still listed by GeoNames but were left out as duplicates, 15 are no longer in GeoNames and 3 are now commons.
 - Only the UK, Canada and the Netherlands have a separate full postcode file, so only they load districts. Elsewhere the one file is loaded as postcodes.
 - When places are still tied after every label, both show their county, such as "Newton ( Essex )" twice.
 - A district with several names in the file keeps its most common one.
@@ -81,6 +83,26 @@ Phase 7
 - `verify.yml` runs the Playwright journeys too.
 - Staging uses the browser's own password box. The health check and the logo in emails are left open.
 - The content security policy allows inline scripts, because Next.js needs them for pages built in advance.
+
+Phase 8
+- Next.js was adding its own text to `AGENTS.md` whenever the site ran, so that is switched off.
+- The search says "the 50 closest" when it reaches that limit, because in a city they are all within a few miles.
+
+## Known limitations
+
+- Never run for real: Railway, Cloudflare and Resend. `TODO-DAVE.md` has the steps.
+- The 50-place limit reaches only 1.6 miles in central London and 3.8 miles in south Manchester. The full 15 miles is only covered in remote areas. A future tutor search should measure the distance to tutors, not use this list.
+- The legal pages are drafts.
+- People cannot yet edit their profile or close their account, and old accounts are not deleted automatically.
+- There is no admin page. Admins see the same dashboard as everyone else.
+- `npm audit` reports 9 problems with no safe update yet. One is in a package React Email uses: it needs deeply nested HTML, and visitors can only add short, escaped names to our emails. The other is in drizzle-kit, which only runs on a developer's computer. Check again each month.
+
+## Suggested next steps
+
+1. Get staging running, and test the emails and visitor limits there.
+2. Edit profile, change password and close account.
+3. Tutor profiles, with subjects from the lists already loaded, photos in the new bucket, and vetting by an admin.
+4. Tutor search by subject and distance.
 
 ## Stack
 
