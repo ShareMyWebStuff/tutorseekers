@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/figtree";
+
+/* Base UI sets data-checked="" and so on; these shorthands match shadcn's. */
+@custom-variant data-checked (&[data-checked]);
+@custom-variant data-disabled (&[data-disabled]);
+
+:root {
+  --navy: #1c4966;
+  --navy-dark: #0e2443;
+  --sky-light: #d2e6f3;
+  --gold: #e6b25c;
+
+  --background: #ffffff;
+  --foreground: var(--navy-dark);
+  --card: #ffffff;
+  --card-foreground: var(--navy-dark);
+  --popover: #ffffff;
+  --popover-foreground: var(--navy-dark);
+  --primary: var(--navy);
+  --primary-foreground: #ffffff;
+  --secondary: var(--sky-light);
+  --secondary-foreground: var(--navy-dark);
+  --accent: var(--gold);
+  --accent-foreground: var(--navy-dark);
+  --muted: #e8edf0;
+  --muted-foreground: #45596b;
+  --destructive: #b3261e;
+  --border: #d2dbe0;
+  --input: #7b8f9d;
+  --ring: var(--navy);
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-navy: var(--navy);
+  --color-navy-dark: var(--navy-dark);
+  --color-sky-light: var(--sky-light);
+  --color-gold: var(--gold);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}
