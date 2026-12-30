@@ -18,7 +18,7 @@ You are building the foundations of TutorSeekers, a website that connects parent
 ## Progress
 
 - [x] Phase 1: Project, tooling and theme
-- [ ] Phase 2: Database
+- [x] Phase 2: Database
 - [ ] Phase 3: GeoNames import
 - [ ] Phase 4: Authentication and emails
 - [ ] Phase 5: Step-by-step sign-up
@@ -35,6 +35,13 @@ Phase 1
 - Dropdowns use the browser's own select, which works best on phones and with a keyboard.
 - Next.js cache components are off. Most pages depend on who is signed in.
 - Font: Figtree, served from our own site. It is close to the logo's lettering.
+
+Phase 2
+- `npm run setup` writes a local `.env`, because `.env.example` must hold no values. Local PostGIS uses port 5433, so it does not clash with another PostgreSQL.
+- Deploys run migrations with a small script of ours, so Drizzle's development tool is not needed on the server.
+- Subject levels are stored in groups (academic, music grades and so on). The old subject categories are left out for now: nothing uses them yet.
+- An extra `request_limits` table counts searches and sign-ups. Better Auth deletes old rows from its own table, so sharing that one would not be reliable.
+- drizzle-kit wrongly puts quotes around `geography(Point, 4326)` in new migrations. If you add another such column, remove the quotes by hand.
 
 ## Stack
 
