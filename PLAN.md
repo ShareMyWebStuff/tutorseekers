@@ -17,7 +17,7 @@ You are building the foundations of TutorSeekers, a website that connects parent
 
 ## Progress
 
-- [ ] Phase 1: Project, tooling and theme
+- [x] Phase 1: Project, tooling and theme
 - [ ] Phase 2: Database
 - [ ] Phase 3: GeoNames import
 - [ ] Phase 4: Authentication and emails
@@ -28,7 +28,13 @@ You are building the foundations of TutorSeekers, a website that connects parent
 
 ## Decisions
 
-(Add to this list as you go.)
+Phase 1
+- Dave asked for all phases to run without stopping, replacing "stop and wait" in How to work.
+- TypeScript 5, not 7: the Next.js ESLint rules do not support TypeScript 7 yet.
+- The shadcn website was unreachable, so its components were built from shadcn's own GitHub source (Base UI, "Vega" style). Buttons and inputs are 44px high, for phones.
+- Dropdowns use the browser's own select, which works best on phones and with a keyboard.
+- Next.js cache components are off. Most pages depend on who is signed in.
+- Font: Figtree, served from our own site. It is close to the logo's lettering.
 
 ## Stack
 
