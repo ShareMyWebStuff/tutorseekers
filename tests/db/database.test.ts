@@ -42,7 +42,8 @@ it("stores points and measures distances in metres", async () => {
       location: places.location,
       metres: sql<number>`ST_Distance(${places.location}, 'SRID=4326;POINT(-2.2305 53.4268)'::geography)`,
     })
-    .from(places);
+    .from(places)
+    .where(sql`geoname_id = 1`);
   expect(row.location).toEqual(location);
   expect(row.metres).toBeCloseTo(1113, -1);
 });

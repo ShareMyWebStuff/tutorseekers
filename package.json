@@ -20,7 +20,9 @@
     "db:down": "docker compose down",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env --import tsx scripts/migrate.ts",
-    "db:seed": "node --env-file-if-exists=.env --import tsx scripts/seed.ts"
+    "db:seed": "node --env-file-if-exists=.env --import tsx scripts/seed.ts",
+    "geonames:import": "node --env-file-if-exists=.env --import tsx scripts/import-geonames.ts",
+    "geonames:compare": "node --env-file-if-exists=.env --import tsx scripts/compare-old-places.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
