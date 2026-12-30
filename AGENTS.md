@@ -1,0 +1,65 @@
+# TutorSeekers
+
+A website connecting parents and guardians with tutors. The build plan, progress
+and decisions are in `PLAN.md`. Things only Dave can do are in `TODO-DAVE.md`.
+
+## Commands
+
+| Command                                   | What it does                               |
+| ----------------------------------------- | ------------------------------------------ |
+| `npm run dev`                             | Run the site at http://localhost:3000      |
+| `npm run check`                           | Formatting, lint, types and tests          |
+| `npm run build`                           | Production build                           |
+| `npm run format`                          | Fix formatting                             |
+| `npm run db:up` / `db:down`               | Start or stop local PostGIS (needs Docker) |
+| `npm run db:generate`                     | Write a migration after a schema change    |
+| `npm run db:migrate` / `db:seed`          | Apply migrations / load the fixed lists    |
+| `npm run test:e2e`                        | Playwright journeys                        |
+| `npm run geonames:import -- GB`           | Load places and postcodes                  |
+| `npm run admin:grant -- user@example.com` | Make a verified user an admin              |
+| `npm run email:preview`                   | Preview the emails at port 3001            |
+
+`npm run check` needs the local database running.
+
+## Folders
+
+```
+.railway/railway.ts   Railway infrastructure
+.github/workflows/    verify.yml (pull requests), ship.yml (deploys)
+data/subjects/        CSV files for seeding
+docs/deployment.md    Releases, secrets, rollback and backups
+drizzle/              SQL migrations (generated; do not edit once shipped)
+scripts/              Seed, GeoNames import, admin and deploy scripts
+src/app/              Pages and API routes
+src/components/       Components; ui/ holds shadcn on Base UI
+src/db/               Schema and connection
+src/emails/           React Email templates
+src/lib/              Auth, email, geography and sign-up logic
+tests/unit            No database; tests/db uses a real test database; tests/e2e
+```
+
+## Working rules
+
+- Work on `staging`. Never push to `main`, deploy, run a production command or
+  delete data unless Dave asks.
+- Run `npm run check` before every commit.
+- Library APIs change. Next.js docs are in `node_modules/next/dist/docs`. Check
+  current docs for Better Auth, Drizzle, React Email, shadcn and Railway too.
+- Choose the simplest sensible option and record it under Decisions in `PLAN.md`.
+- No AWS code or dependency, including `@aws-sdk/*`.
+- Never use `--confirm-destructive` with Railway.
+- The logo has pale lettering: always show it on navy.
+- Gold is for backgrounds and highlights, never for text on white.
+- Places are never deleted or renumbered: users' profiles point to them.
+
+## Security rules
+
+- Secrets live in environment variables. Commit only `.env.example`, no values.
+- Validate all input on the server. Check the session and role on the server for
+  every protected page and action (`src/lib/session.ts`).
+- The server decides roles. Public sign-up is `parent` or `tutor` only.
+- Never log passwords, tokens, links, full postcodes or addresses.
+- Never put personal details in a URL or in browser storage.
+- Other users may only ever see someone's town, never a postcode or address.
+- Do not reveal whether an email address has an account.
+- Use only made-up people in seeds, tests and staging.
