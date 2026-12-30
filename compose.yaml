@@ -1,0 +1,19 @@
+# Local database only. Railway runs the real ones.
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: tutorseekers
+      POSTGRES_PASSWORD: tutorseekers
+      POSTGRES_DB: tutorseekers
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U tutorseekers"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  db-data:
