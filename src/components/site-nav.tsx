@@ -6,7 +6,7 @@ import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 const item =
-  "flex h-11 items-center rounded-md px-2 text-sm font-medium hover:bg-white/10 focus-visible:outline-white sm:px-3";
+  "flex h-11 items-center rounded-md px-1.5 text-sm font-medium whitespace-nowrap hover:bg-white/10 focus-visible:outline-white sm:px-3";
 
 /**
  * Shows the links that fit whether someone is signed in. This is only for

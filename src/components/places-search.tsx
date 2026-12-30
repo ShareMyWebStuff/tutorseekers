@@ -89,7 +89,7 @@ function Results({
         <>
           <p className="mt-1 text-muted-foreground">
             {places.length === 50
-              ? "The 50 closest towns and villages within 15 miles"
+              ? "The 50 closest towns and villages"
               : "Towns and villages within 15 miles, closest first"}
           </p>
           <table className="mt-4 w-full text-left">

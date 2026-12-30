@@ -12,7 +12,7 @@ const steps = [
   },
   {
     title: "See what is nearby",
-    text: "Look up the towns and villages within 15 miles of any UK postcode.",
+    text: "Look up the closest towns and villages to any UK postcode.",
   },
 ];
 
