@@ -1,0 +1,43 @@
+# Things only Dave can do
+
+Each needs an account, a payment, a decision or a real person. The site runs on
+your computer without any of them.
+
+## Before staging works
+
+`docs/deployment.md` has every command and setting. In order:
+
+- [ ] **Resend:** create an account, add your domain, create two API keys
+      (step 1).
+- [ ] **Cloudflare:** turn on R2 and create an API token (step 2).
+- [ ] **Railway:** create the project, the `staging` environment and its address
+      (step 3).
+- [ ] **Railway settings:** fill in the five staging values (step 4).
+- [ ] **GitHub secrets:** add `RAILWAY_TOKEN_STAGING`, `CLOUDFLARE_ACCOUNT_ID`
+      and `CLOUDFLARE_API_TOKEN` (step 5).
+- [ ] **First deploy:** re-run the latest **Ship** run on `staging`, then follow
+      the four checks in step 6. If a step fails, send me its log.
+
+Until the secrets exist, the deploy skips itself and the checks still run.
+
+## Before real people use it
+
+- [ ] **Legal pages:** `/safeguarding`, `/terms` and `/privacy` are drafts, and
+      say so on the page. Have a solicitor or adviser write or approve them. Only
+      then remove the draft notice.
+- [ ] **Data protection:** the site stores names, addresses and postcodes. Check
+      whether you must register with the ICO:
+      https://ico.org.uk/for-organisations/data-protection-fee/
+- [ ] **How long you keep data:** decide how long to keep closed or unverified
+      accounts, and say so in the privacy policy. Nothing is deleted
+      automatically yet.
+- [ ] **Backups:** turn on Railway's daily and weekly backups for production, and
+      practise one restore on staging.
+- [ ] **Production:** follow step 7. Pushing to `main` does nothing until you add
+      `RAILWAY_TOKEN_PRODUCTION`.
+
+## Worth knowing
+
+- [ ] This GitHub repository is **public**, so anyone can read the code and the
+      plan. There are no secrets in it. To make it private: **Settings > General
+      > Danger Zone > Change repository visibility**.

@@ -71,6 +71,17 @@ Phase 6
 - A partial postcode we do not hold, such as `M20 9`, also falls back to its district and says so.
 - Postcodes are sent in the request body, so they never appear in a URL or server log.
 
+Phase 7
+- A `Dockerfile` rather than Railway's automatic build, so the exact image can be built and tested on any computer.
+- The database is a plain PostGIS service with a volume, because Railway's own PostgreSQL has no PostGIS. It has no public address.
+- Railway makes up the database password and `BETTER_AUTH_SECRET`. The other values are typed into Railway once.
+- Railway's `--yes` refuses any change that deletes something. That is what stops a deploy, so `--confirm-destructive` is never needed.
+- `/api/health` also fails if a setting is missing, so a half-configured version never goes live.
+- Repository secrets with the environment in their name, such as `RAILWAY_TOKEN_STAGING`. Each branch can only read its own.
+- `verify.yml` runs the Playwright journeys too.
+- Staging uses the browser's own password box. The health check and the logo in emails are left open.
+- The content security policy allows inline scripts, because Next.js needs them for pages built in advance.
+
 ## Stack
 
 | Job | Choice |
