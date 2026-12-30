@@ -1,0 +1,38 @@
+name: Verify
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      database:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_USER: tutorseekers
+          POSTGRES_PASSWORD: tutorseekers
+          POSTGRES_DB: tutorseekers
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -h localhost -U tutorseekers"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run setup
+      - run: npm run check
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --trace off

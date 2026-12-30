@@ -1,0 +1,56 @@
+name: Ship
+
+# The staging branch deploys staging. The main branch deploys production.
+on:
+  push:
+    branches: [staging, main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/verify.yml
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # One deploy at a time, and never stop one halfway.
+    concurrency:
+      group: deploy-${{ github.ref_name }}
+      cancel-in-progress: false
+    env:
+      TARGET: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+      # Each branch can only ever reach its own environment's token.
+      RAILWAY_TOKEN: ${{ secrets[github.ref_name == 'main' && 'RAILWAY_TOKEN_PRODUCTION' || 'RAILWAY_TOKEN_STAGING'] }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Check the secrets are set
+        id: secrets
+        run: |
+          missing=()
+          [ -n "$RAILWAY_TOKEN" ] || missing+=("RAILWAY_TOKEN_${TARGET^^}")
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing+=("CLOUDFLARE_ACCOUNT_ID")
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing+=("CLOUDFLARE_API_TOKEN")
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::notice title=Not deployed::$TARGET was skipped. Missing secrets: ${missing[*]}. See docs/deployment.md."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.secrets.outputs.ready
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - if: steps.secrets.outputs.ready
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.secrets.outputs.ready
+        run: npm ci
+      - if: steps.secrets.outputs.ready
+        run: npm install --global @railway/cli@5.91.2
+      - if: steps.secrets.outputs.ready
+        run: npm run "ship:$TARGET"
