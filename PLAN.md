@@ -20,7 +20,7 @@ You are building the foundations of TutorSeekers, a website that connects parent
 - [x] Phase 1: Project, tooling and theme
 - [x] Phase 2: Database
 - [ ] Phase 3: GeoNames import
-- [ ] Phase 4: Authentication and emails
+- [x] Phase 4: Authentication and emails
 - [ ] Phase 5: Step-by-step sign-up
 - [ ] Phase 6: Nearby places search
 - [ ] Phase 7: Railway and Cloudflare deployment
@@ -42,6 +42,22 @@ Phase 2
 - Subject levels are stored in groups (academic, music grades and so on). The old subject categories are left out for now: nothing uses them yet.
 - An extra `request_limits` table counts searches and sign-ups. Better Auth deletes old rows from its own table, so sharing that one would not be reliable.
 - drizzle-kit wrongly puts quotes around `geography(Point, 4326)` in new migrations. If you add another such column, remove the quotes by hand.
+
+Phase 3
+- Real import: waiting for access to GeoNames. The tick stays off until it has run.
+- Only the UK, Canada and the Netherlands have a separate full postcode file, so only they load districts. Elsewhere the one file is loaded as postcodes.
+- When places are still tied after every label, both show their county, such as "Newton ( Essex )" twice.
+- A district with several names in the file keeps its most common one.
+- `--from DIRECTORY` loads files you have already downloaded, in case the GeoNames site is slow or blocked.
+
+Phase 4
+- Better Auth's own sign-up endpoint is switched off. Ours saves the login and profile in one transaction, so there is never half an account, and only ours can choose a role.
+- Admins cannot make other admins, change roles or impersonate people through the web. `npm run admin:grant` is the only way.
+- If someone signs up with an address that already has an account, they see the same "check your email" page. No email is sent.
+- After verifying, people sign in themselves. A link opened on another device should not sign that device in.
+- Welcome emails keep the old introduction, but do not promise features that are not built yet.
+- The change-email form is on the dashboard, as that email needs somewhere to start.
+- Resetting a password signs the person out everywhere.
 
 ## Stack
 
