@@ -24,7 +24,8 @@
     "geonames:import": "node --env-file-if-exists=.env --import tsx scripts/import-geonames.ts",
     "geonames:compare": "node --env-file-if-exists=.env --import tsx scripts/compare-old-places.ts",
     "admin:grant": "node --env-file-if-exists=.env --import tsx scripts/grant-admin.ts",
-    "email:preview": "email dev --dir src/emails --port 3001"
+    "email:preview": "email dev --dir src/emails --port 3001",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -50,6 +51,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.63.0",
     "@react-email/ui": "^6.11.23",
     "@tailwindcss/turbopack": "^4.3.3",
