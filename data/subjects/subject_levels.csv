@@ -1,0 +1,41 @@
+group_code,group_name,position,name
+ACADEMIC,Academic,1,Primary (Key stage 1 & 2)
+ACADEMIC,Academic,2,Secondary (Key stage 3)
+ACADEMIC,Academic,3,GCSE/Nats 3-5
+ACADEMIC,Academic,4,A-Level/Highers
+ACADEMIC,Academic,5,IB
+ACADEMIC,Academic,6,Degree+
+BEG_INT_ADV,Level,1,Beginner
+BEG_INT_ADV,Level,2,Intermediate
+BEG_INT_ADV,Level,3,Advanced
+HOURLY_RATE,Recreational Learning,1,Recreational Learning
+MUSICAL_ARSM,ARSM,1,ARSM
+MUSICAL_DIP,Musical Grades,1,DipABRSM
+MUSICAL_DIP,Musical Grades,2,LRSM
+MUSICAL_DIP,Musical Grades,3,FRSM
+MUSICAL_GRADE_1_3,Musical Grades,1,Grade 1
+MUSICAL_GRADE_1_3,Musical Grades,2,Grade 2
+MUSICAL_GRADE_1_3,Musical Grades,3,Grade 3
+MUSICAL_GRADE_1_5,Musical Grades,1,Grade 1 - 2
+MUSICAL_GRADE_1_5,Musical Grades,2,Grade 3 - 4
+MUSICAL_GRADE_1_5,Musical Grades,3,Grade 5
+MUSICAL_GRADE_1_8,Musical Grades,1,Grade 1 - 2
+MUSICAL_GRADE_1_8,Musical Grades,2,Grade 3 - 4
+MUSICAL_GRADE_1_8,Musical Grades,3,Grade 5 - 6
+MUSICAL_GRADE_1_8,Musical Grades,4,Grade 7 - 8
+MUSICAL_GRADE_4_8,Musical Grades,1,Grade 4 - 5
+MUSICAL_GRADE_4_8,Musical Grades,2,Grade 6 - 7
+MUSICAL_GRADE_4_8,Musical Grades,3,Grade 8
+MUSICAL_GRADE_6_8,Musical Grades,1,Grade 6
+MUSICAL_GRADE_6_8,Musical Grades,2,Grade 7
+MUSICAL_GRADE_6_8,Musical Grades,3,Grade 8
+MUSICAL_GRADE_INIT_1_8,Musical Grades,1,Initial Grade
+MUSICAL_GRADE_INIT_1_8,Musical Grades,2,Grade 1 - 2
+MUSICAL_GRADE_INIT_1_8,Musical Grades,3,Grade 3 - 4
+MUSICAL_GRADE_INIT_1_8,Musical Grades,4,Grade 5 - 6
+MUSICAL_GRADE_INIT_1_8,Musical Grades,5,Grade 7 - 8
+MUSICAL_METAL_SCALE,Musical Grades,1,Copper
+MUSICAL_METAL_SCALE,Musical Grades,2,Bronze
+MUSICAL_METAL_SCALE,Musical Grades,3,Silver
+MUSICAL_METAL_SCALE,Musical Grades,4,Gold
+MUSICAL_METAL_SCALE,Musical Grades,5,Platinum
