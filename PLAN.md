@@ -23,7 +23,7 @@ You are building the foundations of TutorSeekers, a website that connects parent
 - [x] Phase 4: Authentication and emails
 - [x] Phase 5: Step-by-step sign-up
 - [x] Phase 6: Nearby places search
-- [ ] Phase 7: Railway and Cloudflare deployment
+- [x] Phase 7: Railway and Cloudflare deployment
 - [ ] Phase 8: Final review
 
 ## Decisions

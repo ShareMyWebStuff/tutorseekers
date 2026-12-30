@@ -39,5 +39,4 @@ Until the secrets exist, the deploy skips itself and the checks still run.
 ## Worth knowing
 
 - [ ] This GitHub repository is **public**, so anyone can read the code and the
-      plan. There are no secrets in it. To make it private: **Settings > General
-      > Danger Zone > Change repository visibility**.
+      plan. There are no secrets in it. To make it private: **Settings > General > Danger Zone > Change repository visibility**.
