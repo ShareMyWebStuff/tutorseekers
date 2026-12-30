@@ -32,3 +32,14 @@ export function appUrl(): string {
   if (isBuild() && !process.env.APP_URL) return "http://localhost:3000";
   return requireEnv("APP_URL").replace(/\/+$/, "");
 }
+
+/** The settings this environment needs but does not have. */
+export function missingSettings(): string[] {
+  const needed = ["APP_URL", "DATABASE_URL", "BETTER_AUTH_SECRET"];
+  const environment = appEnv();
+  if (environment !== "local") needed.push("RESEND_API_KEY", "EMAIL_FROM");
+  if (environment === "staging") {
+    needed.push("EMAIL_OVERRIDE_TO", "STAGING_PASSWORD");
+  }
+  return needed.filter((name) => !process.env[name]?.trim());
+}
