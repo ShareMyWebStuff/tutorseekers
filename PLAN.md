@@ -21,8 +21,8 @@ You are building the foundations of TutorSeekers, a website that connects parent
 - [x] Phase 2: Database
 - [ ] Phase 3: GeoNames import
 - [x] Phase 4: Authentication and emails
-- [ ] Phase 5: Step-by-step sign-up
-- [ ] Phase 6: Nearby places search
+- [x] Phase 5: Step-by-step sign-up
+- [x] Phase 6: Nearby places search
 - [ ] Phase 7: Railway and Cloudflare deployment
 - [ ] Phase 8: Final review
 
@@ -58,6 +58,18 @@ Phase 4
 - Welcome emails keep the old introduction, but do not promise features that are not built yet.
 - The change-email form is on the dashboard, as that email needs somewhere to start.
 - Resetting a password signs the person out everywhere.
+
+Phase 5
+- The only country offered is the United Kingdom, as that is the only place data we load.
+- Someone can type a town only if the lookup fails or finds nothing. The server checks that a chosen town really is within 15 miles of the postcode.
+- The browser's back button also moves between steps, because leaving the page would lose the form.
+- The sign-up lookup is open to visitors, so it allows 30 searches a minute from each internet address.
+- Playwright runs against a production build with its own local database and made-up places.
+
+Phase 6
+- `SW1` averages `SW1A`, `SW1E` and so on, but not `SW10` or `SW11`, which are different areas.
+- A partial postcode we do not hold, such as `M20 9`, also falls back to its district and says so.
+- Postcodes are sent in the request body, so they never appear in a URL or server log.
 
 ## Stack
 
