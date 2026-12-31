@@ -5,10 +5,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "TutorSeekers: find a tutor near you",
+    default: "TutorSeekers | Find private tutors in the UK",
     template: "%s | TutorSeekers",
   },
-  description: "TutorSeekers connects parents and guardians with local tutors.",
+  description:
+    "Find trusted private tutors by subject, level, location and real availability. Message tutors, book lessons, and keep homework, lesson summaries and tutor notes organised in one place.",
 };
 
 export default function RootLayout({
@@ -19,7 +20,7 @@ export default function RootLayout({
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
-          className="sr-only z-50 rounded-md bg-gold px-4 py-2 font-semibold text-navy-dark focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
+          className="sr-only z-50 rounded-md bg-brand-accent px-4 py-2 font-semibold text-brand-accent-foreground focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
         >
           Skip to main content
         </a>

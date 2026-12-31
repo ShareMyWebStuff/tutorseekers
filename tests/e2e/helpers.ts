@@ -38,18 +38,51 @@ export async function emailLink(to: string, subject: string): Promise<string> {
   return link!;
 }
 
+/**
+ * Brand colours from the original site that miss WCAG AA for small text: grey,
+ * teal and dark gold text, and white text on orange or teal. Kept at Dave's request.
+ */
+const lowContrastText = ["#6b7d94", "#1fa7a0", "#a97a00"];
+const lowContrastBackground = ["#f05a28", "#d94e1f", "#1fa7a0"];
+
+type ContrastData = { fgColor?: string; bgColor?: string };
+
+function isBrandContrast({ fgColor, bgColor }: ContrastData): boolean {
+  return (
+    lowContrastText.includes(fgColor ?? "") ||
+    lowContrastBackground.includes(bgColor ?? "")
+  );
+}
+
 /** Finds common accessibility problems, and sideways scrolling. */
 export async function checkPage(page: Page): Promise<void> {
+  // Colours are only right once any fade has finished.
+  await page.evaluate(() =>
+    Promise.allSettled(document.getAnimations().map((a) => a.finished)),
+  );
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
-  expect(
-    violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" ")}`),
-  ).toEqual([]);
+  const problems = violations.flatMap(({ id, nodes }) =>
+    nodes
+      .filter(
+        ({ any }) =>
+          id !== "color-contrast" ||
+          !any.every(({ data }) => isBrandContrast(data as ContrastData)),
+      )
+      .map(({ html }) => `${id}: ${html}`),
+  );
+  expect(problems).toEqual([]);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
+}
+
+/** On a phone the header links are inside a menu. */
+export async function openHeaderMenu(page: Page): Promise<void> {
+  const menu = page.getByRole("button", { name: "Open menu" });
+  if (await menu.isVisible()) await menu.click();
 }
 
 export async function signUpParent(

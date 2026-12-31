@@ -15,7 +15,7 @@ export function FormMessage({
       className={
         kind === "error"
           ? "border-destructive text-destructive"
-          : "border-navy bg-sky-light"
+          : "border-primary bg-accent"
       }
     >
       <AlertDescription className="text-current">{children}</AlertDescription>

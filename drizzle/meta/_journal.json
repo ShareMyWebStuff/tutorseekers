@@ -15,6 +15,13 @@
       "when": 1798650835227,
       "tag": "0001_initial_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798734036807,
+      "tag": "0002_subject_level_groups",
+      "breakpoints": true
     }
   ]
 }

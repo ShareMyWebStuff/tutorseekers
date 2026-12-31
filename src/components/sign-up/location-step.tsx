@@ -1,6 +1,7 @@
 import { useWatch } from "react-hook-form";
 import { SelectField, TextField } from "@/components/form/fields";
 import { FormMessage } from "@/components/form/form-message";
+import { GeonamesCredit } from "@/components/geonames-credit";
 import { Button } from "@/components/ui/button";
 import { requestPlaces, type SearchResult } from "@/lib/geography/client";
 import { formatFullPostcode } from "@/lib/geography/postcode";
@@ -137,6 +138,7 @@ export function LocationStep({
           </SelectField>
         </>
       ) : null}
+      <GeonamesCredit />
     </>
   );
 }

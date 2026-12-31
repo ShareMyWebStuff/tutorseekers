@@ -1,50 +1,76 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PlaceholderLink } from "@/components/placeholder-link";
 
-const links = [
-  { href: "/safeguarding", label: "Safeguarding policy" },
-  { href: "/terms", label: "Terms" },
-  { href: "/privacy", label: "Privacy notice" },
+const groups = [
+  {
+    title: "Company",
+    links: ["Terms", "Privacy", "Cookie", "Safeguarding", "FAQs", "Contact Us"],
+  },
+  {
+    title: "For Families",
+    links: ["Find a Tutor", "Knowledge Centre", "Blogs", "Questions & Answers"],
+  },
+  {
+    title: "For Tutors",
+    links: [
+      "Become a Tutor",
+      "Tutor Courses",
+      "Video Courses",
+      "Knowledge Centre",
+    ],
+  },
+  {
+    title: "Popular Subjects",
+    links: ["Maths", "English", "Biology", "Chemistry", "Physics", "French"],
+  },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="bg-navy text-white">
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 md:grid-cols-[1fr_auto] md:items-center">
-        <Image
-          src="/images/logo.png"
-          alt="TutorSeekers"
-          width={640}
-          height={118}
-          className="h-auto w-44"
-        />
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 text-sm">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="flex h-11 items-center underline-offset-4 hover:underline focus-visible:outline-white"
-            >
-              {link.label}
+    <footer className="w-full bg-primary text-primary-foreground">
+      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6">
+        <div className="grid gap-8 py-12 md:grid-cols-2 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] lg:gap-x-6">
+          <div className="min-w-0">
+            {/* The home page sends people who are signed in to their dashboard. */}
+            <Link href="/" className="inline-block max-w-full">
+              <Image
+                src="/images/site-logo.png"
+                alt="TutorSeekers"
+                width={1162}
+                height={215}
+                className="h-12 w-auto max-w-full sm:h-14"
+              />
             </Link>
+            <p className="mt-4 max-w-md text-sm leading-7 text-primary-foreground/80 sm:text-base">
+              Search by real availability, keep tutoring organised from any
+              device, and give parents and students clearer visibility between
+              lessons.
+            </p>
+          </div>
+
+          {groups.map((group) => (
+            <section key={group.title} className="min-w-0">
+              <h2 className="text-base font-semibold">{group.title}</h2>
+              <ul className="mt-4 space-y-2">
+                {group.links.map((link) => (
+                  <li key={link}>
+                    <PlaceholderLink className="text-sm text-primary-foreground/80 transition-colors hover:text-brand-teal hover:underline">
+                      {link}
+                    </PlaceholderLink>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </nav>
-        <p className="text-sm text-sky-light md:col-span-2">
-          Place and postcode data from{" "}
-          <a
-            href="https://www.geonames.org/"
-            className="underline underline-offset-4"
-          >
-            GeoNames
-          </a>
-          , used under the{" "}
-          <a
-            href="https://creativecommons.org/licenses/by/4.0/"
-            className="underline underline-offset-4"
-          >
-            Creative Commons Attribution 4.0 licence
-          </a>
-          .
+        </div>
+      </div>
+
+      <div className="w-full border-t" />
+
+      <div className="mx-auto w-full max-w-[1280px] px-4 py-5 text-center sm:px-6">
+        <p className="text-sm text-primary-foreground/85">
+          Copyright &copy; 2015 - 2026 Cameron and Guy Limited
         </p>
       </div>
     </footer>

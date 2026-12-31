@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { TextField } from "@/components/form/fields";
 import { FormMessage } from "@/components/form/form-message";
+import { GeonamesCredit } from "@/components/geonames-credit";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requestPlaces, type SearchResult } from "@/lib/geography/client";
@@ -50,6 +51,7 @@ export function PlacesSearch() {
         ) : null}
         {result?.status === "found" ? <Results result={result} /> : null}
       </div>
+      <GeonamesCredit className="mt-10" />
     </>
   );
 }
@@ -78,7 +80,7 @@ function Results({
           : `Places near ${matched}`}
       </h2>
       {approximate ? (
-        <p className="mt-3 border-l-4 border-gold bg-[#fdf7ec] px-4 py-3">
+        <p className="mt-3 border-l-4 border-brand-accent bg-brand-accent-soft px-4 py-3">
           We do not have that exact postcode, so these distances are
           approximate. They are measured from the middle of {matched}.
         </p>

@@ -167,7 +167,7 @@ export function SignUpForm({ accountType }: { accountType?: AccountType }) {
         {steps.map((name, index) => (
           <span
             key={name}
-            className={`h-1.5 rounded-full ${index <= step ? "bg-gold" : "bg-border"}`}
+            className={`h-1.5 rounded-full ${index <= step ? "bg-brand-accent" : "bg-border"}`}
           />
         ))}
       </div>

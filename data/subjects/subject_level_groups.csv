@@ -1,0 +1,446 @@
+subject,group_code
+AAT,HOURLY_RATE
+ACA(ICAEW),HOURLY_RATE
+ACCA,HOURLY_RATE
+Access,BEG_INT_ADV
+Accounting,ACADEMIC
+Adobe Illustrator,BEG_INT_ADV
+Adobe Indesign,BEG_INT_ADV
+Adobe Photoshop,BEG_INT_ADV
+Affinity Designer,BEG_INT_ADV
+Afrikaans,ACADEMIC
+After Effects,BEG_INT_ADV
+Agriculture,ACADEMIC
+Aikido,HOURLY_RATE
+Aircraft Studies,ACADEMIC
+Albanian,BEG_INT_ADV
+Amazon DynamoDB,BEG_INT_ADV
+Amazon Redshift,BEG_INT_ADV
+Ancient History,ACADEMIC
+Animal Management,ACADEMIC
+Animate,BEG_INT_ADV
+Apple iOS,HOURLY_RATE
+Apple MacOS,HOURLY_RATE
+Arabic,ACADEMIC
+Arabic,BEG_INT_ADV
+Archery,HOURLY_RATE
+Art and Design,ACADEMIC
+Asian Cooking,HOURLY_RATE
+Astronomy,ACADEMIC
+ATT,HOURLY_RATE
+Automotive,ACADEMIC
+AWS,BEG_INT_ADV
+Azure,BEG_INT_ADV
+Bahasa Indonesia,ACADEMIC
+Baking,HOURLY_RATE
+Ballet,HOURLY_RATE
+Ballroom Dance,HOURLY_RATE
+Bangladesh Studies,ACADEMIC
+Baritone,BEG_INT_ADV
+Baritone,MUSICAL_GRADE_1_8
+Bass Trombone,BEG_INT_ADV
+Bass Trombone,MUSICAL_GRADE_6_8
+Bassoon,BEG_INT_ADV
+Bassoon,MUSICAL_GRADE_1_8
+Beer Brewing,HOURLY_RATE
+Belly Dancing,HOURLY_RATE
+Bengali,ACADEMIC
+Bengali,BEG_INT_ADV
+Biology,ACADEMIC
+Bollywood Dancing,HOURLY_RATE
+Bookkeeping,HOURLY_RATE
+Boxing,HOURLY_RATE
+Breakdancing,HOURLY_RATE
+Bulgarian,BEG_INT_ADV
+Business,ACADEMIC
+Business Communications,ACADEMIC
+Business Management,ACADEMIC
+Business Services,ACADEMIC
+C#,BEG_INT_ADV
+C#,HOURLY_RATE
+C++,HOURLY_RATE
+Cake decorating,ACADEMIC
+Cake decorating,HOURLY_RATE
+Calligraphy,HOURLY_RATE
+Candle Making,HOURLY_RATE
+Cantonese,ACADEMIC
+Capoeira,HOURLY_RATE
+Captivate,BEG_INT_ADV
+Care,ACADEMIC
+Cassandra,BEG_INT_ADV
+Cello,BEG_INT_ADV
+Cello,MUSICAL_GRADE_INIT_1_8
+Ceramics - Pottery,HOURLY_RATE
+Ceramics - Scultures,HOURLY_RATE
+Ceramics - Tiles,HOURLY_RATE
+Ceroc,HOURLY_RATE
+Chemistry,ACADEMIC
+Child Care,ACADEMIC
+Child Development,ACADEMIC
+Chinese,ACADEMIC
+Chinese,HOURLY_RATE
+Chocolate,HOURLY_RATE
+CIMA,HOURLY_RATE
+CIOT,HOURLY_RATE
+Citizenship Studies,ACADEMIC
+Clarinet,BEG_INT_ADV
+Clarinet,MUSICAL_GRADE_1_8
+Classical Civilisation,ACADEMIC
+Climbing,HOURLY_RATE
+Comic Art,HOURLY_RATE
+Commerce,ACADEMIC
+Computer Science,ACADEMIC
+Computing,ACADEMIC
+Construction,ACADEMIC
+Contemporary Dance,HOURLY_RATE
+Cooking basics,HOURLY_RATE
+CorelDraw Graphics Suite,BEG_INT_ADV
+Cornet,BEG_INT_ADV
+Cornet,MUSICAL_GRADE_1_8
+Countryside management,ACADEMIC
+Craft,ACADEMIC
+Croatian,BEG_INT_ADV
+CSS,HOURLY_RATE
+CTA,HOURLY_RATE
+Czech,ACADEMIC
+Czech,BEG_INT_ADV
+Dance,ACADEMIC
+Danish,BEG_INT_ADV
+DB2,BEG_INT_ADV
+Dental,ACADEMIC
+Descant Recorder,BEG_INT_ADV
+Descant Recorder,MUSICAL_GRADE_1_5
+Design,HOURLY_RATE
+Design & Technology,ACADEMIC
+Design and Communication,ACADEMIC
+Design and Technology,ACADEMIC
+Digital Art,HOURLY_RATE
+Digital Technology,ACADEMIC
+Double Bass,BEG_INT_ADV
+Double Bass,MUSICAL_GRADE_INIT_1_8
+Drama,ACADEMIC
+Drawing - Chalk,HOURLY_RATE
+Drawing - Charcoal,HOURLY_RATE
+Drawing - Crayon,HOURLY_RATE
+Drawing - Pastel,HOURLY_RATE
+Drawing - Pen / Ink,HOURLY_RATE
+Drawing - Pencil,HOURLY_RATE
+Dreamweaver,BEG_INT_ADV
+Dutch,ACADEMIC
+Dutch,BEG_INT_ADV
+E Flat Horm,MUSICAL_GRADE_1_8
+Economics,ACADEMIC
+Electronics,ACADEMIC
+Engineering,ACADEMIC
+English,ACADEMIC
+English Language,ACADEMIC
+English Literature,ACADEMIC
+Environment Management,ACADEMIC
+Environmental Management,ACADEMIC
+Environmental Science,ACADEMIC
+Environmental Technology,ACADEMIC
+Equine Management,ACADEMIC
+Esports,ACADEMIC
+Euphonium,BEG_INT_ADV
+Euphonium,MUSICAL_GRADE_1_8
+Excel,BEG_INT_ADV
+Fashion,HOURLY_RATE
+Fashion and Textiles,ACADEMIC
+Fencing,HOURLY_RATE
+Film and Animation,HOURLY_RATE
+Film Studies,ACADEMIC
+Finance,ACADEMIC
+Fine Art,ACADEMIC
+Finnish,BEG_INT_ADV
+Flamenco,HOURLY_RATE
+Floristry,ACADEMIC
+Flugelhorn,BEG_INT_ADV
+Flugelhorn,MUSICAL_GRADE_1_8
+Flute,BEG_INT_ADV
+Flute,MUSICAL_GRADE_1_8
+Food Nutrition,ACADEMIC
+Football,HOURLY_RATE
+Forensic Criminal,ACADEMIC
+Forestry,ACADEMIC
+Foxtrot,HOURLY_RATE
+French,ACADEMIC
+French,BEG_INT_ADV
+Further Maths,ACADEMIC
+Gaeilge,ACADEMIC
+Gaelic,ACADEMIC
+Gaelic,BEG_INT_ADV
+Gàidhlig,ACADEMIC
+Geography,ACADEMIC
+Geology,ACADEMIC
+German,ACADEMIC
+GIMP,BEG_INT_ADV
+Glass - Stained Glass,HOURLY_RATE
+Gluten Free,HOURLY_RATE
+Go,HOURLY_RATE
+Golf,HOURLY_RATE
+Google Android,HOURLY_RATE
+Google Cloud,BEG_INT_ADV
+Graphic Design,ACADEMIC
+Gravit Designer,BEG_INT_ADV
+Greek,ACADEMIC
+Greek,BEG_INT_ADV
+Guitar,BEG_INT_ADV
+Guitar,MUSICAL_GRADE_1_8
+Gujarati,ACADEMIC
+Gujarati,BEG_INT_ADV
+Hair and Beauty,ACADEMIC
+Harp (Non-pedal),BEG_INT_ADV
+Harp (Non-pedal),MUSICAL_GRADE_1_8
+Harp (Pedal),BEG_INT_ADV
+Harp (Pedal),MUSICAL_GRADE_1_8
+Harpsichord,BEG_INT_ADV
+Harpsichord,MUSICAL_GRADE_4_8
+Health and Social Care,ACADEMIC
+Healthcare,ACADEMIC
+Hebrew,ACADEMIC
+Hindi,ACADEMIC
+Hindi,BEG_INT_ADV
+Hinduism,ACADEMIC
+Hip Hop Dance,HOURLY_RATE
+History,ACADEMIC
+History of Art,ACADEMIC
+Home Economics,ACADEMIC
+Horn,BEG_INT_ADV
+Horn,MUSICAL_GRADE_1_8
+Horse Riding,HOURLY_RATE
+Horticultural,ACADEMIC
+Hospitality,ACADEMIC
+HTML,HOURLY_RATE
+Hungarian,BEG_INT_ADV
+IBM,BEG_INT_ADV
+ICAS,HOURLY_RATE
+ICT,ACADEMIC
+Illustrator,BEG_INT_ADV
+InDesign,BEG_INT_ADV
+Indian,HOURLY_RATE
+Indonesian,ACADEMIC
+Indonesian,BEG_INT_ADV
+Information Technology,ACADEMIC
+Inkscape,BEG_INT_ADV
+Instrumental / Vocal Teaching,BEG_INT_ADV
+Instrumental / Vocal Teaching,MUSICAL_DIP
+Irish,ACADEMIC
+isiZulu,ACADEMIC
+Islamic Studies,ACADEMIC
+Italian,ACADEMIC
+Italian,BEG_INT_ADV
+Italian,HOURLY_RATE
+Japanese,ACADEMIC
+Japanese,BEG_INT_ADV
+Java,HOURLY_RATE
+Javascript,HOURLY_RATE
+Jazz,HOURLY_RATE
+Jazz Clarinet,MUSICAL_GRADE_1_5
+Jazz Cornet,MUSICAL_GRADE_1_5
+Jazz Flugelhorn,MUSICAL_GRADE_1_5
+Jazz Flute,MUSICAL_GRADE_1_5
+Jazz Piano,MUSICAL_GRADE_1_5
+Jazz Saxophone,MUSICAL_GRADE_1_5
+Jazz Trombone,MUSICAL_GRADE_1_5
+Jazz Trumpet,MUSICAL_GRADE_1_5
+Jewelry,HOURLY_RATE
+Jive,HOURLY_RATE
+Journalism,ACADEMIC
+Ju-jutsu,HOURLY_RATE
+Judo,HOURLY_RATE
+Karate,HOURLY_RATE
+Keyboard,BEG_INT_ADV
+Keyboard,MUSICAL_METAL_SCALE
+Kickboxing,HOURLY_RATE
+Korean,ACADEMIC
+Korean,BEG_INT_ADV
+Krav-Maga,HOURLY_RATE
+Krump,HOURLY_RATE
+Kung Fu,HOURLY_RATE
+Latin,ACADEMIC
+Latin,BEG_INT_ADV
+Law,ACADEMIC
+Leisure,ACADEMIC
+Leisure and Tourism,ACADEMIC
+Leisure Studies,ACADEMIC
+LeRoc,HOURLY_RATE
+Lifestyle,ACADEMIC
+Lightroom,BEG_INT_ADV
+Line Dancing,HOURLY_RATE
+Linux,HOURLY_RATE
+Literature,ACADEMIC
+Malay,ACADEMIC
+Malay,BEG_INT_ADV
+Mandarin,ACADEMIC
+Mandarin,BEG_INT_ADV
+Manufacture,ACADEMIC
+Maria,BEG_INT_ADV
+Marine Science,ACADEMIC
+Marketing,ACADEMIC
+Materials,ACADEMIC
+Maths,ACADEMIC
+Maths Applied,ACADEMIC
+Maths of Mechanics,ACADEMIC
+Maths Pure,ACADEMIC
+Matlab,HOURLY_RATE
+Media,ACADEMIC
+Metalwork,ACADEMIC
+Microsoft Windows,HOURLY_RATE
+Mixed Media,HOURLY_RATE
+MongoDB,BEG_INT_ADV
+Motor Vehicles,ACADEMIC
+Moving Image Art,ACADEMIC
+Music,ACADEMIC
+Music Direction,MUSICAL_DIP
+Music Performance,MUSICAL_DIP
+Music Theory,BEG_INT_ADV
+Music Theory,MUSICAL_GRADE_1_8
+Musical Theatre,MUSICAL_GRADE_1_3
+MySQL,BEG_INT_ADV
+Nepal Studies,ACADEMIC
+Nepali,ACADEMIC
+Norwegian,BEG_INT_ADV
+Nutrition,HOURLY_RATE
+Oboe,BEG_INT_ADV
+Oboe,MUSICAL_GRADE_1_8
+Office,BEG_INT_ADV
+Oracle,BEG_INT_ADV
+Organ,BEG_INT_ADV
+Organ,MUSICAL_GRADE_1_8
+Outlook,BEG_INT_ADV
+Paint Acrylic,HOURLY_RATE
+Paint Oil,HOURLY_RATE
+Paint Watercolour,HOURLY_RATE
+Pakistan Studies,ACADEMIC
+Panjabi,ACADEMIC
+Pecussion (Combined),MUSICAL_GRADE_1_8
+Performance-only,MUSICAL_ARSM
+Performing Arts,ACADEMIC
+Perl,HOURLY_RATE
+Persian,ACADEMIC
+Personal Training,HOURLY_RATE
+Pharmaceutical Science,ACADEMIC
+Philosophy,ACADEMIC
+Photography,ACADEMIC
+Photography,HOURLY_RATE
+Photoscape,BEG_INT_ADV
+Photoshop,BEG_INT_ADV
+PHP,HOURLY_RATE
+Physical Education,ACADEMIC
+Physics,ACADEMIC
+Piano,BEG_INT_ADV
+Piano,MUSICAL_GRADE_1_8
+Pilates,HOURLY_RATE
+Pole dance,HOURLY_RATE
+Polish,ACADEMIC
+Polish,BEG_INT_ADV
+Politics,ACADEMIC
+Popping,HOURLY_RATE
+Portuguese,ACADEMIC
+Portuguese,BEG_INT_ADV
+PostgreSQL,BEG_INT_ADV
+Power BI,BEG_INT_ADV
+Powerpoint,BEG_INT_ADV
+Premiere Pro,BEG_INT_ADV
+Printmaking,HOURLY_RATE
+Production Arts,ACADEMIC
+Project,BEG_INT_ADV
+Psychology,ACADEMIC
+Public Services,ACADEMIC
+Publisher,BEG_INT_ADV
+Punjabi,BEG_INT_ADV
+Python,HOURLY_RATE
+R,HOURLY_RATE
+Rail Engineering,ACADEMIC
+Reiki,HOURLY_RATE
+Religious Studies,ACADEMIC
+Romanian,BEG_INT_ADV
+Ruby,HOURLY_RATE
+Russian,ACADEMIC
+Russian,BEG_INT_ADV
+Sailing,HOURLY_RATE
+Salsa,HOURLY_RATE
+Sanskrit,ACADEMIC
+SAP HANA,BEG_INT_ADV
+Saxophone,BEG_INT_ADV
+Saxophone,MUSICAL_GRADE_1_8
+Scuba Diving,HOURLY_RATE
+Sculture,HOURLY_RATE
+Serbian,BEG_INT_ADV
+Setswana,ACADEMIC
+Sewing,HOURLY_RATE
+Sharepoint,BEG_INT_ADV
+Sign Language,BEG_INT_ADV
+Singing,MUSICAL_GRADE_1_8
+Sinhala,ACADEMIC
+Sketch,BEG_INT_ADV
+Slovak,BEG_INT_ADV
+Snare Drum,BEG_INT_ADV
+Snare Drum,MUSICAL_GRADE_1_8
+Soap making,HOURLY_RATE
+Social Care,ACADEMIC
+Sociology,ACADEMIC
+Software Systems Development,ACADEMIC
+Solaris,HOURLY_RATE
+Spanish,ACADEMIC
+Spanish,BEG_INT_ADV
+Spanish,HOURLY_RATE
+Sports Science,ACADEMIC
+SQL,HOURLY_RATE
+SQL Server,BEG_INT_ADV
+Statistics,ACADEMIC
+Sushi,HOURLY_RATE
+Swahili,ACADEMIC
+Swedish,BEG_INT_ADV
+Swift,HOURLY_RATE
+Taekwondo,HOURLY_RATE
+Tamil,ACADEMIC
+Tango,HOURLY_RATE
+Tap dance,HOURLY_RATE
+Teradata,BEG_INT_ADV
+Textiles,ACADEMIC
+Thai,ACADEMIC
+Thai,BEG_INT_ADV
+Thai,HOURLY_RATE
+Thinking Skills,ACADEMIC
+Timpani,BEG_INT_ADV
+Timpani,MUSICAL_GRADE_1_8
+Travel and Tourism,ACADEMIC
+Treble Recorder,BEG_INT_ADV
+Treble Recorder,MUSICAL_GRADE_1_8
+Trombone,BEG_INT_ADV
+Trombone,MUSICAL_GRADE_1_8
+Trumpet,BEG_INT_ADV
+Trumpet,MUSICAL_GRADE_1_8
+Tuba,BEG_INT_ADV
+Tuba,MUSICAL_GRADE_1_8
+Tuned Percussion,MUSICAL_GRADE_1_8
+Turkish,ACADEMIC
+Turkish,BEG_INT_ADV
+Typescript,HOURLY_RATE
+Ukrainian,BEG_INT_ADV
+Urdu,ACADEMIC
+Urdu,BEG_INT_ADV
+VBA,BEG_INT_ADV
+Vegan,HOURLY_RATE
+Vehicle,ACADEMIC
+Vienamese,BEG_INT_ADV
+Viola,BEG_INT_ADV
+Viola,MUSICAL_GRADE_INIT_1_8
+Violin,BEG_INT_ADV
+Violin,MUSICAL_GRADE_INIT_1_8
+Visio,BEG_INT_ADV
+Waltz,HOURLY_RATE
+Welsh,ACADEMIC
+Welsh Language,ACADEMIC
+Welsh Literature,ACADEMIC
+Wheelchair Dancing,HOURLY_RATE
+Windows,BEG_INT_ADV
+Wine,HOURLY_RATE
+Wine Making,HOURLY_RATE
+Woodwork,ACADEMIC
+Word,BEG_INT_ADV
+World Literature,ACADEMIC
+Xara Designer Pro X,BEG_INT_ADV
+Yoga,HOURLY_RATE
+Zumba,HOURLY_RATE

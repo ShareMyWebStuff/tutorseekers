@@ -4,8 +4,11 @@
  */
 import { spawn } from "node:child_process";
 import { createWriteStream } from "node:fs";
-import { Client } from "pg";
+import { Client, Pool } from "pg";
+import { drizzle } from "drizzle-orm/node-postgres";
 import { runMigrations } from "@/db/migrate";
+import * as schema from "@/db/schema";
+import { seed } from "@/db/seed";
 import { importCountry } from "@/lib/geonames/import";
 import { testDatabaseUrl } from "../db/test-url";
 import {
@@ -64,6 +67,9 @@ async function main() {
 
   url.pathname = "/tutorseekers_e2e";
   await runMigrations(url.href);
+  const pool = new Pool({ connectionString: url.href });
+  await seed(drizzle(pool, { schema }));
+  await pool.end();
   const client = new Client({ connectionString: url.href });
   await client.connect();
   await importCountry(client, "GB", async () => writeFiles(files));
