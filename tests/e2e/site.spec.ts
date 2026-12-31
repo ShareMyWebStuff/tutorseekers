@@ -13,9 +13,10 @@ import {
 
 for (const path of [
   "/",
-  "/safeguarding",
-  "/terms",
-  "/privacy",
+  "/company/legal/terms",
+  "/company/legal/privacy",
+  "/company/legal/cookie",
+  "/company/legal/safeguarding",
   "/sign-in",
   "/forgot-password",
   "/reset-password",
@@ -30,6 +31,30 @@ for (const path of [
     await expect(page.getByRole("link", { name: "Sign Up" })).toBeVisible();
   });
 }
+
+test("the footer leads to each legal page", async ({ page }) => {
+  await page.goto("/");
+  for (const [link, doc, heading] of [
+    ["Terms", "terms", "Terms and conditions"],
+    ["Privacy", "privacy", "Privacy policy"],
+    ["Cookie", "cookie", "Cookie Policy"],
+    ["Safeguarding", "safeguarding", "Safeguarding Policy"],
+  ]) {
+    await page
+      .getByRole("contentinfo")
+      .getByRole("link", { name: link, exact: true })
+      .click();
+    await expect(page).toHaveURL(`/company/legal/${doc}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+    await expect(
+      page
+        .getByRole("navigation", { name: "Legal documents" })
+        .getByRole("link", { name: link }),
+    ).toHaveAttribute("aria-current", "page");
+  }
+  const missing = await page.request.get("/company/legal/other");
+  expect(missing.status()).toBe(404);
+});
 
 test("signed-out visitors cannot use protected pages or the search", async ({
   page,

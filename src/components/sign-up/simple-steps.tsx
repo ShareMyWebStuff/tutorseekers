@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useWatch, type FieldPathByValue } from "react-hook-form";
 import { CheckField, SelectField, TextField } from "@/components/form/fields";
 import { linkStyle } from "@/components/form/form-card";
+import { legalPath } from "@/lib/legal-docs";
 import { accountTypes, genders, titles } from "@/lib/sign-up/schema";
 import type { FormValues, StepProps } from "./form-values";
 
@@ -139,7 +140,9 @@ export function ChecksStep({ form, isTutor }: StepProps) {
         "safeguarding",
         <>
           I have read and understood the{" "}
-          <PolicyLink href="/safeguarding">safeguarding policy</PolicyLink>
+          <PolicyLink href={legalPath("safeguarding")}>
+            safeguarding policy
+          </PolicyLink>
         </>,
       )}
       {check("over18", "I am 18 years old or over")}
@@ -150,7 +153,8 @@ export function ChecksStep({ form, isTutor }: StepProps) {
       {check(
         "terms",
         <>
-          I agree to the <PolicyLink href="/terms">terms</PolicyLink>
+          I agree to the{" "}
+          <PolicyLink href={legalPath("terms")}>terms</PolicyLink>
         </>,
       )}
     </div>
@@ -189,8 +193,8 @@ export function LoginStep({ form }: StepProps) {
         {...register("repeatPassword")}
       />
       <p className="text-sm text-muted-foreground">
-        Our <PolicyLink href="/privacy">privacy notice</PolicyLink> explains how
-        we use your details.
+        Our <PolicyLink href={legalPath("privacy")}>privacy policy</PolicyLink>{" "}
+        explains how we use your details.
       </p>
     </>
   );

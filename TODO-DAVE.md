@@ -22,9 +22,10 @@ Until the secrets exist, the deploy skips itself and the checks still run.
 
 ## Before real people use it
 
-- [ ] **Legal pages:** `/safeguarding`, `/terms` and `/privacy` are drafts, and
-      say so on the page. Have a solicitor or adviser write or approve them. Only
-      then remove the draft notice.
+- [ ] **Legal pages:** the four pages under `/company/legal` use the wording from
+      the original site, and say on the page that they are drafts. Have a
+      solicitor or adviser check them against what this site does. Only then
+      remove the draft notice.
 - [ ] **Data protection:** the site stores names, addresses and postcodes. Check
       whether you must register with the ICO:
       https://ico.org.uk/for-organisations/data-protection-fee/
