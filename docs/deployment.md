@@ -127,15 +127,8 @@ In GitHub, open **Actions > Ship**, choose the latest run on `staging`, then
 ### 7. Production
 
 Repeat the commands in step 3 with `--environment production` in place of
-staging, then step 4 with the production values. For your own domain:
-
-```bash
-railway domain your-domain --service web --environment production
-```
-
-Add the DNS records it shows. If the domain is in Cloudflare, set the record to
-**DNS only** (a grey cloud). With the orange cloud on, every visitor seems to
-come from Cloudflare, so they would share the same limits.
+staging, then step 4 with the production values. To use your own domain, for
+staging or production, follow [dns.md](dns.md).
 
 Then add `RAILWAY_TOKEN_PRODUCTION` to GitHub and merge `staging` into `main`.
 

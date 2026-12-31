@@ -60,4 +60,5 @@ To stop the database, use `npm run db:down`. Your data is kept.
 - [PLAN.md](PLAN.md): what is being built, progress and decisions
 - [TODO-DAVE.md](TODO-DAVE.md): what only Dave can do
 - [docs/deployment.md](docs/deployment.md): releases, secrets, rollback, backups
+- [docs/dns.md](docs/dns.md): pointing tutorseekers.com at the site
 - [AGENTS.md](AGENTS.md): rules for AI coding tools
