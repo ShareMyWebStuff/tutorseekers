@@ -3,6 +3,7 @@ import {
   checkPage,
   emailLink,
   newEmail,
+  openHeaderMenu,
   password,
   signIn,
   signUpParent,
@@ -24,8 +25,9 @@ for (const path of [
   test(`${path} works and is accessible`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Sign up" })).toBeVisible();
     await checkPage(page);
+    await openHeaderMenu(page);
+    await expect(page.getByRole("link", { name: "Sign Up" })).toBeVisible();
   });
 }
 
@@ -47,8 +49,11 @@ test("someone resets a forgotten password", async ({ page }) => {
   const email = newEmail();
   await signUpParent(page, email);
   await verifyAndSignIn(page, email);
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await openHeaderMenu(page);
+  await page.getByRole("button", { name: "Sign Out" }).click();
+  await expect(page).toHaveURL("/");
+  await openHeaderMenu(page);
+  await expect(page.getByRole("link", { name: "Sign In" })).toBeVisible();
 
   await page.goto("/forgot-password");
   await page.getByLabel("Email address").fill(email);
@@ -77,7 +82,10 @@ test("a signed-in person searches for nearby places", async ({ page }) => {
 
   const search = async (postcode: string) => {
     await page.getByLabel("Postcode").fill(postcode);
-    await page.getByRole("button", { name: "Search" }).click();
+    await page
+      .getByRole("main")
+      .getByRole("button", { name: "Search" })
+      .click();
   };
   await search("m202rn");
   const rows = page.getByRole("row");

@@ -149,6 +149,19 @@ export const subjectLevels = pgTable(
   (table) => [primaryKey({ columns: [table.groupCode, table.position] })],
 );
 
+/** Which groups of levels each subject is taught at. */
+export const subjectLevelGroups = pgTable(
+  "subject_level_groups",
+  {
+    subjectId: integer("subject_id")
+      .notNull()
+      .references(() => subjects.id),
+    /** Matches `subject_levels.group_code`. The seed checks that it exists. */
+    groupCode: text("group_code").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.subjectId, table.groupCode] })],
+);
+
 /** Counts requests to our own endpoints. Better Auth has its own table. */
 export const requestLimits = pgTable("request_limits", {
   key: text("key").primaryKey(),

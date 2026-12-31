@@ -34,6 +34,7 @@ function passwordMatches(header: string | null): boolean {
 const hash = (text: string) => createHash("sha256").update(text).digest();
 
 export const config = {
-  // Railway's health check and the logo in emails cannot give a password.
-  matcher: ["/((?!api/health$|images/logo\\.png$).*)"],
+  // Railway's health check, emails and the Next.js image resizer cannot give a
+  // password. The images folder only holds public artwork.
+  matcher: ["/((?!api/health$|images/).*)"],
 };

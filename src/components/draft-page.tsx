@@ -10,7 +10,7 @@ export function DraftPage({
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
       <h1 className="text-3xl font-bold sm:text-4xl">{title}</h1>
-      <Alert className="my-6 border-gold bg-[#fdf7ec]">
+      <Alert className="my-6 border-brand-accent bg-brand-accent-soft">
         <AlertTitle>Draft: not yet approved</AlertTitle>
         <AlertDescription className="text-foreground">
           This is placeholder text. It must be replaced with wording checked by
