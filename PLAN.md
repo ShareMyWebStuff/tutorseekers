@@ -75,12 +75,13 @@ Phase 6
 
 Original design (31 December 2026)
 - Dave asked for the header, footer, home page and colour theme of **[co-uk]**. This replaces the theme, logo and header rules in Phase 1. The favicon and app icons come from the picture Dave supplied.
-- Links and buttons to pages that are not built use `PlaceholderLink` and stay on the page. Only Home, Sign In and Sign Up lead anywhere. The hero's search button does nothing yet.
+- Links and buttons to pages that are not built use `PlaceholderLink` and stay on the page. Only Home, Sign In, Sign Up and the legal pages lead anywhere. The hero's search button does nothing yet.
 - The home page and the logo take signed-in people to the dashboard, as the original did with its member area.
 - `subject_level_groups` says which levels each subject has, from the original seed. Subject categories are still left out: nothing uses them.
 - Some original colours miss WCAG AA for small text: grey and teal text, and white on orange. They were kept so the design matches. `tests/e2e/helpers.ts` lists them, and everything else is still checked.
 - The original footer has no GeoNames credit, which the licence requires, so it now sits beside the place search and the sign-up location step.
 - Emails keep the earlier gold logo and navy colours for now.
+- The legal pages are at `/company/legal/terms`, `privacy`, `cookie` and `safeguarding`, with the wording of **[co-uk]**. They replace the placeholders at `/terms`, `/privacy` and `/safeguarding`, and keep a draft notice until the wording is approved.
 
 Phase 7
 - A `Dockerfile` rather than Railway's automatic build, so the exact image can be built and tested on any computer.
@@ -101,7 +102,7 @@ Phase 8
 
 - Never run for real: Railway, Cloudflare and Resend. `TODO-DAVE.md` has the steps.
 - The 50-place limit reaches only 1.6 miles in central London and 3.8 miles in south Manchester. The full 15 miles is only covered in remote areas. A future tutor search should measure the distance to tutors, not use this list.
-- The legal pages are drafts.
+- The legal pages are drafts. The original wording describes things this site does not do yet, such as payments, tutor checks and recorded lessons.
 - People cannot yet edit their profile or close their account, and old accounts are not deleted automatically.
 - There is no admin page. Admins see the same dashboard as everyone else.
 - `npm audit` reports 9 problems with no safe update yet. One is in a package React Email uses: it needs deeply nested HTML, and visitors can only add short, escaped names to our emails. The other is in drizzle-kit, which only runs on a developer's computer. Check again each month.

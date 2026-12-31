@@ -1,28 +1,56 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PlaceholderLink } from "@/components/placeholder-link";
+import { legalDocNames, legalDocs, legalPath } from "@/lib/legal-docs";
+
+type FooterLink = { label: string; href?: string };
+
+/** Pages that are not built yet. */
+const placeholders = (...labels: string[]): FooterLink[] =>
+  labels.map((label) => ({ label }));
+
+const linkClass =
+  "text-sm text-primary-foreground/80 transition-colors hover:text-brand-teal hover:underline";
 
 const groups = [
   {
     title: "Company",
-    links: ["Terms", "Privacy", "Cookie", "Safeguarding", "FAQs", "Contact Us"],
+    links: [
+      ...legalDocNames.map((doc) => ({
+        label: legalDocs[doc].label,
+        href: legalPath(doc),
+      })),
+      ...placeholders("FAQs", "Contact Us"),
+    ],
   },
   {
     title: "For Families",
-    links: ["Find a Tutor", "Knowledge Centre", "Blogs", "Questions & Answers"],
+    links: placeholders(
+      "Find a Tutor",
+      "Knowledge Centre",
+      "Blogs",
+      "Questions & Answers",
+    ),
   },
   {
     title: "For Tutors",
-    links: [
+    links: placeholders(
       "Become a Tutor",
       "Tutor Courses",
       "Video Courses",
       "Knowledge Centre",
-    ],
+    ),
   },
   {
     title: "Popular Subjects",
-    links: ["Maths", "English", "Biology", "Chemistry", "Physics", "French"],
+    links: placeholders(
+      "Maths",
+      "English",
+      "Biology",
+      "Chemistry",
+      "Physics",
+      "French",
+    ),
   },
 ];
 
@@ -53,11 +81,17 @@ export function SiteFooter() {
             <section key={group.title} className="min-w-0">
               <h2 className="text-base font-semibold">{group.title}</h2>
               <ul className="mt-4 space-y-2">
-                {group.links.map((link) => (
-                  <li key={link}>
-                    <PlaceholderLink className="text-sm text-primary-foreground/80 transition-colors hover:text-brand-teal hover:underline">
-                      {link}
-                    </PlaceholderLink>
+                {group.links.map(({ label, href }) => (
+                  <li key={label}>
+                    {href ? (
+                      <Link href={href} className={linkClass}>
+                        {label}
+                      </Link>
+                    ) : (
+                      <PlaceholderLink className={linkClass}>
+                        {label}
+                      </PlaceholderLink>
+                    )}
                   </li>
                 ))}
               </ul>
