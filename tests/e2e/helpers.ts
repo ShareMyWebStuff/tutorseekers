@@ -40,9 +40,9 @@ export async function emailLink(to: string, subject: string): Promise<string> {
 
 /**
  * Brand colours from the original site that miss WCAG AA for small text: grey,
- * teal and dark gold text, and white text on orange or teal. Kept at Dave's request.
+ * teal, dark gold, orange and blue text, and white text on orange or teal. Kept at Dave's request.
  */
-const lowContrastText = ["#6b7d94", "#1fa7a0", "#a97a00"];
+const lowContrastText = ["#6b7d94", "#1fa7a0", "#a97a00", "#f05a28", "#1685d9"];
 const lowContrastBackground = ["#f05a28", "#d94e1f", "#1fa7a0"];
 
 type ContrastData = { fgColor?: string; bgColor?: string };
@@ -85,6 +85,12 @@ export async function openHeaderMenu(page: Page): Promise<void> {
   if (await menu.isVisible()) await menu.click();
 }
 
+/** Opens a dropdown in the sign-up form and picks from it. */
+export async function choose(page: Page, label: string, option: string) {
+  await page.getByRole("combobox", { name: label }).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+}
+
 export async function signUpParent(
   page: Page,
   email: string,
@@ -93,21 +99,23 @@ export async function signUpParent(
   const next = () => page.getByRole("button", { name: "Continue" }).click();
   await page.goto("/sign-up?type=parent");
   await next();
-  await page.getByLabel("Preferred name").fill("Sam");
+  await page.getByLabel("Preferred Name").fill("Sam");
   await next();
   await page.getByLabel("Postcode").fill("m202rn");
   await page.getByRole("button", { name: "Find my town" }).click();
-  await page.getByLabel("Town or village").selectOption("Didsbury");
+  await choose(page, "Town", "Didsbury");
   await next();
   for (const box of await page.getByRole("checkbox").all()) await box.click();
   await next();
-  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByLabel("Repeat password").fill(password);
-  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByLabel("Repeat password", { exact: true }).fill(password);
+  await page
+    .getByRole("button", { name: "Create Account", exact: true })
+    .click();
   if (!finish) return;
   await expect(
-    page.getByRole("heading", { name: "Check your email" }),
+    page.getByRole("heading", { name: "Check your inbox" }),
   ).toBeVisible();
 }
 

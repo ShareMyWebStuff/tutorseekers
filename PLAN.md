@@ -79,9 +79,17 @@ Original design (31 December 2026)
 - The home page and the logo take signed-in people to the dashboard, as the original did with its member area.
 - `subject_level_groups` says which levels each subject has, from the original seed. Subject categories are still left out: nothing uses them.
 - Some original colours miss WCAG AA for small text: grey and teal text, and white on orange. They were kept so the design matches. `tests/e2e/helpers.ts` lists them, and everything else is still checked.
-- The original footer has no GeoNames credit, which the licence requires, so it now sits beside the place search and the sign-up location step.
+- The original footer has no GeoNames credit, which the licence requires, so it now sits beside the place search.
 - Emails keep the earlier gold logo and navy colours for now.
 - The legal pages are at `/company/legal/terms`, `privacy`, `cookie` and `safeguarding`, with the wording of **[co-uk]**. They replace the placeholders at `/terms`, `/privacy` and `/safeguarding`, and keep a draft notice until the wording is approved.
+
+Original sign-up (1 January 2027)
+- Dave asked for the sign-up steps to look and behave like **[co-uk]**, apart from the postcode lookup. This replaces the sign-up layout, wording and dropdowns chosen in Phase 5.
+- Students can sign up, as on the original. `student` is a new role that gives the same details as a parent.
+- Phone and mobile are no longer asked for, as the original did not. Their columns stay in `profiles`.
+- "Create account with Google" is shown, but says it is not available yet. Google login is not built.
+- Kept from Phase 5, unlike the original: nothing is saved in browser storage or the URL, and we do not say if an address already has an account.
+- The GeoNames credit was removed from the location step at Dave's request. It remains on `/places`. The licence asks for a credit, so a public page should carry one before launch.
 
 Phase 7
 - A `Dockerfile` rather than Railway's automatic build, so the exact image can be built and tested on any computer.

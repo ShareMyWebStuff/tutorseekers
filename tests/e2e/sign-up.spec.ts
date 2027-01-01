@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import {
   checkPage,
+  choose,
   newEmail,
   password,
   signUpParent,
@@ -54,35 +55,55 @@ test("a tutor signs up using only the keyboard", async ({ page }) => {
     await tabTo(page, id);
     await keyboard.type(text);
   };
+  const pick = async (id: string, text: string) => {
+    await tabTo(page, id);
+    await keyboard.press("Enter");
+    await expect(page.getByRole("listbox")).toBeVisible();
+    await keyboard.type(text);
+    await expect(
+      page.getByRole("option", { name: text }).first(),
+    ).toBeFocused();
+    await keyboard.press("Enter");
+    await expect(page.getByRole("listbox")).toBeHidden();
+    await expect(page.locator(`#${id}`)).toContainText(text);
+  };
   const heading = (name: string) =>
     expect(page.getByRole("heading", { name })).toBeFocused();
 
   await page.goto("/sign-up");
-  await fill("accountType", "Tutor");
+  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
   await checkPage(page);
+  const first = page.getByRole("radio", { name: "Parent / Guardian" });
+  for (let i = 0; i < 40; i++) {
+    await keyboard.press("Tab");
+    if (await first.evaluate((el) => el === document.activeElement)) break;
+  }
+  await keyboard.press("ArrowDown");
+  await keyboard.press("ArrowDown");
+  await expect(page.getByRole("radio", { name: /^Tutor/ })).toBeChecked();
   await tabToButton(page, "Continue");
 
-  await heading("Your name");
-  await fill("title", "Dr");
-  await fill("gender", "Prefer");
+  await heading("Account name");
+  await pick("title", "Dr");
+  await pick("gender", "Prefer not");
+  await fill("preferredName", "Sammy");
   await fill("firstName", "Samira");
   await fill("lastName", "Example");
-  await fill("preferredName", "Sammy");
-  await fill("mobile", "07700 900123");
   await checkPage(page);
   await keyboard.press("Enter");
 
-  await heading("Your location");
+  await heading("Account address");
   await fill("addressLine1", "1 Test Street");
   await fill("postcode", "M20 2RN");
   await keyboard.press("Enter"); // looks up the towns
-  await expect(page.getByLabel("Town or village")).toBeVisible();
-  await fill("town", "Withington");
+  await expect(page.getByLabel("Town")).toBeVisible();
+  await pick("town", "Withington");
   await expect(page.getByLabel("County")).toHaveValue("Manchester");
+  await expect(page.getByRole("main")).not.toContainText("GeoNames");
   await checkPage(page);
   await tabToButton(page, "Continue");
 
-  await heading("Checks");
+  await heading("Account checks");
   for (const id of [
     "safeguarding",
     "over18",
@@ -90,19 +111,20 @@ test("a tutor signs up using only the keyboard", async ({ page }) => {
     "onlyAccount",
     "terms",
   ]) {
+    await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
     await tabTo(page, id);
     await keyboard.press("Space");
   }
   await checkPage(page);
   await tabToButton(page, "Continue");
 
-  await heading("Create your account");
+  await heading("Thank you for entering your account information");
   await fill("email", email);
   await fill("password", password);
   await fill("repeatPassword", password);
   await checkPage(page);
   await keyboard.press("Enter");
-  await heading("Check your email");
+  await heading("Check your inbox");
 
   await verifyAndSignIn(page, email);
   await expect(page.locator("dl")).toContainText("Tutor");
@@ -124,21 +146,24 @@ test("going back keeps what was entered, and errors sit beside fields", async ({
   page,
 }) => {
   const next = page.getByRole("button", { name: "Continue" });
+  const create = page.getByRole("button", {
+    name: "Create Account",
+    exact: true,
+  });
   await page.goto("/sign-up");
+  await expect(next).toBeDisabled();
+  await page.getByText("Student", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: /^Student/ })).toBeChecked();
   await next.click();
-  await expect(page.getByLabel("I am a")).toBeFocused();
-  await expect(page.getByLabel("I am a")).toHaveAccessibleDescription(
-    "Choose the type of account",
+  const name = page.getByLabel("Preferred Name");
+  await name.fill("S");
+  await next.click();
+  await expect(name).toBeFocused();
+  await expect(name).toHaveAccessibleDescription(
+    "Preferred Name must be between 2 and 50 characters.",
   );
-
-  await page.getByLabel("I am a").selectOption("Parent / Guardian");
-  await next.click();
-  await page.getByLabel("Preferred name").fill("S");
-  await next.click();
-  await expect(page.getByLabel("Preferred name")).toHaveAccessibleDescription(
-    /at least 2 characters/,
-  );
-  await page.getByLabel("Preferred name").fill("Sam");
+  await name.fill("Sam");
+  await expect(name).toHaveAccessibleDescription("");
   await next.click();
 
   await page.getByLabel("Postcode").fill("nonsense");
@@ -148,18 +173,60 @@ test("going back keeps what was entered, and errors sit beside fields", async ({
   );
   await page.getByLabel("Postcode").fill("M20 2RN");
   await next.click();
-  await page.getByLabel("Town or village").selectOption("Stockport");
+  await expect(page.getByLabel("Town")).toBeVisible();
   await next.click();
+  await expect(page.getByLabel("Town")).toHaveAccessibleDescription(
+    "Town must be between 1 and 80 characters.",
+  );
+  await choose(page, "Town", "Stockport");
   await next.click();
-  await expect(page.getByRole("checkbox").first()).toBeFocused();
-  await checkPage(page);
+  await expect(next).toBeDisabled();
 
   await page.getByRole("button", { name: "Back" }).click();
-  await expect(page.getByLabel("Town or village")).toHaveValue("12");
+  await expect(page.getByLabel("Town")).toHaveText("Stockport");
   await page.goBack(); // the browser's own back button
-  await expect(page.getByLabel("Preferred name")).toHaveValue("Sam");
+  await expect(name).toHaveValue("Sam");
   await next.click();
   await expect(page.getByLabel("Postcode")).toHaveValue("M20 2RN");
+  await next.click();
+  // Anywhere on the row ticks its box, once.
+  for (const label of await page.locator("form label").all()) {
+    await label.click();
+  }
+  await next.click();
+
+  await create.click();
+  await expect(page.getByLabel("Email", { exact: true })).toBeFocused();
+  await expect(
+    page.getByLabel("Repeat password", { exact: true }),
+  ).toHaveAccessibleDescription(
+    "Repeat password must be at least 8 characters.",
+  );
+  await checkPage(page);
+  const secret = page.getByLabel("Password", { exact: true });
+  await secret.fill(password);
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(secret).toHaveAttribute("type", "text");
+
+  await page
+    .getByRole("button", { name: "Create account with Google" })
+    .click();
+  await expect(page.getByText("Google is not available yet")).toBeVisible();
+  await expect(secret).toHaveValue(password);
+});
+
+test("another verification email can be sent after a minute", async ({
+  page,
+}) => {
+  await page.clock.install();
+  const email = newEmail();
+  await signUpParent(page, email);
+  await expect(page.getByText("Resend email available in")).toBeVisible();
+  await page.clock.runFor(61_000);
+  const sent = page.waitForResponse("**/api/auth/send-verification-email");
+  await page.getByRole("button", { name: "Resend verification email" }).click();
+  expect((await sent).ok()).toBe(true);
+  await expect(page.getByText("Resend email available in")).toBeVisible();
 });
 
 test("a town can be typed when the lookup fails", async ({ page }) => {
@@ -167,14 +234,16 @@ test("a town can be typed when the lookup fails", async ({ page }) => {
   const next = page.getByRole("button", { name: "Continue" });
   await page.goto("/sign-up?type=parent");
   await next.click();
-  await page.getByLabel("Preferred name").fill("Sam");
+  await page.getByLabel("Preferred Name").fill("Sam");
   await next.click();
   await page.getByLabel("Postcode").fill("M20 2RN");
   await next.click();
-  await page.getByRole("textbox", { name: "Town or village" }).fill("Didsbury");
+  await page.getByRole("textbox", { name: "Town" }).fill("Didsbury");
   await checkPage(page);
   await next.click();
-  await expect(page.getByRole("heading", { name: "Checks" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Account checks" }),
+  ).toBeVisible();
 });
 
 test("a town the server rejects sends the person back to that step", async ({
@@ -189,8 +258,8 @@ test("a town the server rejects sends the person back to that step", async ({
   await signUpParent(page, newEmail(), { finish: false });
   await expect(page.getByText("Choose your town again.")).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Your location" }),
+    page.getByRole("heading", { name: "Account address" }),
   ).toBeFocused();
   await page.getByRole("button", { name: "Back" }).click();
-  await expect(page.getByLabel("Preferred name")).toHaveValue("Sam");
+  await expect(page.getByLabel("Preferred Name")).toHaveValue("Sam");
 });

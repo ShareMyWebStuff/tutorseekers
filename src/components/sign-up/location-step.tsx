@@ -1,12 +1,11 @@
 import { useWatch } from "react-hook-form";
-import { SelectField, TextField } from "@/components/form/fields";
-import { FormMessage } from "@/components/form/form-message";
-import { GeonamesCredit } from "@/components/geonames-credit";
 import { Button } from "@/components/ui/button";
 import { requestPlaces, type SearchResult } from "@/lib/geography/client";
 import { formatFullPostcode } from "@/lib/geography/postcode";
 import { countries } from "@/lib/sign-up/schema";
 import type { StepProps } from "./form-values";
+import { SignUpError } from "./sign-up-error";
+import { StepSelectField, StepTextField } from "./step-fields";
 
 /** The answer for the postcode in the box, or null before one is looked up. */
 export type TownSearch = SearchResult | "searching" | null;
@@ -22,7 +21,10 @@ export function LocationStep({
 }) {
   const { register, setValue, getValues, clearErrors } = form;
   const { errors } = form.formState;
-  const placeId = useWatch({ control: form.control, name: "placeId" });
+  const [placeId, countryCode] = useWatch({
+    control: form.control,
+    name: ["placeId", "countryCode"],
+  });
   const done = search !== null && search !== "searching";
   const towns = done && search.status === "found" ? search.places : [];
 
@@ -44,27 +46,26 @@ export function LocationStep({
   }
 
   return (
-    <>
+    <div className="grid gap-4">
       {isTutor ? (
         <>
-          <TextField
+          <StepTextField
             id="addressLine1"
-            label="Address line 1"
+            label="Address Line 1"
             autoComplete="address-line1"
             error={errors.addressLine1?.message}
             {...register("addressLine1")}
           />
-          <TextField
+          <StepTextField
             id="addressLine2"
-            label="Address line 2"
-            optional
+            label="Address Line 2 (Optional)"
             autoComplete="address-line2"
             error={errors.addressLine2?.message}
             {...register("addressLine2")}
           />
         </>
       ) : null}
-      <TextField
+      <StepTextField
         id="postcode"
         label="Postcode"
         hint="Kept private. Other people only ever see your town."
@@ -75,7 +76,8 @@ export function LocationStep({
       />
       <Button
         type="button"
-        variant="secondary"
+        variant="outline"
+        className="border-border"
         disabled={search === "searching"}
         onClick={() => findTowns({ form, onSearch })}
       >
@@ -83,30 +85,26 @@ export function LocationStep({
       </Button>
 
       {towns.length > 0 ? (
-        <SelectField
+        <StepSelectField
           id="town"
-          label="Town or village"
-          hint="The closest are first"
+          label="Town"
+          options={towns.map((place) => ({
+            value: String(place.geonameId),
+            label: place.label,
+          }))}
+          value={String(placeId ?? "")}
+          onChange={chooseTown}
           error={errors.town?.message}
-          value={placeId ?? ""}
-          onChange={(event) => chooseTown(event.target.value)}
-        >
-          <option value="">Please choose</option>
-          {towns.map((place) => (
-            <option key={place.geonameId} value={place.geonameId}>
-              {place.label}
-            </option>
-          ))}
-        </SelectField>
+        />
       ) : done ? (
         <>
-          <FormMessage kind="error">
+          <SignUpError title="No towns found">
             We could not list the towns near that postcode. Please check the
             postcode, or type your town below.
-          </FormMessage>
-          <TextField
+          </SignUpError>
+          <StepTextField
             id="town"
-            label="Town or village"
+            label="Town"
             autoComplete="address-level2"
             error={errors.town?.message}
             {...register("town")}
@@ -116,30 +114,30 @@ export function LocationStep({
 
       {isTutor ? (
         <>
-          <TextField
+          <StepTextField
             id="county"
             label="County"
             autoComplete="address-level1"
             error={errors.county?.message}
             {...register("county")}
           />
-          <SelectField
+          <StepSelectField
             id="countryCode"
             label="Country"
-            autoComplete="country"
+            options={Object.entries(countries).map(([value, label]) => ({
+              value,
+              label,
+            }))}
+            value={countryCode}
+            onChange={(value) => {
+              setValue("countryCode", value);
+              clearErrors("countryCode");
+            }}
             error={errors.countryCode?.message}
-            {...register("countryCode")}
-          >
-            {Object.entries(countries).map(([code, name]) => (
-              <option key={code} value={code}>
-                {name}
-              </option>
-            ))}
-          </SelectField>
+          />
         </>
       ) : null}
-      <GeonamesCredit />
-    </>
+    </div>
   );
 }
 

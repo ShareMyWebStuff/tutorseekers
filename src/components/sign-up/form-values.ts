@@ -9,8 +9,6 @@ export type FormValues = {
   preferredName: string;
   firstName: string;
   lastName: string;
-  phone: string;
-  mobile: string;
   addressLine1: string;
   addressLine2: string;
   postcode: string;
@@ -35,8 +33,6 @@ export const emptyForm: FormValues = {
   preferredName: "",
   firstName: "",
   lastName: "",
-  phone: "",
-  mobile: "",
   addressLine1: "",
   addressLine2: "",
   postcode: "",

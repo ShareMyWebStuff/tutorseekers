@@ -6,14 +6,11 @@ import { buttonVariants } from "@/components/ui/button";
 import { db } from "@/db";
 import { places, profiles } from "@/db/schema";
 import { requireUser } from "@/lib/session";
+import { accountTypes } from "@/lib/sign-up/schema";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-const roleNames = {
-  admin: "Administrator",
-  tutor: "Tutor",
-  parent: "Parent / Guardian",
-};
+const roleNames = { admin: "Administrator", ...accountTypes };
 
 export default async function DashboardPage() {
   const user = await requireUser("/dashboard");

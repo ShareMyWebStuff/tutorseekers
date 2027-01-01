@@ -1,201 +1,250 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState } from "react";
 import { useWatch, type FieldPathByValue } from "react-hook-form";
-import { CheckField, SelectField, TextField } from "@/components/form/fields";
-import { linkStyle } from "@/components/form/form-card";
-import { legalPath } from "@/lib/legal-docs";
-import { accountTypes, genders, titles } from "@/lib/sign-up/schema";
+import { GoogleLogo } from "@/components/auth/google-logo";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Separator } from "@/components/ui/separator";
+import { legalPath, type LegalDoc } from "@/lib/legal-docs";
+import {
+  accountTypes,
+  genders,
+  titles,
+  type AccountType,
+} from "@/lib/sign-up/schema";
+import { cn } from "@/lib/utils";
 import type { FormValues, StepProps } from "./form-values";
+import {
+  StepPasswordField,
+  StepSelectField,
+  StepTextField,
+} from "./step-fields";
+
+const accountDescriptions: Record<AccountType, string> = {
+  parent: "I'm a parent / guardian looking to find a tutor for my children.",
+  student:
+    "I'm a student looking to find a tutor or work with a tutor I have found.",
+  tutor:
+    "I'm a tutor looking to run my business, host courses, and/or connect with students.",
+};
 
 export function AccountStep({ form }: StepProps) {
+  const chosen = useWatch({ control: form.control, name: "accountType" });
   return (
-    <SelectField
-      id="accountType"
-      label="I am a"
-      error={form.formState.errors.accountType?.message}
-      {...form.register("accountType")}
+    <RadioGroup
+      aria-label="Account type"
+      value={chosen}
+      onValueChange={(value) => form.setValue("accountType", value)}
+      className="gap-5"
     >
-      <option value="">Please choose</option>
-      {Object.entries(accountTypes).map(([value, label]) => (
-        <option key={value} value={value}>
-          {label}
-        </option>
+      {(Object.keys(accountTypes) as AccountType[]).map((type) => (
+        <label
+          key={type}
+          className={cn(
+            "flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors hover:bg-brand-teal-soft/60",
+            chosen === type ? "bg-brand-teal-soft" : "bg-card",
+          )}
+        >
+          <RadioGroupItem value={type} className="mt-1" />
+          <span>
+            <span className="block font-medium">{accountTypes[type]}</span>
+            <span className="mt-1 block text-sm text-muted-foreground">
+              {accountDescriptions[type]}
+            </span>
+          </span>
+        </label>
       ))}
-    </SelectField>
+    </RadioGroup>
   );
 }
+
+const asOptions = (values: readonly string[]) =>
+  values.map((value) => ({ value, label: value }));
 
 export function NameStep({ form, isTutor }: StepProps) {
   const { register } = form;
   const { errors } = form.formState;
-  const preferredName = (
-    <TextField
-      id="preferredName"
-      label="Preferred name"
-      hint="The name other people will see"
-      autoComplete="nickname"
-      error={errors.preferredName?.message}
-      {...register("preferredName")}
-    />
-  );
-  if (!isTutor) return preferredName;
-
+  const [title, gender] = useWatch({
+    control: form.control,
+    name: ["title", "gender"],
+  });
+  const choose = (name: "title" | "gender") => (value: string) => {
+    form.setValue(name, value);
+    form.clearErrors(name);
+  };
   return (
-    <>
-      <SelectField
-        id="title"
-        label="Title"
-        autoComplete="honorific-prefix"
-        error={errors.title?.message}
-        {...register("title")}
-      >
-        <Options values={titles} />
-      </SelectField>
-      <SelectField
-        id="gender"
-        label="Gender"
-        error={errors.gender?.message}
-        {...register("gender")}
-      >
-        <Options values={genders} />
-      </SelectField>
-      <TextField
-        id="firstName"
-        label="First name"
-        autoComplete="given-name"
-        error={errors.firstName?.message}
-        {...register("firstName")}
+    <div className="grid gap-4">
+      {isTutor ? (
+        <>
+          <StepSelectField
+            id="title"
+            label="Title"
+            options={asOptions(titles)}
+            value={title}
+            onChange={choose("title")}
+            error={errors.title?.message}
+          />
+          <StepSelectField
+            id="gender"
+            label="Gender"
+            options={asOptions(genders)}
+            value={gender}
+            onChange={choose("gender")}
+            error={errors.gender?.message}
+          />
+        </>
+      ) : null}
+      <StepTextField
+        id="preferredName"
+        label="Preferred Name"
+        autoComplete="off"
+        autoCapitalize="words"
+        error={errors.preferredName?.message}
+        {...register("preferredName")}
       />
-      <TextField
-        id="lastName"
-        label="Last name"
-        autoComplete="family-name"
-        error={errors.lastName?.message}
-        {...register("lastName")}
-      />
-      {preferredName}
-      <TextField
-        id="phone"
-        type="tel"
-        label="Phone"
-        optional
-        autoComplete="home tel"
-        error={errors.phone?.message}
-        {...register("phone")}
-      />
-      <TextField
-        id="mobile"
-        type="tel"
-        label="Mobile"
-        optional
-        autoComplete="mobile tel"
-        error={errors.mobile?.message}
-        {...register("mobile")}
-      />
-    </>
+      {isTutor ? (
+        <>
+          <StepTextField
+            id="firstName"
+            label="Firstname"
+            autoComplete="given-name"
+            autoCapitalize="words"
+            error={errors.firstName?.message}
+            {...register("firstName")}
+          />
+          <StepTextField
+            id="lastName"
+            label="Last name"
+            autoComplete="family-name"
+            autoCapitalize="words"
+            error={errors.lastName?.message}
+            {...register("lastName")}
+          />
+        </>
+      ) : null}
+    </div>
   );
 }
 
-function Options({ values }: { values: readonly string[] }) {
+type CheckName = FieldPathByValue<FormValues, boolean>;
+
+const checks: { name: CheckName; label: string; tutorOnly?: boolean }[] = [
+  {
+    name: "safeguarding",
+    label: "I have read and understood the safeguarding policy.",
+  },
+  { name: "over18", label: "I confirm I am 18 years old or over." },
+  {
+    name: "rightToWork",
+    label: "I have the right to work in the UK.",
+    tutorOnly: true,
+  },
+  {
+    name: "onlyAccount",
+    label: "I have no other accounts with TutorSeekers.",
+  },
+  { name: "terms", label: "I agree to TutorSeekers terms and conditions." },
+];
+
+const checksFor = (isTutor: boolean) =>
+  checks.filter((check) => isTutor || !check.tutorOnly);
+
+/** Continue stays switched off until every box is ticked. */
+export const allChecked = (values: Partial<FormValues>, isTutor: boolean) =>
+  checksFor(isTutor).every(({ name }) => values[name]);
+
+export function ChecksStep({ form, isTutor }: StepProps) {
+  const values = useWatch({ control: form.control });
   return (
-    <>
-      <option value="">Please choose</option>
-      {values.map((value) => (
-        <option key={value}>{value}</option>
+    <div className="grid gap-3">
+      {checksFor(isTutor).map(({ name, label }) => (
+        <label
+          key={name}
+          htmlFor={name}
+          className="flex items-start gap-3 rounded-xl border bg-card p-3 transition-colors hover:bg-brand-teal-soft/60"
+        >
+          <Checkbox
+            id={name}
+            checked={Boolean(values[name])}
+            onCheckedChange={(checked) => form.setValue(name, checked)}
+            className="mt-1 size-4 rounded-sm shadow-none"
+          />
+          <span className="text-sm leading-snug font-medium">{label}</span>
+        </label>
       ))}
-    </>
+    </div>
   );
 }
 
 /** Opens in a new tab, so the half-filled form is not lost. */
-function PolicyLink({ href, children }: { href: string; children: ReactNode }) {
+function PolicyLink({ doc, children }: { doc: LegalDoc; children: string }) {
   return (
-    <Link href={href} target="_blank" className={linkStyle}>
+    <Link
+      href={legalPath(doc)}
+      target="_blank"
+      className="font-medium text-brand-teal hover:underline"
+    >
       {children}
       <span className="sr-only"> (opens in a new tab)</span>
     </Link>
   );
 }
 
-export function ChecksStep({ form, isTutor }: StepProps) {
-  const values = useWatch({ control: form.control });
-  const check = (
-    name: FieldPathByValue<FormValues, boolean>,
-    label: ReactNode,
-  ) => (
-    <CheckField
-      id={name}
-      label={label}
-      checked={Boolean(values[name])}
-      onChange={(checked) => {
-        form.setValue(name, checked);
-        if (checked) form.clearErrors(name);
-      }}
-      error={form.formState.errors[name]?.message}
-    />
-  );
-  return (
-    <div className="grid gap-1">
-      {check(
-        "safeguarding",
-        <>
-          I have read and understood the{" "}
-          <PolicyLink href={legalPath("safeguarding")}>
-            safeguarding policy
-          </PolicyLink>
-        </>,
-      )}
-      {check("over18", "I am 18 years old or over")}
-      {isTutor
-        ? check("rightToWork", "I have the right to work in the UK")
-        : null}
-      {check("onlyAccount", "I have no other accounts with TutorSeekers")}
-      {check(
-        "terms",
-        <>
-          I agree to the{" "}
-          <PolicyLink href={legalPath("terms")}>terms</PolicyLink>
-        </>,
-      )}
-    </div>
-  );
-}
-
 export function LoginStep({ form }: StepProps) {
   const { register } = form;
   const { errors } = form.formState;
+  const [askedForGoogle, setAskedForGoogle] = useState(false);
   return (
-    <>
-      <TextField
+    <div className="grid gap-4">
+      {/* Google sign-up is not built yet, so the button says so. */}
+      <Button
+        type="button"
+        variant="outline"
+        className="w-full border-border"
+        onClick={() => setAskedForGoogle(true)}
+      >
+        <GoogleLogo />
+        Create account with Google
+      </Button>
+      <p role="status" className="text-sm text-muted-foreground empty:sr-only">
+        {askedForGoogle
+          ? "Signing up with Google is not available yet. Please use your email address below."
+          : null}
+      </p>
+      <div className="flex items-center gap-3">
+        <Separator className="h-px flex-1" />
+        <span className="text-xs text-muted-foreground">OR</span>
+        <Separator className="h-px flex-1" />
+      </div>
+      <StepTextField
         id="email"
         type="email"
-        label="Email address"
-        hint="We will send you a link to check it is yours"
+        label="Email"
         autoComplete="email"
         error={errors.email?.message}
         {...register("email")}
       />
-      <TextField
+      <StepPasswordField
         id="password"
-        type="password"
         label="Password"
-        hint="At least 8 characters"
         autoComplete="new-password"
         error={errors.password?.message}
         {...register("password")}
       />
-      <TextField
+      <StepPasswordField
         id="repeatPassword"
-        type="password"
         label="Repeat password"
         autoComplete="new-password"
         error={errors.repeatPassword?.message}
         {...register("repeatPassword")}
       />
-      <p className="text-sm text-muted-foreground">
-        Our <PolicyLink href={legalPath("privacy")}>privacy policy</PolicyLink>{" "}
-        explains how we use your details.
+      <p className="text-xs text-muted-foreground">
+        By creating an account, you agree to our{" "}
+        <PolicyLink doc="terms">Terms of Service</PolicyLink>,{" "}
+        <PolicyLink doc="privacy">Privacy policy</PolicyLink>, and{" "}
+        <PolicyLink doc="cookie">Cookie Use</PolicyLink>.
       </p>
-    </>
+    </div>
   );
 }

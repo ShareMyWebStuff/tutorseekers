@@ -5,7 +5,7 @@ import { db, pool } from "@/db";
 import { account, places, profiles, session, user } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { grantAdmin } from "@/lib/grant-admin";
-import { parentInput, tutorInput } from "../sign-up-fixture";
+import { parentInput, studentInput, tutorInput } from "../sign-up-fixture";
 
 type Sent = {
   kind: string;
@@ -78,8 +78,6 @@ describe("sign-up", () => {
     expect(row.user).toMatchObject({ role: "tutor", emailVerified: false });
     expect(row.profiles).toMatchObject({
       firstName: "Samira",
-      phone: null,
-      mobile: "07700 900123",
       postcode: "M20 2RN",
       placeId: null,
       town: "Didsbury",
@@ -87,6 +85,13 @@ describe("sign-up", () => {
     expect(row.profiles.rightToWorkConfirmedAt).toBeInstanceOf(Date);
     const [login] = await db.select().from(account);
     expect(login.password).not.toContain(tutorInput.password);
+  });
+
+  it("gives a student their own role and welcome email", async () => {
+    expect((await signUp(studentInput)).status).toBe(200);
+    expect((await db.select().from(user))[0].role).toBe("student");
+    await follow((await email("verify email")).content.props.url);
+    expect((await email("welcome")).content.props.role).toBe("student");
   });
 
   it.each([

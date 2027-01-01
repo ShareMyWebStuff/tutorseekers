@@ -49,7 +49,7 @@ tests/unit            No database; tests/db uses a real test database; tests/e2e
 - Choose the simplest sensible option and record it under Decisions in `PLAN.md`.
 - No AWS code or dependency, including `@aws-sdk/*`.
 - Never use `--confirm-destructive` with Railway.
-- The header, footer, home page and colours copy the original site
+- The header, footer, home page, sign-up and colours copy the original site
   (`tutorseekers-co-uk`). Use the theme tokens in `globals.css`. The logo has
   pale lettering: always show it on the dark `primary` colour.
 - Links to pages that do not exist yet use `PlaceholderLink`, which stays put.
@@ -60,7 +60,8 @@ tests/unit            No database; tests/db uses a real test database; tests/e2e
 - Secrets live in environment variables. Commit only `.env.example`, no values.
 - Validate all input on the server. Check the session and role on the server for
   every protected page and action (`src/lib/session.ts`).
-- The server decides roles. Public sign-up is `parent` or `tutor` only.
+- The server decides roles. Public sign-up is `parent`, `student` or
+  `tutor` only.
 - Never log passwords, tokens, links, full postcodes or addresses.
 - Never put personal details in a URL or in browser storage.
 - Other users may only ever see someone's town, never a postcode or address.

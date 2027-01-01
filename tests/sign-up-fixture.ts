@@ -25,6 +25,12 @@ export const parentInput: Input<"parent"> = {
   ...shared,
 };
 
+export const studentInput: Input<"student"> = {
+  ...parentInput,
+  accountType: "student",
+  email: "student@example.com",
+};
+
 export const tutorInput: Input<"tutor"> = {
   accountType: "tutor",
   ...shared,
@@ -32,8 +38,6 @@ export const tutorInput: Input<"tutor"> = {
   gender: "Prefer not to say",
   firstName: "Samira",
   lastName: "Example",
-  phone: "",
-  mobile: "07700 900123",
   addressLine1: "1 Test Street",
   addressLine2: "",
   county: "Greater Manchester",

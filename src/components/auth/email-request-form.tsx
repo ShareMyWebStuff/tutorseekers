@@ -34,11 +34,8 @@ const requests = {
 /** Asks for an address and sends it a link, without saying if it has an account. */
 export function EmailRequestForm({
   request,
-  email = "",
 }: {
   request: keyof typeof requests;
-  /** Already known after sign-up, so only the button is shown. */
-  email?: string;
 }) {
   const { button, done, send } = requests[request];
   const [result, setResult] = useState<{
@@ -47,7 +44,7 @@ export function EmailRequestForm({
   }>();
   const { register, handleSubmit, formState } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { email },
+    defaultValues: { email: "" },
   });
 
   const submit = handleSubmit(async (values) => {
@@ -62,24 +59,18 @@ export function EmailRequestForm({
 
   return (
     <form method="post" onSubmit={submit} noValidate className="grid gap-5">
-      {email ? null : (
-        <TextField
-          id="email"
-          type="email"
-          label="Email address"
-          autoComplete="email"
-          error={formState.errors.email?.message}
-          {...register("email")}
-        />
-      )}
+      <TextField
+        id="email"
+        type="email"
+        label="Email address"
+        autoComplete="email"
+        error={formState.errors.email?.message}
+        {...register("email")}
+      />
       {result ? (
         <FormMessage kind={result.kind}>{result.text}</FormMessage>
       ) : null}
-      <Button
-        type="submit"
-        variant={email ? "outline" : "default"}
-        disabled={formState.isSubmitting}
-      >
+      <Button type="submit" disabled={formState.isSubmitting}>
         {formState.isSubmitting ? "Sending…" : button}
       </Button>
     </form>

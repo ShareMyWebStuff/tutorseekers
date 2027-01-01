@@ -4,6 +4,7 @@ import ResetPasswordEmail from "@/emails/reset-password";
 import VerifyEmail from "@/emails/verify-email";
 import WelcomeEmail from "@/emails/welcome";
 import { appUrl } from "@/lib/env";
+import type { AccountType } from "@/lib/sign-up/schema";
 import { sendEmail } from "./send";
 
 type Recipient = { email: string; name: string };
@@ -16,7 +17,7 @@ export const sendVerifyEmail = (user: Recipient, url: string) =>
     content: <VerifyEmail siteUrl={appUrl()} name={user.name} url={url} />,
   });
 
-export const sendWelcomeEmail = (user: Recipient, role: "parent" | "tutor") =>
+export const sendWelcomeEmail = (user: Recipient, role: AccountType) =>
   sendEmail({
     kind: "welcome",
     to: user.email,

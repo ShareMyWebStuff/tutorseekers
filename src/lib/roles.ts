@@ -15,6 +15,7 @@ export const roles = {
   }),
   tutor: userAc,
   parent: userAc,
+  student: userAc,
 };
 
 export type Role = keyof typeof roles;

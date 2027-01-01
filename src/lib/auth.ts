@@ -13,6 +13,7 @@ import {
 } from "@/lib/email/auth-emails";
 import { appUrl, requireEnv } from "@/lib/env";
 import { accessControl, roles } from "@/lib/roles";
+import { isAccountType } from "@/lib/sign-up/schema";
 
 const HOUR = 60 * 60;
 
@@ -53,7 +54,7 @@ export const auth = betterAuth({
       // This also runs when an existing user verifies a new address.
       if (isEmailChange(request)) return;
       const role = (user as { role?: string | null }).role;
-      void sendWelcomeEmail(user, role === "tutor" ? "tutor" : "parent");
+      void sendWelcomeEmail(user, isAccountType(role) ? role : "parent");
     },
   },
   user: {

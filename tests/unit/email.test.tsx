@@ -46,6 +46,11 @@ it.each([
     "Your parent account is now active",
   ],
   [
+    "student welcome",
+    <WelcomeEmail key="6" {...WelcomeEmail.PreviewProps} role="student" />,
+    "Your student account is now active",
+  ],
+  [
     "tutor welcome",
     <WelcomeEmail key="3" {...WelcomeEmail.PreviewProps} />,
     "Your tutor account is now active",

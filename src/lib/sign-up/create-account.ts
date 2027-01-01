@@ -62,8 +62,6 @@ export async function createAccount(input: SignUpInput): Promise<void> {
         gender: input.gender,
         firstName: input.firstName,
         lastName: input.lastName,
-        phone: input.phone || null,
-        mobile: input.mobile || null,
         addressLine1: input.addressLine1,
         addressLine2: input.addressLine2 || null,
         county: input.county,

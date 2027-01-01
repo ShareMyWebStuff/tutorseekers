@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 const link = "underline underline-offset-4";
 
-/** The GeoNames licence asks for this wherever its data is used. */
+/** The GeoNames licence asks for this. Left off sign-up at Dave's request. */
 export function GeonamesCredit({ className }: { className?: string }) {
   return (
     <p className={cn("text-sm text-muted-foreground", className)}>

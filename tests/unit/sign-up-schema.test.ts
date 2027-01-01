@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { signUpSchema, stepSchemas } from "@/lib/sign-up/schema";
-import { parentInput, tutorInput } from "../sign-up-fixture";
+import { parentInput, studentInput, tutorInput } from "../sign-up-fixture";
 
 const accepts = (value: unknown) => signUpSchema.safeParse(value).success;
 
 describe("sign-up rules", () => {
-  it("accepts a parent and a tutor, and tidies what they typed", () => {
+  it("accepts a parent, student and tutor, and tidies what they typed", () => {
     const parent = signUpSchema.parse({
       ...parentInput,
       preferredName: " Sam ",
@@ -17,6 +17,7 @@ describe("sign-up rules", () => {
       postcode: "M20 2RN",
       email: "sam@example.com",
     });
+    expect(accepts(studentInput)).toBe(true);
     expect(accepts(tutorInput)).toBe(true);
   });
 
@@ -50,13 +51,16 @@ describe("sign-up rules", () => {
     ["no county", { county: "" }],
     ["another country", { countryCode: "FR" }],
     ["no right to work", { rightToWork: false }],
-    ["letters in a phone number", { phone: "call me" }],
+    [
+      "a phone number, which is no longer asked for",
+      { phone: "0161 496 0000" },
+    ],
   ])("refuses a tutor with %s", (_, change) => {
     expect(accepts({ ...tutorInput, ...change })).toBe(false);
   });
 
   it("checks the same rules step by step", () => {
-    for (const input of [parentInput, tutorInput]) {
+    for (const input of [parentInput, studentInput, tutorInput]) {
       for (const step of stepSchemas[input.accountType]) {
         expect(step.safeParse(input).success).toBe(true);
       }
