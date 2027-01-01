@@ -214,12 +214,6 @@ test("going back keeps what was entered, and errors sit beside fields", async ({
   await secret.fill(password);
   await page.getByRole("button", { name: "Show password" }).click();
   await expect(secret).toHaveAttribute("type", "text");
-
-  await page
-    .getByRole("button", { name: "Create account with Google" })
-    .click();
-  await expect(page.getByText("Google is not available yet")).toBeVisible();
-  await expect(secret).toHaveValue(password);
 });
 
 test("another verification email can be sent after a minute", async ({

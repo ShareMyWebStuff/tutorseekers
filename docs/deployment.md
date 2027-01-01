@@ -81,13 +81,15 @@ railway domain --service web --environment staging
 In Railway, switch to the **staging** environment, open **web**, then
 **Variables**. Add these, and click **Deploy** if it offers to.
 
-| Variable            | Staging                                      | Production                         |
-| ------------------- | -------------------------------------------- | ---------------------------------- |
-| `APP_URL`           | The address from step 3, with `https://`     | `https://your-domain`              |
-| `RESEND_API_KEY`    | The staging key                              | The production key                 |
-| `EMAIL_FROM`        | `TutorSeekers Staging <staging@your-domain>` | `TutorSeekers <hello@your-domain>` |
-| `EMAIL_OVERRIDE_TO` | Your address. Every staging email goes here  | Do not set                         |
-| `STAGING_PASSWORD`  | A long password you make up, for visitors    | Do not set                         |
+| Variable               | Staging                                      | Production                         |
+| ---------------------- | -------------------------------------------- | ---------------------------------- |
+| `APP_URL`              | The address from step 3, with `https://`     | `https://your-domain`              |
+| `RESEND_API_KEY`       | The staging key                              | The production key                 |
+| `EMAIL_FROM`           | `TutorSeekers Staging <staging@your-domain>` | `TutorSeekers <hello@your-domain>` |
+| `EMAIL_OVERRIDE_TO`    | Your address. Every staging email goes here  | Do not set                         |
+| `STAGING_PASSWORD`     | A long password you make up, for visitors    | Do not set                         |
+| `GOOGLE_CLIENT_ID`     | From "Google sign-in" below                  | From "Google sign-in" below        |
+| `GOOGLE_CLIENT_SECRET` | From "Google sign-in" below                  | From "Google sign-in" below        |
 
 `APP_URL` must have no slash at the end. Railway makes up the database password
 and `BETTER_AUTH_SECRET` itself, and `.railway/railway.ts` sets the rest.
@@ -95,6 +97,27 @@ and `BETTER_AUTH_SECRET` itself, and `.railway/railway.ts` sets the rest.
 A variable added in Railway but not listed in `.railway/railway.ts` counts as
 something to delete, so the next deploy stops. Add it to the file as well, using
 `preserve()`.
+
+#### Google sign-in
+
+Without these two values the site works, but the Google buttons say they are not
+available yet. In https://console.cloud.google.com, choose or create a project:
+
+1. Open **Google Auth Platform** and fill in the app name, support email and
+   **External** audience. Only the basic `openid`, `email` and `profile` scopes
+   are used.
+2. In **Clients**, create a client of type **Web application**.
+3. Under **Authorized redirect URIs**, add `APP_URL` followed by
+   `/api/auth/callback/google`, such as
+   `https://your-domain/api/auth/callback/google`. It must match exactly.
+4. Copy the client ID and secret into the two variables.
+5. While the app's status is **Testing**, only the test users you list can sign
+   in. Publish it in **Audience** before launch.
+
+Use a separate client for staging and production. The original site's client also
+works if you add the new redirect address to it. To try it on your computer, add
+`http://localhost:3000/api/auth/callback/google` to the staging client, and put
+both values in `.env`.
 
 ### 5. GitHub secrets
 

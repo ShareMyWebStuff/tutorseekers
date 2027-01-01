@@ -50,4 +50,11 @@ export const emptyForm: FormValues = {
   repeatPassword: "",
 };
 
+/** The Google account someone with no TutorSeekers account has chosen. */
+export type GoogleAccount = {
+  email: string;
+  firstName: string;
+  lastName: string;
+};
+
 export type StepProps = { form: UseFormReturn<FormValues>; isTutor: boolean };

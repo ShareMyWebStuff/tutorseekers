@@ -65,5 +65,6 @@ tests/unit            No database; tests/db uses a real test database; tests/e2e
 - Never log passwords, tokens, links, full postcodes or addresses.
 - Never put personal details in a URL or in browser storage.
 - Other users may only ever see someone's town, never a postcode or address.
+- Google sign-in goes through `src/lib/google`, never Better Auth's own endpoints.
 - Do not reveal whether an email address has an account.
 - Use only made-up people in seeds, tests and staging.

@@ -86,8 +86,6 @@ test("the sign-in page explains what went wrong", async ({ page }) => {
   await secret.fill(password);
   await page.getByRole("button", { name: "Show password" }).click();
   await expect(secret).toHaveAttribute("type", "text");
-  await page.getByRole("button", { name: "Continue with Google" }).click();
-  await expect(page.getByText("Google is not available yet")).toBeVisible();
 
   const unverified = newEmail();
   await signUpParent(page, unverified);

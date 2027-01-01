@@ -12,10 +12,12 @@ import {
   sendWelcomeEmail,
 } from "@/lib/email/auth-emails";
 import { appUrl, requireEnv } from "@/lib/env";
+import { googleSettings } from "@/lib/google/provider";
 import { accessControl, roles } from "@/lib/roles";
 import { isAccountType } from "@/lib/sign-up/schema";
 
 const HOUR = 60 * 60;
+const google = googleSettings();
 
 /** Railway puts the visitor's address here. */
 export const IP_HEADER = "x-real-ip";
@@ -28,7 +30,14 @@ export const auth = betterAuth({
   // Better Auth's messages can include email addresses, so keep only problems.
   logger: { level: "warn" },
   // Accounts are only made by our own sign-up, which also saves the profile.
-  disabledPaths: ["/sign-up/email", "/update-user"],
+  // Google is reached through our own routes, which use these on the server.
+  disabledPaths: [
+    "/sign-up/email",
+    "/update-user",
+    "/sign-in/social",
+    "/link-social",
+  ],
+  socialProviders: google ? { google: { ...google, disableSignUp: true } } : {},
   emailAndPassword: {
     enabled: true,
     disableSignUp: true,

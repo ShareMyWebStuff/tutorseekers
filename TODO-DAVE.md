@@ -13,6 +13,8 @@ your computer without any of them.
 - [ ] **Railway:** create the project, the `staging` environment and its address
       (step 3).
 - [ ] **Railway settings:** fill in the five staging values (step 4).
+- [ ] **Google sign-in:** create the Google client and add its two values to
+      Railway. Until then the Google buttons say they are not available yet.
 - [ ] **GitHub secrets:** add `RAILWAY_TOKEN_STAGING`, `CLOUDFLARE_ACCOUNT_ID`
       and `CLOUDFLARE_API_TOKEN` (step 5).
 - [ ] **First deploy:** re-run the latest **Ship** run on `staging`, then follow
@@ -26,6 +28,8 @@ Until the secrets exist, the deploy skips itself and the checks still run.
       the original site, and say on the page that they are drafts. Have a
       solicitor or adviser check them against what this site does. Only then
       remove the draft notice.
+- [ ] **Google in the privacy policy:** it does not yet say that people can sign in
+      with Google, or that we receive their name and email address.
 - [ ] **Data protection:** the site stores names, addresses and postcodes. Check
       whether you must register with the ICO:
       https://ico.org.uk/for-organisations/data-protection-fee/

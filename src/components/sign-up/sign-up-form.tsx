@@ -1,8 +1,9 @@
 "use client";
 
-import { LockKeyholeIcon } from "lucide-react";
+import { LockKeyholeIcon, TriangleAlertIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -12,9 +13,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { stepSchemas, type AccountType } from "@/lib/sign-up/schema";
+import { continueWithGoogle } from "@/lib/google/client";
+import { googleNotices, type GoogleNotice } from "@/lib/google/notices";
+import {
+  stepSchemas,
+  type AccountType,
+  type SignUpDetails,
+} from "@/lib/sign-up/schema";
 import { CheckYourInbox } from "./check-your-inbox";
-import { emptyForm, type FormValues } from "./form-values";
+import { emptyForm, type FormValues, type GoogleAccount } from "./form-values";
 import { findTowns, LocationStep, type TownSearch } from "./location-step";
 import { SignUpError } from "./sign-up-error";
 import {
@@ -59,22 +66,40 @@ const LAST = steps.length - 1;
 
 /**
  * The whole form lives in this component's memory. Nothing is written to
- * browser storage or the URL, and no account exists until the last step.
+ * browser storage or the URL, and no account exists until the last step. While
+ * someone is away at Google, our server keeps it and gives it back as `saved`.
  */
 export function SignUpForm({
   accountType,
+  google,
+  saved,
+  notice,
   intro,
 }: {
   accountType?: AccountType;
+  google?: GoogleAccount;
+  saved?: SignUpDetails;
+  /** What happened at Google. */
+  notice?: GoogleNotice;
   /** Shown beside the form until the account is made. */
   intro: ReactNode;
 }) {
   const form = useForm<FormValues>({
-    defaultValues: { ...emptyForm, accountType: accountType ?? "" },
+    defaultValues: {
+      ...emptyForm,
+      accountType: accountType ?? "",
+      ...(google && {
+        preferredName: google.firstName,
+        firstName: google.firstName,
+        lastName: google.lastName,
+      }),
+      ...saved,
+    },
     // Each step is checked with its own schema below.
     shouldFocusError: false,
   });
-  const [step, setStep] = useState(0);
+  const firstStep = !saved ? 0 : notice === "town" ? LOCATION : LAST;
+  const [step, setStep] = useState(firstStep);
   const [search, setSearch] = useState<TownSearch>(null);
   const [problem, setProblem] = useState<string>();
   const [sending, setSending] = useState(false);
@@ -104,6 +129,17 @@ export function SignUpForm({
     window.addEventListener("popstate", move);
     return () => window.removeEventListener("popstate", move);
   }, []);
+
+  // Starting part way through needs the earlier steps in the history too.
+  useEffect(() => {
+    // Next.js may not have added its own state to ours yet, and reloads the
+    // page on the way back to an entry without it.
+    const state = window.history.state;
+    const at = Number(state?.signUpStep) || 0;
+    for (let index = at + 1; index <= firstStep; index++) {
+      window.history.pushState({ ...state, signUpStep: index }, "");
+    }
+  }, [firstStep]);
 
   function goForward() {
     window.history.pushState({ signUpStep: step + 1 }, "");
@@ -144,22 +180,40 @@ export function SignUpForm({
     else await createAccount();
   }
 
-  async function createAccount() {
+  /** Everything in the first `count` steps, or null if one needs changing. */
+  function collect(count: number): Record<string, unknown> | null {
     const values = form.getValues();
     // An earlier step may have been changed since it was checked.
-    const results = stepSchemas[values.accountType || "parent"].map((schema) =>
-      schema.safeParse(values),
-    );
+    const results = stepSchemas[values.accountType || "parent"]
+      .slice(0, count)
+      .map((schema) => schema.safeParse(values));
     const wrong = results.findIndex((result) => !result.success);
     if (wrong >= 0) {
       setProblem("Please complete this step again.");
-      return goBackTo(wrong);
+      goBackTo(wrong);
+      return null;
     }
     // Each step keeps only the fields this type of account needs.
-    const details: Record<string, unknown> = Object.assign(
-      {},
-      ...results.map((result) => result.data),
-    );
+    return Object.assign({}, ...results.map((result) => result.data));
+  }
+
+  async function sendToGoogle(): Promise<boolean> {
+    form.clearErrors();
+    setProblem(undefined);
+    const details = collect(LAST);
+    if (!details) return false;
+    const failure = await continueWithGoogle(google ? "finish" : "start", {
+      details,
+    });
+    if (!failure) return true;
+    setProblem(failure.message);
+    if (failure.status === 422) goBackTo(LOCATION);
+    return false;
+  }
+
+  async function createAccount() {
+    const details = collect(steps.length);
+    if (!details) return;
     setSending(true);
     try {
       const response = await fetch("/api/sign-up", {
@@ -216,6 +270,27 @@ export function SignUpForm({
               </div>
             </div>
 
+            {notice ? (
+              <SignUpError title={googleNotices[notice].title} className="mb-6">
+                {googleNotices[notice].text}
+              </SignUpError>
+            ) : google ? (
+              <Alert className="mb-6 border-[#d39a2f] bg-[#f3cd72] p-4 text-[#1c4966]">
+                <TriangleAlertIcon aria-hidden="true" />
+                <AlertTitle>
+                  Complete registration to continue with Google
+                </AlertTitle>
+                <AlertDescription className="min-w-0 break-words text-[#1c4966]">
+                  No TutorSeekers account was found for{" "}
+                  <span className="font-medium text-foreground">
+                    {google.email}
+                  </span>
+                  . Fill in the required steps below, then finish registration
+                  with Google on the final step.
+                </AlertDescription>
+              </Alert>
+            ) : null}
+
             <CardHeader className="p-0 pb-6">
               <CardTitle
                 ref={heading}
@@ -225,7 +300,9 @@ export function SignUpForm({
                 {title}
               </CardTitle>
               <CardDescription className="mt-2 leading-6">
-                {(isTutor && tutorText) || text}
+                {step === LAST && google
+                  ? "Finish creating your account with the verified Google account you used to start registration."
+                  : (isTutor && tutorText) || text}
               </CardDescription>
             </CardHeader>
 
@@ -235,7 +312,9 @@ export function SignUpForm({
               <LocationStep {...shared} search={search} onSearch={setSearch} />
             ) : null}
             {step === CHECKS ? <ChecksStep {...shared} /> : null}
-            {step === LAST ? <LoginStep {...shared} /> : null}
+            {step === LAST ? (
+              <LoginStep form={form} google={google} onGoogle={sendToGoogle} />
+            ) : null}
             {problem ? (
               <SignUpError title="Signup error" className="mt-6">
                 {problem}
@@ -261,17 +340,19 @@ export function SignUpForm({
             ) : (
               <span />
             )}
-            <Button
-              type="submit"
-              disabled={!ready || sending}
-              className="border-border shadow-[0_10px_22px_rgba(240,90,40,0.22)] disabled:bg-brand-orange/50"
-            >
-              {step < LAST
-                ? "Continue"
-                : sending
-                  ? "Creating Account..."
-                  : "Create Account"}
-            </Button>
+            {step === LAST && google ? null : (
+              <Button
+                type="submit"
+                disabled={!ready || sending}
+                className="border-border shadow-[0_10px_22px_rgba(240,90,40,0.22)] disabled:bg-brand-orange/50"
+              >
+                {step < LAST
+                  ? "Continue"
+                  : sending
+                    ? "Creating Account..."
+                    : "Create Account"}
+              </Button>
+            )}
           </CardFooter>
         </form>
         <div className="flex items-center gap-3 border-t px-6 py-4 text-sm text-muted-foreground sm:px-7">

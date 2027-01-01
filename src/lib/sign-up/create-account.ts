@@ -3,8 +3,10 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { account, profiles, user } from "@/db/schema";
 import { auth } from "@/lib/auth";
+import { sendWelcomeEmail } from "@/lib/email/auth-emails";
 import { findOfferedPlace, findPostcode } from "@/lib/geography/nearby";
-import type { SignUpInput } from "./schema";
+import type { GoogleIdentity } from "@/lib/google/provider";
+import type { SignUpDetails, SignUpInput } from "./schema";
 
 /** The chosen town is not one we offered for that postcode. */
 export class PlaceNotOfferedError extends Error {}
@@ -23,7 +25,58 @@ export async function createAccount(input: SignUpInput): Promise<void> {
   // Always done, so a known address does not answer faster.
   const passwordHash = await password.hash(input.password);
 
-  const created = await db.transaction(async (tx) => {
+  const created = await save(input, place, {
+    email: input.email,
+    emailVerified: false,
+    providerId: "credential",
+    password: passwordHash,
+  });
+
+  // Not awaited: the wait would show that the address was new.
+  if (created) {
+    auth.api
+      .sendVerificationEmail({
+        body: { email: input.email, callbackURL: VERIFIED_PAGE },
+      })
+      .catch(() => console.error("The verification email was not sent"));
+  }
+}
+
+/** For someone Google has identified. Google has verified their address. */
+export async function createGoogleAccount(
+  details: SignUpDetails,
+  { email, accountId }: GoogleIdentity,
+): Promise<void> {
+  const created = await save(details, await resolvePlace(details), {
+    email,
+    emailVerified: true,
+    providerId: "google",
+    accountId,
+  });
+  if (created) {
+    void sendWelcomeEmail(
+      { email, name: details.preferredName },
+      details.accountType,
+    );
+  }
+}
+
+type Login = {
+  email: string;
+  emailVerified: boolean;
+  providerId: "credential" | "google";
+  /** Better Auth uses our own user ID for passwords. */
+  accountId?: string;
+  password?: string;
+};
+
+/** Answers false, and saves nothing, if the address already has an account. */
+function save(
+  input: SignUpDetails,
+  place: Awaited<ReturnType<typeof resolvePlace>>,
+  { email, emailVerified, providerId, accountId, password }: Login,
+): Promise<boolean> {
+  return db.transaction(async (tx) => {
     const id = randomUUID();
     const now = new Date();
     const inserted = await tx
@@ -31,8 +84,8 @@ export async function createAccount(input: SignUpInput): Promise<void> {
       .values({
         id,
         name: input.preferredName,
-        email: input.email,
-        emailVerified: false,
+        email,
+        emailVerified,
         role: input.accountType,
       })
       .onConflictDoNothing({ target: user.email })
@@ -41,10 +94,10 @@ export async function createAccount(input: SignUpInput): Promise<void> {
 
     await tx.insert(account).values({
       id: randomUUID(),
-      accountId: id,
-      providerId: "credential",
+      accountId: accountId ?? id,
+      providerId,
       userId: id,
-      password: passwordHash,
+      password,
       updatedAt: now,
     });
     await tx.insert(profiles).values({
@@ -71,19 +124,10 @@ export async function createAccount(input: SignUpInput): Promise<void> {
     });
     return true;
   });
-
-  // Not awaited: the wait would show that the address was new.
-  if (created) {
-    auth.api
-      .sendVerificationEmail({
-        body: { email: input.email, callbackURL: VERIFIED_PAGE },
-      })
-      .catch(() => console.error("The verification email was not sent"));
-  }
 }
 
 /** Works the position out again here: the browser is never trusted with it. */
-async function resolvePlace(input: SignUpInput) {
+async function resolvePlace(input: SignUpDetails) {
   const typed = { town: input.town, placeId: null };
   let found;
   try {

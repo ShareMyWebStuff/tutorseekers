@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useWatch, type FieldPathByValue } from "react-hook-form";
-import { GoogleOption } from "@/components/auth/google-option";
+import { GoogleButton, OrDivider } from "@/components/auth/google-button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { legalPath, type LegalDoc } from "@/lib/legal-docs";
@@ -11,7 +11,7 @@ import {
   type AccountType,
 } from "@/lib/sign-up/schema";
 import { cn } from "@/lib/utils";
-import type { FormValues, StepProps } from "./form-values";
+import type { FormValues, GoogleAccount, StepProps } from "./form-values";
 import {
   StepPasswordField,
   StepSelectField,
@@ -188,15 +188,55 @@ function PolicyLink({ doc, children }: { doc: LegalDoc; children: string }) {
   );
 }
 
-export function LoginStep({ form }: StepProps) {
+export function LoginStep({
+  form,
+  google,
+  onGoogle,
+}: Pick<StepProps, "form"> & {
+  /** Set once Google has said who they are, so nothing else is needed. */
+  google?: GoogleAccount;
+  onGoogle: () => Promise<boolean>;
+}) {
+  return (
+    <div className="grid gap-4">
+      {google ? (
+        <>
+          <GoogleButton
+            label="Finish with Google"
+            busyLabel="Finishing with Google..."
+            onContinue={onGoogle}
+          />
+          <p className="text-sm break-words text-muted-foreground">
+            Google account:{" "}
+            <span className="font-medium text-foreground">{google.email}</span>
+          </p>
+        </>
+      ) : (
+        <>
+          <GoogleButton
+            label="Create account with Google"
+            busyLabel="Redirecting to Google..."
+            onContinue={onGoogle}
+          />
+          <OrDivider />
+          <PasswordLogin form={form} />
+        </>
+      )}
+      <p className="text-xs text-muted-foreground">
+        By creating an account, you agree to our{" "}
+        <PolicyLink doc="terms">Terms of Service</PolicyLink>,{" "}
+        <PolicyLink doc="privacy">Privacy policy</PolicyLink>, and{" "}
+        <PolicyLink doc="cookie">Cookie Use</PolicyLink>.
+      </p>
+    </div>
+  );
+}
+
+function PasswordLogin({ form }: Pick<StepProps, "form">) {
   const { register } = form;
   const { errors } = form.formState;
   return (
-    <div className="grid gap-4">
-      <GoogleOption
-        label="Create account with Google"
-        unavailable="Signing up with Google is not available yet. Please use your email address below."
-      />
+    <>
       <StepTextField
         id="email"
         type="email"
@@ -219,12 +259,6 @@ export function LoginStep({ form }: StepProps) {
         error={errors.repeatPassword?.message}
         {...register("repeatPassword")}
       />
-      <p className="text-xs text-muted-foreground">
-        By creating an account, you agree to our{" "}
-        <PolicyLink doc="terms">Terms of Service</PolicyLink>,{" "}
-        <PolicyLink doc="privacy">Privacy policy</PolicyLink>, and{" "}
-        <PolicyLink doc="cookie">Cookie Use</PolicyLink>.
-      </p>
-    </div>
+    </>
   );
 }

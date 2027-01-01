@@ -4,6 +4,7 @@
  */
 import { spawn } from "node:child_process";
 import { createWriteStream } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { Client, Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { runMigrations } from "@/db/migrate";
@@ -83,6 +84,9 @@ async function main() {
       DATABASE_URL: url.href,
       BETTER_AUTH_SECRET: "only-for-tests-0123456789-0123456789",
       RESEND_API_KEY: "",
+      GOOGLE_CLIENT_ID: "test-client",
+      GOOGLE_CLIENT_SECRET: "test-secret",
+      NODE_OPTIONS: `--import ${pathToFileURL("tests/fake-google.mjs").href}`,
     },
     stdio: ["ignore", "pipe", "inherit"],
   });

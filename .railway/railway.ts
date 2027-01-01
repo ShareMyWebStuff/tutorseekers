@@ -58,6 +58,8 @@ export default defineRailway(({ environment }) => {
       BETTER_AUTH_SECRET: secret,
       RESEND_API_KEY: preserve(),
       EMAIL_FROM: preserve(),
+      GOOGLE_CLIENT_ID: preserve(),
+      GOOGLE_CLIENT_SECRET: preserve(),
       ...(environment === "staging"
         ? { EMAIL_OVERRIDE_TO: preserve(), STAGING_PASSWORD: preserve() }
         : {}),

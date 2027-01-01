@@ -87,7 +87,6 @@ Original sign-up (1 January 2027)
 - Dave asked for the sign-up steps to look and behave like **[co-uk]**, apart from the postcode lookup. This replaces the sign-up layout, wording and dropdowns chosen in Phase 5.
 - Students can sign up, as on the original. `student` is a new role that gives the same details as a parent.
 - Phone and mobile are no longer asked for, as the original did not. Their columns stay in `profiles`.
-- "Create account with Google" is shown, but says it is not available yet. Google login is not built.
 - Kept from Phase 5, unlike the original: nothing is saved in browser storage or the URL, and we do not say if an address already has an account.
 - The GeoNames credit was removed from the location step at Dave's request. It remains on `/places`. The licence asks for a credit, so a public page should carry one before launch.
 
@@ -97,7 +96,6 @@ Become a Tutor page (1 January 2027)
 
 Original sign-in (1 January 2027)
 - Dave asked for `/sign-in` to look like `/auth/sign-in` of **[co-uk]**. It keeps our address, `/sign-in`, and our error wording. It shares its parts with the sign-up page.
-- "Continue with Google" is shown, but says it is not available yet, as on sign-up.
 - The wording is unchanged, so it mentions lessons, messages and progress, which are not built yet.
 
 Activity center (1 January 2027)
@@ -106,6 +104,14 @@ Activity center (1 January 2027)
 - Tutors always see "Get verified", and an admin's "Verify" buttons are always off, as neither feature is built. Tutors do not see "Payments", which the original adds once a payment provider is connected.
 - `/dashboard` still works, and holds the change-email form and the link to `/places`, but no page in the signed-in menu leads to it.
 - `react-icons` was added, so the icons match the original.
+
+Google sign-in (1 January 2027)
+- Dave asked for Google on sign-in and sign-up, as in **[co-uk]**. This replaces "Google login" under Not in this build.
+- It works as the original did. Someone with no account is sent to sign-up, with their name filled in, and finishes with Google on the last step. They need no password or verification email, as Google has verified the address.
+- The original put the sign-up details in the URL and browser storage during the trip to Google. Ours keeps them in the `verification` table for up to 30 minutes, and the browser only gets a random cookie.
+- A verified password account with the same address is linked automatically. An unverified one is refused, because someone else may have made it with that address.
+- Without `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` the site still works, and the button says Google is not available yet.
+- The tests use a stand-in for Google (`tests/fake-google.mjs`). It has not been tried with a real Google client yet.
 
 Phase 7
 - A `Dockerfile` rather than Railway's automatic build, so the exact image can be built and tested on any computer.
@@ -429,4 +435,4 @@ Do not deploy anything yourself. Give me the exact steps for the first staging d
 
 ## Not in this build
 
-Tutor profiles and vetting, student accounts, Google login, bookings, payments, messaging, file uploads, live lessons, recordings, ID checks, and countries other than the UK. Do not build these, but avoid choices that would block them.
+Tutor profiles and vetting, student accounts, bookings, payments, messaging, file uploads, live lessons, recordings, ID checks, and countries other than the UK. Do not build these, but avoid choices that would block them.

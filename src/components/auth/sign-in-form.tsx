@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { GoogleOption } from "@/components/auth/google-option";
+import { GoogleButton, OrDivider } from "@/components/auth/google-button";
 import { SignUpError } from "@/components/sign-up/sign-up-error";
 import {
   StepPasswordField,
@@ -16,6 +16,8 @@ import {
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { authClient } from "@/lib/auth-client";
+import { continueWithGoogle } from "@/lib/google/client";
+import { googleNotices, type GoogleNotice } from "@/lib/google/notices";
 import { authMessage } from "@/lib/messages";
 import { emailField } from "@/lib/sign-up/schema";
 
@@ -26,9 +28,18 @@ const schema = z.object({
 
 const linkStyle = "font-medium text-brand-teal hover:underline";
 
-export function SignInForm({ returnTo }: { returnTo: string }) {
+export function SignInForm({
+  returnTo,
+  notice,
+}: {
+  returnTo: string;
+  /** What happened at Google. */
+  notice?: GoogleNotice;
+}) {
   const router = useRouter();
-  const [problem, setProblem] = useState<"unverified" | { text: string }>();
+  const [problem, setProblem] = useState<
+    "unverified" | { title?: string; text: string } | undefined
+  >(notice && googleNotices[notice]);
   const { register, handleSubmit, formState } = useForm({
     resolver: zodResolver(schema),
     defaultValues: { email: "", password: "" },
@@ -45,6 +56,13 @@ export function SignInForm({ returnTo }: { returnTo: string }) {
     else setProblem({ text: authMessage(error) });
   });
 
+  async function openGoogle() {
+    setProblem(undefined);
+    const failure = await continueWithGoogle("start", { next: returnTo });
+    if (failure) setProblem({ text: failure.message });
+    return !failure;
+  }
+
   return (
     <Card className="mx-auto block w-full max-w-lg p-6 shadow-[0_16px_48px_rgba(8,24,35,0.12)] sm:p-7">
       <h2 className="text-3xl font-semibold">Sign in</h2>
@@ -53,7 +71,12 @@ export function SignInForm({ returnTo }: { returnTo: string }) {
       </p>
 
       {problem ? (
-        <SignUpError title="Sign in failed" className="mt-4">
+        <SignUpError
+          title={
+            (problem !== "unverified" && problem.title) || "Sign in failed"
+          }
+          className="mt-4"
+        >
           {problem === "unverified" ? (
             <>
               <p>Please verify your email address first.</p>
@@ -75,10 +98,12 @@ export function SignInForm({ returnTo }: { returnTo: string }) {
       ) : null}
 
       <div className="mt-5 grid gap-3">
-        <GoogleOption
+        <GoogleButton
           label="Continue with Google"
-          unavailable="Signing in with Google is not available yet. Please use your email address below."
+          busyLabel="Redirecting to Google..."
+          onContinue={openGoogle}
         />
+        <OrDivider />
         {/* "post" keeps passwords out of the URL if the script has not loaded. */}
         <form method="post" onSubmit={submit} noValidate className="grid gap-3">
           <StepTextField

@@ -121,30 +121,41 @@ export const stepSchemas = {
 };
 
 /** Parents and students give the same details. */
-const familySchema = <T extends "parent" | "student">(accountType: T) =>
+const familyDetails = <T extends "parent" | "student">(accountType: T) => ({
+  accountType: z.literal(accountType),
+  ...nameStep,
+  ...locationStep,
+  ...checksStep,
+});
+const tutorDetails = {
+  accountType: z.literal("tutor"),
+  ...tutorNameStep,
+  ...tutorLocationStep,
+  ...tutorChecksStep,
+};
+
+const withLogin = <T extends z.ZodRawShape>(details: T) =>
   z
-    .strictObject({
-      accountType: z.literal(accountType),
-      ...nameStep,
-      ...locationStep,
-      ...checksStep,
-      ...loginStep,
-    })
-    .refine(passwordsMatch, mismatch);
+    .strictObject({ ...details, ...loginStep })
+    .refine(
+      (value) =>
+        passwordsMatch(value as { password: string; repeatPassword: string }),
+      mismatch,
+    );
 
 /** Strict: a request with anything extra, such as a role, is refused. */
 export const signUpSchema = z.discriminatedUnion("accountType", [
-  familySchema("parent"),
-  familySchema("student"),
-  z
-    .strictObject({
-      accountType: z.literal("tutor"),
-      ...tutorNameStep,
-      ...tutorLocationStep,
-      ...tutorChecksStep,
-      ...loginStep,
-    })
-    .refine(passwordsMatch, mismatch),
+  withLogin(familyDetails("parent")),
+  withLogin(familyDetails("student")),
+  withLogin(tutorDetails),
 ]);
 
+/** Everything but the login, for people who use Google instead. */
+export const signUpDetailsSchema = z.discriminatedUnion("accountType", [
+  z.strictObject(familyDetails("parent")),
+  z.strictObject(familyDetails("student")),
+  z.strictObject(tutorDetails),
+]);
+
+export type SignUpDetails = z.output<typeof signUpDetailsSchema>;
 export type SignUpInput = z.output<typeof signUpSchema>;
