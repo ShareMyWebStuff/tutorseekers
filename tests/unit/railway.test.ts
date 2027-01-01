@@ -37,6 +37,7 @@ it("connects the site to Soketi, and keeps its secret out of the file", async ()
   );
   // Railway only makes up a value when it is written this way.
   expect(soketi).toContain('"generator":"${{secret(48)}}"');
+  expect(soketi).toContain('"value":"0.0.0.0"');
   expect(web).toContain("http://${{soketi.RAILWAY_PRIVATE_DOMAIN}}:6001");
   expect(web).toContain("https://${{soketi.RAILWAY_PUBLIC_DOMAIN}}");
 });

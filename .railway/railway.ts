@@ -55,8 +55,9 @@ export default defineRailway(({ environment }) => {
       // PORT tells Railway where to send visitors. Soketi reads its own.
       PORT: "6001",
       SOKETI_PORT: "6001",
-      // Every address, including the IPv6 ones of Railway's private network.
-      SOKETI_HOST: "::",
+      // Not "::", which Railway suggests. Where there is no IPv6, Soketi then
+      // says it is running but never answers.
+      SOKETI_HOST: "0.0.0.0",
       SOKETI_DEFAULT_APP_ID: "tutorseekers",
       // Browsers are told the key. Only the secret can send or let anyone in.
       SOKETI_DEFAULT_APP_KEY: `tutorseekers-${environment}`,
