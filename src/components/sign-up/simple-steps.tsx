@@ -1,11 +1,8 @@
 import Link from "next/link";
-import { useState } from "react";
 import { useWatch, type FieldPathByValue } from "react-hook-form";
-import { GoogleLogo } from "@/components/auth/google-logo";
-import { Button } from "@/components/ui/button";
+import { GoogleOption } from "@/components/auth/google-option";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Separator } from "@/components/ui/separator";
 import { legalPath, type LegalDoc } from "@/lib/legal-docs";
 import {
   accountTypes,
@@ -194,29 +191,12 @@ function PolicyLink({ doc, children }: { doc: LegalDoc; children: string }) {
 export function LoginStep({ form }: StepProps) {
   const { register } = form;
   const { errors } = form.formState;
-  const [askedForGoogle, setAskedForGoogle] = useState(false);
   return (
     <div className="grid gap-4">
-      {/* Google sign-up is not built yet, so the button says so. */}
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full border-border"
-        onClick={() => setAskedForGoogle(true)}
-      >
-        <GoogleLogo />
-        Create account with Google
-      </Button>
-      <p role="status" className="text-sm text-muted-foreground empty:sr-only">
-        {askedForGoogle
-          ? "Signing up with Google is not available yet. Please use your email address below."
-          : null}
-      </p>
-      <div className="flex items-center gap-3">
-        <Separator className="h-px flex-1" />
-        <span className="text-xs text-muted-foreground">OR</span>
-        <Separator className="h-px flex-1" />
-      </div>
+      <GoogleOption
+        label="Create account with Google"
+        unavailable="Signing up with Google is not available yet. Please use your email address below."
+      />
       <StepTextField
         id="email"
         type="email"

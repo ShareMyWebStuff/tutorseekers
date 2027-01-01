@@ -10,9 +10,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-/** The sign-up form's controls, styled as on the original site. */
+/** The sign-up and sign-in controls, styled as on the original site. */
 
-type Shared = { id: string; label: string; hint?: string; error?: string };
+type Shared = {
+  id: string;
+  label: string;
+  /** Shows the label inside the empty box instead of above it. */
+  labelInside?: boolean;
+  hint?: string;
+  error?: string;
+};
 
 // The original marks an error with its message alone, not a red box.
 const boxStyle =
@@ -29,13 +36,16 @@ const describe = ({ id, hint, error }: Shared) => ({
 function StepField({
   id,
   label,
+  labelInside,
   hint,
   error,
   children,
 }: Shared & { children: ReactNode }) {
   return (
     <div className="grid gap-2">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id} className={labelInside ? "sr-only" : undefined}>
+        {label}
+      </Label>
       {children}
       {hint ? (
         <p id={`${id}-hint`} className="text-sm text-muted-foreground">
@@ -53,28 +63,36 @@ function StepField({
 
 export function StepTextField({
   label,
+  labelInside,
   hint,
   error,
   ...input
 }: Shared & ComponentProps<"input">) {
-  const shared = { id: input.id, label, hint, error };
+  const shared = { id: input.id, label, labelInside, hint, error };
   return (
     <StepField {...shared}>
-      <Input {...input} {...describe(shared)} className={boxStyle} />
+      <Input
+        placeholder={labelInside ? label : undefined}
+        {...input}
+        {...describe(shared)}
+        className={boxStyle}
+      />
     </StepField>
   );
 }
 
 export function StepPasswordField({
   label,
+  labelInside,
   hint,
   error,
   ...input
 }: Shared & ComponentProps<"input">) {
-  const shared = { id: input.id, label, hint, error };
+  const shared = { id: input.id, label, labelInside, hint, error };
   return (
     <StepField {...shared}>
       <PasswordInput
+        placeholder={labelInside ? label : undefined}
         {...input}
         {...describe(shared)}
         toggleName={label.toLowerCase()}

@@ -126,7 +126,10 @@ export async function verifyAndSignIn(page: Page, email: string) {
 }
 
 export async function signIn(page: Page, email: string, secret: string) {
-  await page.getByLabel("Email address").fill(email);
-  await page.getByLabel("Password").fill(secret);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(secret);
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Sign In", exact: true })
+    .click();
 }

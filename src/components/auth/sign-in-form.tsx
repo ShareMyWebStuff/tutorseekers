@@ -1,15 +1,20 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { LockKeyholeIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { TextField } from "@/components/form/fields";
-import { linkStyle } from "@/components/form/form-card";
-import { FormMessage } from "@/components/form/form-message";
-import { Button } from "@/components/ui/button";
+import { GoogleOption } from "@/components/auth/google-option";
+import { SignUpError } from "@/components/sign-up/sign-up-error";
+import {
+  StepPasswordField,
+  StepTextField,
+} from "@/components/sign-up/step-fields";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { authClient } from "@/lib/auth-client";
 import { authMessage } from "@/lib/messages";
 import { emailField } from "@/lib/sign-up/schema";
@@ -18,6 +23,8 @@ const schema = z.object({
   email: emailField,
   password: z.string().min(1, "Enter your password"),
 });
+
+const linkStyle = "font-medium text-brand-teal hover:underline";
 
 export function SignInForm({ returnTo }: { returnTo: string }) {
   const router = useRouter();
@@ -39,46 +46,92 @@ export function SignInForm({ returnTo }: { returnTo: string }) {
   });
 
   return (
-    // "post" keeps passwords out of the URL if the page's script has not loaded.
-    <form method="post" onSubmit={submit} noValidate className="grid gap-5">
-      <TextField
-        id="email"
-        type="email"
-        label="Email address"
-        autoComplete="email"
-        error={errors.email?.message}
-        {...register("email")}
-      />
-      <TextField
-        id="password"
-        type="password"
-        label="Password"
-        autoComplete="current-password"
-        error={errors.password?.message}
-        {...register("password")}
-      />
-      {problem === "unverified" ? (
-        <FormMessage kind="error">
-          Please verify your email address first. You can{" "}
-          <Link href="/verify-email" className="underline">
-            ask for a new link
-          </Link>
-          .
-        </FormMessage>
-      ) : problem ? (
-        <FormMessage kind="error">{problem.text}</FormMessage>
-      ) : null}
-      <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Signing in…" : "Sign in"}
-      </Button>
-      <p className="flex flex-wrap gap-x-6 gap-y-3">
-        <Link href="/forgot-password" className={linkStyle}>
-          Forgot your password?
-        </Link>
-        <Link href="/sign-up" className={linkStyle}>
-          Create an account
-        </Link>
+    <Card className="mx-auto block w-full max-w-lg p-6 shadow-[0_16px_48px_rgba(8,24,35,0.12)] sm:p-7">
+      <h2 className="text-3xl font-semibold">Sign in</h2>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">
+        Access your TutorSeekers account.
       </p>
-    </form>
+
+      {problem ? (
+        <SignUpError title="Sign in failed" className="mt-4">
+          {problem === "unverified" ? (
+            <>
+              <p>Please verify your email address first.</p>
+              <Link
+                href="/verify-email"
+                className={buttonVariants({
+                  variant: "outline",
+                  className:
+                    "h-9 rounded-lg border-destructive/25 bg-background px-3 text-foreground no-underline! hover:bg-background/90",
+                })}
+              >
+                Resend verification email
+              </Link>
+            </>
+          ) : (
+            problem.text
+          )}
+        </SignUpError>
+      ) : null}
+
+      <div className="mt-5 grid gap-3">
+        <GoogleOption
+          label="Continue with Google"
+          unavailable="Signing in with Google is not available yet. Please use your email address below."
+        />
+        {/* "post" keeps passwords out of the URL if the script has not loaded. */}
+        <form method="post" onSubmit={submit} noValidate className="grid gap-3">
+          <StepTextField
+            id="email"
+            type="email"
+            label="Email"
+            labelInside
+            autoComplete="email"
+            error={errors.email?.message}
+            {...register("email")}
+          />
+          <StepPasswordField
+            id="password"
+            label="Password"
+            labelInside
+            autoComplete="current-password"
+            error={errors.password?.message}
+            {...register("password")}
+          />
+          <div className="flex justify-end">
+            <Link href="/forgot-password" className={`text-sm ${linkStyle}`}>
+              Forgot password?
+            </Link>
+          </div>
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full border-border shadow-[0_10px_22px_rgba(240,90,40,0.22)]"
+          >
+            {isSubmitting ? "Signing in..." : "Sign In"}
+          </Button>
+        </form>
+      </div>
+
+      <div className="mt-4 flex items-center justify-between text-sm">
+        <span className="text-muted-foreground">
+          Don&apos;t have an account?
+        </span>
+        <Link href="/sign-up" className={linkStyle}>
+          Create account
+        </Link>
+      </div>
+
+      <div className="mt-5 flex items-center gap-3 border-t pt-5 text-sm text-muted-foreground">
+        <LockKeyholeIcon
+          className="size-5 shrink-0 text-primary"
+          aria-hidden="true"
+        />
+        <span>
+          <span className="font-semibold text-foreground">Secure login.</span>{" "}
+          Your data is protected.
+        </span>
+      </div>
+    </Card>
   );
 }

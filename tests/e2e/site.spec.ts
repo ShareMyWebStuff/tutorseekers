@@ -71,6 +71,31 @@ test("signed-out visitors cannot use protected pages or the search", async ({
   expect(response.status()).toBe(401);
 });
 
+test("the sign-in page explains what went wrong", async ({ page }) => {
+  await page.goto("/sign-in");
+  const email = page.getByLabel("Email", { exact: true });
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAccessibleDescription(/email/);
+  await checkPage(page);
+
+  const secret = page.getByLabel("Password", { exact: true });
+  await secret.fill(password);
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(secret).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page.getByText("Google is not available yet")).toBeVisible();
+
+  const unverified = newEmail();
+  await signUpParent(page, unverified);
+  await page.goto("/sign-in");
+  await signIn(page, unverified, password);
+  await expect(page.getByText("verify your email address first")).toBeVisible();
+  await checkPage(page);
+  await page.getByRole("link", { name: "Resend verification email" }).click();
+  await expect(page).toHaveURL("/verify-email");
+});
+
 test("someone resets a forgotten password", async ({ page }) => {
   const email = newEmail();
   await signUpParent(page, email);

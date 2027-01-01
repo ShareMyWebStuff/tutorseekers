@@ -95,6 +95,11 @@ Become a Tutor page (1 January 2027)
 - `/become-a-tutor` copies the page of **[co-uk]**, linked from the header, phone menu and footer. Its sign-up buttons open `/sign-up?type=tutor`, with Tutor already chosen. "Talk to us" and "Learn more" are placeholders until there is a contact page.
 - The wording is unchanged, so it describes things this site does not do yet, such as payments, video lessons, courses and tutor search. Check it before launch.
 
+Original sign-in (1 January 2027)
+- Dave asked for `/sign-in` to look like `/auth/sign-in` of **[co-uk]**. It keeps our address, `/sign-in`, and our error wording. It shares its parts with the sign-up page.
+- "Continue with Google" is shown, but says it is not available yet, as on sign-up.
+- The wording is unchanged, so it mentions lessons, messages and progress, which are not built yet.
+
 Phase 7
 - A `Dockerfile` rather than Railway's automatic build, so the exact image can be built and tested on any computer.
 - The database is a plain PostGIS service with a volume, because Railway's own PostgreSQL has no PostGIS. It has no public address.

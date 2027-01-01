@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** The narrow layout shared by the sign-in, sign-up and password pages. */
+/** The narrow layout shared by the password and email pages. */
 export function FormCard({
   title,
   intro,
