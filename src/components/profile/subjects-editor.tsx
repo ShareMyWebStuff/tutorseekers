@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ExternalLink, HelpCircle, Info, Pencil, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch, type FieldErrors } from "react-hook-form";
 import { FormMessage } from "@/components/form/form-message";
 import { PlaceholderLink } from "@/components/placeholder-link";
 import { SubjectSearch } from "@/components/subject-search";
@@ -42,6 +42,16 @@ const blank: SubjectInput = {
   onlineRate: "",
   replaces: [],
 };
+
+/** Moves to the first field that is wrong, in the order they are shown. */
+function focusProblem(errors: FieldErrors<SubjectInput>) {
+  const id = errors.subjectId
+    ? "subject"
+    : (["levels", "inPersonRate", "onlineRate"] as const).find(
+        (name) => errors[name],
+      );
+  if (id) document.getElementById(id)?.focus();
+}
 
 /** Levels of one subject that share their rates: a line in the list. */
 type Line = {
@@ -91,7 +101,12 @@ export function SubjectsEditor({
   /** Has the focus after Edit, so the form comes into view. */
   const headingRef = useRef<HTMLHeadingElement>(null);
   const { register, handleSubmit, setValue, reset, control, formState } =
-    useForm({ resolver: zodResolver(subjectSchema), defaultValues: blank });
+    useForm({
+      resolver: zodResolver(subjectSchema),
+      defaultValues: blank,
+      // It does not know about the subject and levels, so see focusProblem().
+      shouldFocusError: false,
+    });
   const { errors, isDirty, isSubmitted } = formState;
   const [subjectId, chosenLevels] = useWatch({
     control,
@@ -127,7 +142,7 @@ export function SubjectsEditor({
       if (!saved) return;
       startOver(blank, null);
       if (thenLeave) list.leave();
-    })();
+    }, focusProblem)();
 
   function edit(line: Line) {
     list.clearResult();
@@ -261,7 +276,9 @@ export function SubjectsEditor({
             </div>
 
             <fieldset
-              className="min-w-0 space-y-2"
+              id="levels"
+              tabIndex={-1}
+              className="min-w-0 space-y-2 outline-none"
               aria-describedby={errors.levels ? "levels-error" : undefined}
             >
               <legend className="mb-2 text-sm leading-none font-medium">

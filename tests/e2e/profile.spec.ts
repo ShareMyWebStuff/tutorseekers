@@ -225,6 +225,7 @@ test("a tutor adds, edits and deletes subjects", async ({ page }) => {
   const add = page.getByRole("button", { name: "Add subject" });
   await add.click();
   await expect(subject).toHaveAccessibleDescription(/select a subject/);
+  await expect(subject).toBeFocused();
 
   async function addMaths(level: string, rate: string) {
     await subject.fill("maths");
