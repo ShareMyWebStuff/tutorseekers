@@ -54,7 +54,7 @@ tests/unit            No database; tests/db uses a real test database; tests/e2e
   (`tutorseekers-co-uk`). Use the theme tokens in `globals.css`. The logo has
   pale lettering: always show it on the dark `primary` colour.
 - Links to pages that do not exist yet use `PlaceholderLink`, which stays put.
-- Tutors' profile words wait for an admin (`src/lib/profile`). Show other people
+- Tutors' profile words wait for an admin (`src/lib/profile`, `src/lib/admin`). Show other people
   only what is approved: never use `getOwnProfile()` for someone else's page.
 - What people may see of each other is decided in `src/lib/profile/public.ts`.
 - To tell someone about something, call `notify()` in `src/lib/notifications.ts`
@@ -71,6 +71,7 @@ tests/unit            No database; tests/db uses a real test database; tests/e2e
 - The server decides roles. Public sign-up is `parent`, `student` or
   `tutor` only.
 - Never log passwords, tokens, links, full postcodes or addresses.
+- DBS certificates are for their tutor and admins only (`src/lib/profile/dbs.ts`).
 - Never put personal details in a URL or in browser storage.
 - Other users may only ever see someone's town, never a postcode or address.
 - Google sign-in goes through `src/lib/google`, never Better Auth's own endpoints.

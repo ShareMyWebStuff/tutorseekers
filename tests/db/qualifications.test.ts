@@ -106,7 +106,7 @@ const open = (url: string) =>
     params: Promise.resolve({ id: url.split("/").at(-1)! }),
   });
 
-it("adds a qualification that only its tutor can see", async () => {
+it("adds a qualification that only its tutor and admins can see", async () => {
   expect(await save(details, pdf())).toBe(200);
   const [saved] = await getOwnQualifications(ann);
   expect(saved).toMatchObject({ ...details, status: "pending", note: null });
@@ -125,6 +125,8 @@ it("adds a qualification that only its tutor can see", async () => {
   expect(await filesOf(bob)).toEqual([]);
   expect(await getOwnQualifications(ann)).toEqual([saved]);
 
+  signedIn.user = { id: bob, role: "admin" };
+  expect((await open(saved.certificate.url)).status).toBe(200);
   signedIn.user = null;
   expect((await open(saved.certificate.url)).status).toBe(401);
 });

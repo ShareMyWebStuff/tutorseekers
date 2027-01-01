@@ -17,6 +17,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { checkNames } from "../../lib/admin/check-types";
 import { bookingModes } from "../../lib/availability";
 import { mediaKinds } from "../../lib/files/rules";
 import { notificationKinds } from "../../lib/notification-types";
@@ -225,6 +226,68 @@ export const qualificationSubjects = pgTable(
     grade: text("grade").notNull(),
   },
   (table) => [primaryKey({ columns: [table.qualificationId, table.position] })],
+);
+
+/**
+ * Tutors' DBS certificates: criminal record checks, so only the tutor and
+ * admins may ever see them. Others only learn whether a tutor has one that an
+ * admin approved and that is still in date (src/lib/profile/dbs.ts).
+ */
+export const dbsCertificates = pgTable(
+  "dbs_certificates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "cascade" }),
+    /** The 12 digits on the certificate. */
+    number: text("number").notNull(),
+    issuedOn: date("issued_on").notNull(),
+    /** Null until an admin approves it. */
+    approvedAt: time("approved_at"),
+    /** Why an admin turned it down. */
+    note: text("note"),
+    submittedAt: time("submitted_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("dbs_certificates_user_idx").on(table.userId),
+    check("dbs_certificates_number", sql`${table.number} ~ '^[0-9]{12}$'`),
+  ],
+);
+
+/** The pages of a DBS certificate. Each file is named after its row. */
+export const dbsFiles = pgTable(
+  "dbs_files",
+  {
+    id: uuid("id").primaryKey(),
+    certificateId: uuid("certificate_id")
+      .notNull()
+      .references(() => dbsCertificates.id, { onDelete: "cascade" }),
+    position: smallint("position").notNull(),
+    contentType: text("content_type").notNull(),
+  },
+  (table) => [
+    uniqueIndex("dbs_files_order_idx").on(table.certificateId, table.position),
+  ],
+);
+
+/** Who approved or turned down what. Never holds the words or files. */
+export const adminChecks = pgTable(
+  "admin_checks",
+  {
+    id: serial("id").primaryKey(),
+    /** Whose it was. */
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    adminId: text("admin_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    subject: text("subject", { enum: checkNames }).notNull(),
+    isApproved: boolean("is_approved").notNull(),
+    createdAt: time("created_at").notNull().defaultNow(),
+  },
+  (table) => [index("admin_checks_user_idx").on(table.userId)],
 );
 
 /**

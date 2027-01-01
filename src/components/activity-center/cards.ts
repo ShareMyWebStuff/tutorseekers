@@ -7,7 +7,7 @@ import {
 } from "react-icons/fa";
 import { ImProfile } from "react-icons/im";
 import type { Role } from "@/lib/roles";
-import { profilePath, type CurrentUser } from "@/lib/session";
+import { profilePath, verificationPath, type CurrentUser } from "@/lib/session";
 
 export type ActivityCardContent = {
   title: string;
@@ -30,7 +30,9 @@ export function activityCards({
       icon: ImProfile,
       links: [
         { label: "Create / Amend Profile", href: profilePath(id) },
-        ...(isTutor ? ["Verification & Safety"] : []),
+        ...(isTutor
+          ? [{ label: "Verification & Safety", href: verificationPath(id) }]
+          : []),
         "Messages",
         "Profile Visits",
         "Favourites",

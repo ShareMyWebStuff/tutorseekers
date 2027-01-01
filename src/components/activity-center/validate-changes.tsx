@@ -1,36 +1,40 @@
 import { ShieldCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { checkPath, type CheckName } from "@/lib/admin/check-types";
+import { getCheckCounts } from "@/lib/admin/checks";
 
-const columns = [
+/** As on the original. Those without a `check` cannot be submitted yet. */
+const columns: { label: string; check?: CheckName }[][] = [
   [
-    "Profile photo",
-    "Add Subject",
-    "Certificate",
-    "Auth Photo",
-    "Profile photo versus ID",
+    { label: "Profile photo", check: "photo" },
+    { label: "Add Subject" },
+    { label: "Certificate", check: "qualification" },
+    { label: "Auth Photo" },
+    { label: "Profile photo versus ID" },
   ],
   [
-    "Profile video",
-    "Profile titles",
-    "Knowledge images",
-    "DBS",
-    "Proof of Address",
+    { label: "Profile video", check: "video" },
+    { label: "Profile titles", check: "title" },
+    { label: "Knowledge images" },
+    { label: "DBS", check: "dbs" },
+    { label: "Proof of Address" },
   ],
   [
-    "Group name",
-    "About section",
-    "Knowledge courses",
-    "Proof of ID",
-    "References",
+    { label: "Group name" },
+    { label: "About section", check: "about" },
+    { label: "Knowledge courses" },
+    { label: "Proof of ID" },
+    { label: "References" },
   ],
 ];
 
-/**
- * For admins. Nothing can be uploaded yet, so there is never anything to
- * verify and, as on the original, every button is switched off.
- */
-export function ValidateChanges() {
+const buttonStyle = "border-[#c6d0da] bg-background text-[#1c4966]";
+
+/** For admins: how much is waiting, with links to check it. */
+export async function ValidateChanges() {
+  const counts = await getCheckCounts();
   return (
     <Card className="bg-[#f8fafc] text-[#1c4966] shadow-sm">
       <CardHeader className="pb-3">
@@ -43,25 +47,46 @@ export function ValidateChanges() {
         </p>
       </CardHeader>
       <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {columns.map((labels) => (
-          <ul key={labels[0]} className="space-y-2">
-            {labels.map((label) => (
-              <li
-                key={label}
-                className="flex items-center justify-between gap-3 rounded-md border bg-white px-3 py-2 text-sm font-medium"
-              >
-                {label}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled
-                  aria-label={`Verify ${label}`}
-                  className="border-[#c6d0da] bg-background text-[#1c4966]"
+        {columns.map((column) => (
+          <ul key={column[0].label} className="space-y-2">
+            {column.map(({ label, check }) => {
+              const count = check ? counts[check] : 0;
+              return (
+                <li
+                  key={label}
+                  className="flex items-center justify-between gap-3 rounded-md border bg-white px-3 py-2 text-sm font-medium"
                 >
-                  Verify
-                </Button>
-              </li>
-            ))}
+                  {label}
+                  {check && count > 0 ? (
+                    <Link
+                      href={checkPath(check)}
+                      className={buttonVariants({
+                        variant: "outline",
+                        size: "sm",
+                        className: `relative ${buttonStyle}`,
+                      })}
+                    >
+                      Verify
+                      <span className="sr-only">{` ${label}, `}</span>
+                      <span className="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] text-primary-foreground">
+                        {count}
+                      </span>
+                      <span className="sr-only"> waiting</span>
+                    </Link>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled
+                      aria-label={`Verify ${label}`}
+                      className={buttonStyle}
+                    >
+                      Verify
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         ))}
       </CardContent>

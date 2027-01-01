@@ -36,7 +36,7 @@ export default async function MediaPage({ params, searchParams }: Props) {
       }
       steps={[
         `Upload a ${one} of yourself.`,
-        `Once we have checked it, choose one ${one} to show on your public profile.`,
+        `We check it. Once it is approved it shows on your public profile, unless you already show another ${one}.`,
         `You can have up to ${mediaRules[kind].limit} ${one}s, and delete them or change which is active at any time.`,
       ]}
     >

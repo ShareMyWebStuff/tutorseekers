@@ -5,7 +5,11 @@ import { activityCards } from "@/components/activity-center/cards";
 import { ValidateChanges } from "@/components/activity-center/validate-changes";
 import { VerificationAlert } from "@/components/activity-center/verification-alert";
 import { Badge } from "@/components/ui/badge";
-import { activityCenterPath, requireUser } from "@/lib/session";
+import {
+  activityCenterPath,
+  requireUser,
+  verificationPath,
+} from "@/lib/session";
 import { accountTypes } from "@/lib/sign-up/schema";
 
 export const metadata: Metadata = { title: "Activity Center" };
@@ -36,7 +40,9 @@ export default async function ActivityCenterPage({
       </header>
 
       {user.role === "admin" ? <ValidateChanges /> : null}
-      {user.role === "tutor" ? <VerificationAlert /> : null}
+      {user.role === "tutor" ? (
+        <VerificationAlert href={verificationPath(user.id)} />
+      ) : null}
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
         {activityCards(user).map((card) => (

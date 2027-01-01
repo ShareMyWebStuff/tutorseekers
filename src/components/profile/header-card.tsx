@@ -8,7 +8,7 @@ import { joinedLabel } from "@/lib/profile/labels";
 import type { OwnProfile } from "@/lib/profile/read";
 import { cn } from "@/lib/utils";
 import { panelStyle, ReviewNote, StatusBadge } from "./cards";
-import { Facts, studyFacts, tutoringFacts } from "./facts";
+import { Facts, studyFacts, tutoringFacts, yesNo } from "./facts";
 
 export const roundButton =
   "inline-flex size-10 items-center justify-center rounded-full border bg-card text-brand-ink shadow-sm transition-colors hover:bg-muted";
@@ -93,16 +93,16 @@ export function MediaNotes({ notes }: Pick<MediaSummary, "notes">) {
   ));
 }
 
-/** For tutors and admins. Only a tutor has the tutoring details. */
+/** For tutors and admins. Only a tutor has the tutoring details and `dbs`. */
 export function HeaderCard({
   profile,
   media,
-  isTutor,
+  dbs,
   editHref,
 }: {
   profile: OwnProfile;
   media: MediaSummary;
-  isTutor: boolean;
+  dbs?: { hasAny: boolean; isVerified: boolean };
   editHref: string;
 }) {
   const { title } = profile;
@@ -118,7 +118,7 @@ export function HeaderCard({
               />
               <span className="min-w-0 wrap-anywhere">{title.text}</span>
             </p>
-            {isTutor ? <StatusBadge status={title.status} /> : null}
+            {dbs ? <StatusBadge status={title.status} /> : null}
           </div>
         ) : null}
         <MaybeLink
@@ -154,16 +154,19 @@ export function HeaderCard({
           </div>
           <MediaNotes notes={media.notes} />
         </div>
-        {isTutor ? (
+        {dbs ? (
           <div className="grid gap-8 sm:grid-cols-2 lg:gap-12">
             <Facts title="Tutoring" rows={tutoringFacts(profile)} />
             <Facts
               title="Qualifications"
               rows={[
                 ...studyFacts(profile),
-                // Nobody can add a DBS check yet.
-                { label: "DBS", value: "No", icon: BadgeCheck },
-                { label: "DBS Verified", value: "No", icon: BadgeCheck },
+                { label: "DBS", value: yesNo(dbs.hasAny), icon: BadgeCheck },
+                {
+                  label: "DBS Verified",
+                  value: yesNo(dbs.isVerified),
+                  icon: BadgeCheck,
+                },
               ]}
             />
           </div>

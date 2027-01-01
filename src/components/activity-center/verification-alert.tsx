@@ -1,9 +1,9 @@
 import { ArrowRight, LockKeyhole, ShieldCheck } from "lucide-react";
-import { PlaceholderLink } from "@/components/placeholder-link";
+import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 
-/** Shown to every tutor for now, as verification is not built yet. */
-export function VerificationAlert() {
+/** Shown to every tutor for now, as most of the steps are not built yet. */
+export function VerificationAlert({ href }: { href: string }) {
   return (
     <section className="rounded-2xl border border-[#b7e3dc] bg-[#e6f4f1] p-6 text-[#1c4966] shadow-[0_10px_30px_rgba(8,24,35,0.05)]">
       <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_1px_auto] md:items-center">
@@ -32,12 +32,13 @@ export function VerificationAlert() {
           </div>
         </div>
         <div className="hidden h-20 w-px bg-[#b7e3dc] md:block" />
-        <PlaceholderLink
+        <Link
+          href={href}
           className={buttonVariants({ className: "w-full px-8 md:w-auto" })}
         >
           Get verified
           <ArrowRight aria-hidden="true" />
-        </PlaceholderLink>
+        </Link>
       </div>
     </section>
   );

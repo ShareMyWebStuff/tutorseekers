@@ -1,3 +1,5 @@
+import type { Decision } from "@/lib/admin/check-types";
+
 /** Saves part of your own profile. Answers with a message if it did not work. */
 export async function saveProfile(
   part:
@@ -10,14 +12,23 @@ export async function saveProfile(
     | "media/active"
     | "media/remove"
     | "qualifications/remove"
+    | "dbs/remove"
     | "availability"
     | "availability/remove"
     | "time-off"
     | "time-off/remove",
   values: object,
 ): Promise<string | null> {
+  return send(`/api/profile/${part}`, values);
+}
+
+/** Approves something, or sends it back. */
+export const sendDecision = (decision: Decision) =>
+  send("/api/admin/verify", decision);
+
+async function send(url: string, values: object): Promise<string | null> {
   try {
-    const response = await fetch(`/api/profile/${part}`, {
+    const response = await fetch(url, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(values),

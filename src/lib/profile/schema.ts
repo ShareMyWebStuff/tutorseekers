@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ukToday } from "@/lib/availability";
 import { mediaKinds } from "@/lib/files/rules";
 import type { Role } from "@/lib/roles";
 import {
@@ -204,3 +205,30 @@ export const qualificationSchema = z.strictObject({
 export type QualificationInput = z.output<typeof qualificationSchema>;
 
 export const removeQualificationSchema = z.object({ id: z.uuid() });
+
+/** Certificates count for this long after they are issued. */
+export const DBS_MONTHS = 12;
+
+/** The last day a certificate counts. */
+export function dbsValidUntil(issuedOn: string): string {
+  const day = new Date(`${issuedOn}T00:00:00Z`);
+  day.setUTCMonth(day.getUTCMonth() + DBS_MONTHS);
+  return day.toISOString().slice(0, 10);
+}
+
+export const dbsSchema = z.strictObject({
+  number: z
+    .string()
+    .trim()
+    .regex(/^[0-9]{12}$/, "DBS number must be exactly 12 digits."),
+  issuedOn: z.iso
+    .date({ error: "Please enter the issue date.", abort: true })
+    .refine((day) => day <= ukToday(), {
+      message: "The issue date cannot be in the future.",
+      abort: true,
+    })
+    .refine((day) => dbsValidUntil(day) >= ukToday(), {
+      message: `The certificate must be from the last ${DBS_MONTHS} months.`,
+    }),
+});
+export type DbsInput = z.output<typeof dbsSchema>;

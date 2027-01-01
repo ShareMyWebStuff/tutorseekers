@@ -9,6 +9,8 @@ import { fileStore } from "./store";
 export async function sendFile(
   request: Request,
   file: { key: string; contentType: string } | null,
+  /** False for files that should not stay on a shared computer. */
+  mayKeep = true,
 ): Promise<Response> {
   const range = request.headers.get("range") ?? undefined;
   const found = file && (await fileStore()?.get(file.key, range));
@@ -17,7 +19,7 @@ export async function sendFile(
   const headers = new Headers({
     "content-type": file.contentType,
     "accept-ranges": "bytes",
-    "cache-control": "private, max-age=3600",
+    "cache-control": mayKeep ? "private, max-age=3600" : "private, no-store",
   });
   if (file.contentType === "application/pdf") {
     // Saved rather than opened, as documents can hold scripts.

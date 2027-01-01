@@ -6,6 +6,7 @@ import { weekOf, type AvailabilityDay } from "@/lib/availability";
 import { lessonRoles, type Role } from "@/lib/roles";
 import type { CurrentUser } from "@/lib/session";
 import { getAvailability, getTimeOff } from "./availability";
+import { getOwnDbs, hasValidDbs } from "./dbs";
 import { mediaUrl } from "./media";
 import { getOwnQualifications } from "./qualifications";
 import { getKnownLanguages, getTaughtSubjects } from "./teaching";
@@ -86,19 +87,22 @@ export type PublicProfile = NonNullable<
 
 /** What else a tutor's page shows, with one week from a Monday. */
 export async function getPublicTeaching(tutorId: string, monday: string) {
-  const [subjects, languages, qualifications, availability, timeOff] =
+  const [subjects, languages, qualifications, availability, timeOff, dbs] =
     await Promise.all([
       getTaughtSubjects(tutorId),
       getKnownLanguages(tutorId),
       getOwnQualifications(tutorId),
       getAvailability(tutorId),
       getTimeOff(tutorId),
+      getOwnDbs(tutorId),
     ]);
   const week: AvailabilityDay[] = weekOf(monday, availability, timeOff);
   return {
     subjects,
     languages,
     week,
+    // Nothing else about a DBS certificate may be shown.
+    isDbsVerified: hasValidDbs(dbs),
     qualifications: qualifications
       .filter(({ status }) => status === "verified")
       .map(({ id, name, institute, level, year, subjects }) => ({
@@ -113,7 +117,7 @@ export async function getPublicTeaching(tutorId: string, monday: string) {
 }
 export type PublicTeaching = Awaited<ReturnType<typeof getPublicTeaching>>;
 
-/** One photo or video: their own, or one that someone shows to them. */
+/** One photo or video: their own, or one shown to them. Admins check them all. */
 export async function findVisibleMedia(viewer: Viewer, id: string) {
   const [row] = await db
     .select({
@@ -128,6 +132,7 @@ export async function findVisibleMedia(viewer: Viewer, id: string) {
   const { media, role } = row;
   const isVisible =
     viewer?.id === media.userId ||
+    viewer?.role === "admin" ||
     (media.isActive &&
       row.isShown &&
       maySee(viewer, { id: media.userId, role }));

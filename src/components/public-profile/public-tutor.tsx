@@ -22,7 +22,12 @@ import {
   panelStyle,
   SectionCard,
 } from "@/components/profile/cards";
-import { Facts, studyFacts, tutoringFacts } from "@/components/profile/facts";
+import {
+  Facts,
+  studyFacts,
+  tutoringFacts,
+  yesNo,
+} from "@/components/profile/facts";
 import { PhotoFrame, roundButton } from "@/components/profile/header-card";
 import { LanguagesTable } from "@/components/profile/languages-table";
 import { TaughtSubjects } from "@/components/profile/taught-subjects";
@@ -38,7 +43,7 @@ type Contact = "ready" | "own" | "hidden";
 /** A tutor, as other people see them. */
 export function PublicTutor({
   profile,
-  teaching: { subjects, languages, qualifications, week },
+  teaching: { subjects, languages, qualifications, week, isDbsVerified },
   weekLinks,
   contact,
 }: {
@@ -65,6 +70,7 @@ export function PublicTutor({
       <Header
         profile={profile}
         subjects={subjects.map(({ name }) => name)}
+        isDbsVerified={isDbsVerified}
         contact={contact}
       />
       <SectionCard title={`About ${preferredName}`} icon={UserRound}>
@@ -148,10 +154,12 @@ const SUBJECTS_SHOWN = 4;
 function Header({
   profile,
   subjects,
+  isDbsVerified,
   contact,
 }: {
   profile: PublicProfile;
   subjects: string[];
+  isDbsVerified: boolean;
   contact: Contact;
 }) {
   const { preferredName, title, photoUrl, videoUrl } = profile;
@@ -213,8 +221,11 @@ function Header({
               title="Qualifications"
               rows={[
                 ...studyFacts(profile),
-                // Nobody can add a DBS check yet.
-                { label: "DBS Verified", value: "No", icon: BadgeCheck },
+                {
+                  label: "DBS Verified",
+                  value: yesNo(isDbsVerified),
+                  icon: BadgeCheck,
+                },
               ]}
             />
           </div>

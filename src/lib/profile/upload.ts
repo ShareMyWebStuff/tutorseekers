@@ -1,5 +1,5 @@
 import type { MediaKind } from "@/lib/files/rules";
-import type { QualificationInput } from "./schema";
+import type { DbsInput, QualificationInput } from "./schema";
 
 type OnProgress = (percent: number) => void;
 
@@ -23,26 +23,47 @@ export function uploadMedia(
 }
 
 /** Saves a qualification, with its certificate if there is a new one. */
-export function uploadQualification(
+export const uploadQualification = (
   details: QualificationInput,
   certificate: File | null,
+  onProgress: OnProgress,
+) =>
+  uploadDocuments(
+    "qualification",
+    details,
+    certificate ? [certificate] : [],
+    onProgress,
+  );
+
+/** Saves a DBS certificate with its pages. */
+export const uploadDbs = (
+  details: DbsInput,
+  files: File[],
+  onProgress: OnProgress,
+) => uploadDocuments("dbs", details, files, onProgress);
+
+function uploadDocuments(
+  what: "qualification" | "dbs",
+  details: object,
+  files: File[],
   onProgress: OnProgress,
 ): Promise<string | null> {
   const form = new FormData();
   form.set("details", JSON.stringify(details));
-  if (certificate) form.set("file", certificate);
+  for (const file of files) form.append("file", file);
+  const name = what === "dbs" ? "DBS certificate" : what;
   return send(
-    "qualification",
+    what,
     form,
     { "x-tutorseekers": "1" },
-    "Unable to save your qualification right now.",
+    `Unable to save your ${name} right now.`,
     onProgress,
   );
 }
 
 /** `fetch` cannot say how much has been sent, so this uses the older way. */
 function send(
-  what: MediaKind | "qualification",
+  what: MediaKind | "qualification" | "dbs",
   body: Blob | FormData,
   headers: Record<string, string>,
   failed: string,

@@ -5,11 +5,14 @@ import { db } from "@/db";
 import { profiles, qualifications, qualificationSubjects } from "@/db/schema";
 import { certificateRules } from "@/lib/files/rules";
 import { fileStore } from "@/lib/files/store";
+import type { CurrentUser } from "@/lib/session";
 import type { ReviewStatus } from "./read";
 import type { QualificationInput } from "./schema";
 
 const certificateKey = (userId: string, fileId: string) =>
   `certificate/${userId}/${fileId}`;
+
+export const certificateUrl = (fileId: string) => `/api/certificates/${fileId}`;
 
 export type OwnQualification = {
   id: string;
@@ -57,7 +60,7 @@ export async function getOwnQualifications(
       year,
       subjects: [],
       certificate: {
-        url: `/api/certificates/${qualification.fileId}`,
+        url: certificateUrl(qualification.fileId),
         isPicture: qualification.fileType.startsWith("image/"),
       },
       status: qualification.approvedAt
@@ -73,14 +76,24 @@ export async function getOwnQualifications(
   return [...found.values()];
 }
 
-export async function findOwnCertificate(userId: string, fileId: string) {
+/** The proof of a qualification, for its tutor or an admin. */
+export async function findCertificate(
+  viewer: Pick<CurrentUser, "id" | "role">,
+  fileId: string,
+) {
   const [row] = await db
-    .select({ contentType: qualifications.fileType })
+    .select({
+      userId: qualifications.userId,
+      contentType: qualifications.fileType,
+    })
     .from(qualifications)
-    .where(
-      and(eq(qualifications.fileId, fileId), eq(qualifications.userId, userId)),
-    );
-  return row ? { ...row, key: certificateKey(userId, fileId) } : null;
+    .where(eq(qualifications.fileId, fileId));
+  if (!row) return null;
+  if (viewer.id !== row.userId && viewer.role !== "admin") return null;
+  return {
+    key: certificateKey(row.userId, fileId),
+    contentType: row.contentType,
+  };
 }
 
 export type SaveOutcome = "saved" | "missing" | "full" | "no certificate";

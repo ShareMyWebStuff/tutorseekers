@@ -166,7 +166,7 @@ it("keeps private details and unapproved words out", async () => {
   }
 });
 
-it("only opens the photo someone has chosen to show", async () => {
+it("only opens the photo someone has chosen to show, except for admins", async () => {
   const add = async (userId: string, isActive: boolean) => {
     const id = randomUUID();
     await db.insert(profileMedia).values({
@@ -192,7 +192,7 @@ it("only opens the photo someone has chosen to show", async () => {
     return found;
   };
   expect(await canOpen(shown)).toEqual(["anyone", ...roles]);
-  expect(await canOpen(spare)).toEqual([]);
+  expect(await canOpen(spare)).toEqual(["admin"]);
   expect(await canOpen(family)).toEqual(["tutor", "admin"]);
   expect(
     await findVisibleMedia({ id: "tutor", role: "tutor" }, spare),
@@ -202,7 +202,7 @@ it("only opens the photo someone has chosen to show", async () => {
   );
 
   await db.update(user).set({ banned: true }).where(eq(user.id, "tutor"));
-  expect(await canOpen(shown)).toEqual([]);
+  expect(await canOpen(shown)).toEqual(["admin"]);
 });
 
 it("saves when someone was last online, every five minutes", async () => {

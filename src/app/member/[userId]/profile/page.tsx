@@ -106,7 +106,6 @@ export default async function ProfilePage({
           <HeaderCard
             profile={profile}
             media={media}
-            isTutor={false}
             editHref={links.overviewHref}
           />
           <AboutCard

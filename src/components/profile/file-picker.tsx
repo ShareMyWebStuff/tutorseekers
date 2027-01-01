@@ -29,6 +29,7 @@ export function FilePicker({
   rules,
   disabled,
   describedBy,
+  multiple = false,
   onPick,
 }: {
   id: string;
@@ -36,23 +37,26 @@ export function FilePicker({
   rules: Rules;
   disabled?: boolean;
   describedBy?: string;
-  onPick: (file: File) => void;
+  multiple?: boolean;
+  onPick: (...files: [File, ...File[]]) => void;
 }) {
   const [isOver, setIsOver] = useState(false);
-  const pick = (file: File | undefined) => {
-    if (file && !disabled) onPick(file);
+  const pick = (files: FileList | null) => {
+    const [first, ...others] = files ?? [];
+    if (first && !disabled) onPick(first, ...(multiple ? others : []));
   };
   return (
     <div>
       <input
         id={id}
         type="file"
+        multiple={multiple}
         accept={rules.accept}
         disabled={disabled}
         aria-describedby={describedBy}
         className="peer sr-only"
         onChange={(event) => {
-          pick(event.target.files?.[0]);
+          pick(event.target.files);
           // So that picking the same file again still counts.
           event.target.value = "";
         }}
@@ -67,7 +71,7 @@ export function FilePicker({
         onDrop={(event) => {
           event.preventDefault();
           setIsOver(false);
-          pick(event.dataTransfer.files[0]);
+          pick(event.dataTransfer.files);
         }}
         className={cn(
           "flex min-h-48 cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-4 py-8 text-center peer-focus-visible:ring-3 peer-focus-visible:ring-ring",

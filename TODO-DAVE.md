@@ -47,6 +47,13 @@ Until the secrets exist, the deploy skips itself and the checks still run.
       keep people's profile photos and videos, tutors' certificates, or
       their holiday and illness dates and notes. Illness is health information,
       which has stricter rules.
+- [ ] **DBS certificates:** these are criminal record checks, which have stricter
+      rules than other personal details. The privacy policy does not mention
+      them yet. Decide how long to keep them: the DBS says usually no more than
+      six months. We keep them until the tutor deletes them. Ask your adviser
+      about this before real tutors add any.
+- [ ] **Admins:** anyone you make an admin can open every tutor's certificates,
+      DBS certificates included. Only choose people you trust with that.
 - [ ] **Public profiles in the privacy policy:** it does not yet say that anyone
       can see a tutor's profile, that tutors can see a parent's or student's, or
       that both show when the person was last online.

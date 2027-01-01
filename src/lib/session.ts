@@ -49,6 +49,14 @@ export type ProfileSection =
 export const profilePath = (userId: string, section?: ProfileSection) =>
   `/member/${userId}/profile${section ? (`/${section}` as const) : ""}` as const;
 
+/** Where tutors prove who they are. */
+export type VerificationSection = "dbs" | "dbs/add";
+export const verificationPath = (
+  userId: string,
+  section?: VerificationSection,
+) =>
+  `/member/${userId}/verification${section ? (`/${section}` as const) : ""}` as const;
+
 /** What other people see. */
 export const publicProfilePath = (userId: string) =>
   `/members/${userId}` as const;
@@ -75,6 +83,23 @@ export async function requireTutor(
 ): Promise<CurrentUser> {
   const user = await requireProfileOwner(userId, section);
   if (user.role !== "tutor") redirect(profilePath(user.id));
+  return user;
+}
+
+/** For the pages where tutors prove who they are. */
+export async function requireVerification(
+  userId: string,
+  section?: VerificationSection,
+): Promise<CurrentUser> {
+  const user = await requireUser("/member");
+  if (user.role !== "tutor") redirect(activityCenterPath(user.id));
+  if (userId !== user.id) redirect(verificationPath(user.id, section));
+  return user;
+}
+
+export async function requireAdmin(): Promise<CurrentUser> {
+  const user = await requireUser("/member");
+  if (user.role !== "admin") redirect(activityCenterPath(user.id));
   return user;
 }
 

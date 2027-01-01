@@ -101,7 +101,7 @@ Original sign-in (1 January 2027)
 Activity center (1 January 2027)
 - Signing in, the home page and the logo now lead to `/member/{user id}/activity-center`, copied from **[co-uk]**. It replaces the dashboard as the landing page. `/member` leads to your own, for links that cannot know the ID. Our IDs are random text, not numbers.
 - Each account type sees the original's cards. At Dave's request every link and button on the page is a placeholder, until its page is built.
-- Tutors always see "Get verified", and an admin's "Verify" buttons are always off, as neither feature is built. Tutors do not see "Payments", which the original adds once a payment provider is connected.
+- Tutors always see "Get verified", as most of those steps are not built. An admin's "Verify" button is a link when something is waiting; nine of the fifteen are for things that are not built. Tutors do not see "Payments", which the original adds once a payment provider is connected.
 - `/dashboard` still works, and holds the change-email form and the link to `/places`, but no page in the signed-in menu leads to it.
 - `react-icons` was added, so the icons match the original.
 
@@ -113,10 +113,10 @@ Profile pages (1 January 2027)
   4. Qualifications (done)
   5. Availability, with holidays and illness (done)
   6. The public profile, and the tips pages (done)
-  7. Admin checks of tutors' words, qualifications and DBS
+  7. Admin checks of tutors' words, photos, videos, qualifications and DBS (done)
 - "Create / Amend Profile" opens `/member/{user id}/profile`. Tutors, families and admins see different pages, as on the original. Anyone who opens someone else's is sent to their own.
-- Parts from later stages are shown empty, with placeholder links. They count as missing in a tutor's profile strength, so nobody can pass 80% until photos can be approved.
-- A tutor's title and About You wait for an admin before others see them, in `profile_title_changes` and `profile_about_changes`. The approved words stay up meanwhile. **Nobody can approve them until stage 7.** Parents', students' and admins' words need no check, as on the original.
+- Parts from later stages are shown empty, with placeholder links. They count as missing in a tutor's profile strength, and photos and videos only count once approved.
+- A tutor's title and About You wait for an admin before others see them, in `profile_title_changes` and `profile_about_changes`. The approved words stay up meanwhile. Parents', students' and admins' words need no check, as on the original.
 - The original's automatic check of the words used Amazon's AI, so it is left out. Its `user_details_unverified` and `user_verifications` tables are not needed: what is waiting can be seen from the tables above.
 - Tutors see their waiting title. The original hid it until it was approved, which looked as if it had not been saved.
 - A tutor's Profile Details only has the title and tutoring choices. The original also checked name and address fields it did not show. Those belong to "Amend Personal Info", which is not built.
@@ -126,21 +126,20 @@ Profile pages (1 January 2027)
 - On the original, unticking a level while editing a subject did nothing, and levels with different rates were listed under one rate. Here unticked levels are removed, and each rate has its own line.
 - The list of languages and how well they are known comes from the original's seed, with "Vietnamese" spelt correctly.
 - "Add your own" subject and "Help Centre" lead nowhere, as neither is built. The original's "Add your own" did nothing either.
-- Everyone can have up to 5 profile photos, and tutors 2 videos, as on the original. They choose one of each to show, once an admin has approved it. **Nobody can approve them until stage 7**, so until then the profile keeps the outline of a person. For now, people can only open their own.
+- Everyone can have up to 5 profile photos, and tutors 2 videos, as on the original. They choose one of each to show, once an admin has approved it. Until then the profile keeps the outline of a person.
 - Uploads go through our server, which opens each file to check what it is. The original sent them straight to Amazon and never looked. Photos are saved again as square JPEGs of up to 1024 pixels.
 - Cameras and phones hide the place a photo or video was taken inside the file. That is removed, as others may only know someone's town. Action cameras can record a route in another way, which is not removed.
 - Videos are not converted, so a few kinds, such as some iPhone ones, may not play in every browser. The length is advice and is not checked, as on the original.
 - Files have no public address. `/api/media/{id}` checks who is asking each time.
-- Tutors can have up to 10 qualifications, each with its subjects and its own certificate. Any change means an admin has to check it again, as on the original. **Nobody can approve them until stage 7.** They count towards profile strength as soon as they are added, as on the original.
+- Tutors can have up to 10 qualifications, each with its subjects and its own certificate. Any change means an admin has to check it again, as on the original. They count towards profile strength as soon as they are added, as on the original.
 - The original threw away the "Qualification name" without saying so. Here it is saved, and is optional. It also refused institutes under 4 letters while suggesting "AQA" and "OCR", so 2 is enough here.
 - The certificate is sent with the details when the qualification is saved. The original sent it first, which left files behind when someone gave up.
-- Certificates can be PDFs, which are kept exactly as they are and are downloaded rather than opened, as they can hold scripts. Only the tutor can open them. The original's separate page of certificates is left out, as each one is shown where it is edited.
+- Certificates can be PDFs, which are kept exactly as they are and are downloaded rather than opened, as they can hold scripts. Only the tutor and admins can open them. The original's separate page of certificates is left out, as each one is shown where it is edited.
 - Availability is either every day between two dates, or chosen weekdays, with or without an end. The original's monthly and yearly kinds could not be added on any page, so they are left out. Two that overlap are refused, as on the original.
 - Dates and times are kept as on a UK clock, and the pages say so. The original had settings for the time zone and lesson length, but no page to change them, so there are none here. Its list of hour-long slots is left for when bookings are built, as it can be worked out from these.
 - Holidays and illness can last many days. The original needed a new entry for each day. Parents and students have this page too, from the activity center, as on the original. Nobody is told about it yet, as bookings are not built.
 - The note about time away can be about someone's health, so only they can ever see it. Others will only see that they are unavailable.
 - Availability counts towards profile strength unless it has all ended.
-- DBS certificates are on the original's separate verification pages, not this one, so they are left for stage 7. Until then the profile says "No" for DBS.
 - R2 only accepts Amazon's way of signing requests. `src/lib/files/r2.ts` does that in a few lines, so there is still no Amazon package. It matches the published example but has not been tried with the real R2 yet.
 - Uploads skip `src/proxy.ts`, because Next.js cuts files over 10MB short there. They need a signed-in user, so staging's password is not needed as well.
 - The original said videos are checked automatically first. That used Amazon's AI, so it is left out.
@@ -150,8 +149,17 @@ Profile pages (1 January 2027)
 - Admins, banned people and anyone who has not verified their email have no such page.
 - "Last online" is saved at most every five minutes, in `profiles.last_online_at`. People who have not been back since it was added show when they joined. Your own page still says "Now".
 - Favourites, messages, booking requests and "Back to Search" on that page are placeholders, as those parts are not built. Nobody's visits are recorded until the Profile Visits page is asked for.
-- A tutor's "Teacher", "Student" and "Degree" answers are their own word, as on the original. DBS says "No" until stage 7.
+- A tutor's "Teacher", "Student" and "Degree" answers are their own word, as on the original. "DBS Verified" is ours: it needs a certificate that an admin approved and that is still in date.
 - The original kept the tips pages under Profile Visits. Ours are `/member/{user id}/profile/tips` for tutors and `/guide` for families, as the profile is what leads there. The tips page uses the profile's own checklist, because the original's two lists gave different percentages.
+- Admins check things at `/admin/verify/{what}`: photos, videos, titles, About sections, qualifications and DBS certificates, the longest wait first. One page does them all; the original had a page for each. They approve each one, or send it back with a note that only its owner sees.
+- An answer only counts if the thing is still exactly as the admin saw it, so nothing newer is approved unseen, and two admins cannot both answer.
+- An approved photo or video shows at once, unless the person already shows another. On the original they had to go back and choose it.
+- The owner gets a notification under the message icon. It says what was approved or needs changes, but not the note.
+- `admin_checks` records which admin approved or turned down what, and when. The original kept this in each table.
+- Admins can open every photo, video and certificate, as they have to check them.
+- Tutors add DBS certificates at `/member/{user id}/verification/dbs`, in `dbs_certificates` and `dbs_files`: the number, issue date and up to 4 files. They can keep 5. They count for 12 months from the issue date, as on the original, and older ones are refused, as they would expire at once.
+- Only the tutor and admins can open a DBS certificate, and browsers are told not to keep a copy. Tutors can delete theirs, which the original did not allow. Others only see whether the DBS is verified.
+- The admin compares the name, number and date by eye. Nothing asks the DBS itself, as on the original.
 
 Google sign-in (1 January 2027)
 - Dave asked for Google on sign-in and sign-up, as in **[co-uk]**. This replaces "Google login" under Not in this build.
@@ -194,15 +202,15 @@ Phase 8
 - Never run for real: Railway, Cloudflare and Resend. `TODO-DAVE.md` has the steps.
 - The 50-place limit reaches only 1.6 miles in central London and 3.8 miles in south Manchester. The full 15 miles is only covered in remote areas. A future tutor search should measure the distance to tutors, not use this list.
 - The legal pages are drafts. The original wording describes things this site does not do yet, such as payments, tutor checks and recorded lessons.
-- Tutors' titles, About You, photos, videos and qualifications cannot be approved yet, so their public pages leave them out.
+- Tutors cannot yet prove their ID or address, or ask for references. Those steps are shown on their verification page, but lead nowhere.
 - People cannot yet change their phone number or full address, or close their account, and old accounts are not deleted automatically.
-- There is no admin page. Admins see a list of checks in the activity center, all switched off.
+- Admins can only check what people submit. They cannot yet look up, change or ban someone from a page.
 - `npm audit` reports 9 problems with no safe update yet. One is in a package React Email uses: it needs deeply nested HTML, and visitors can only add short, escaped names to our emails. The other is in drizzle-kit, which only runs on a developer's computer. Check again each month.
 
 ## Suggested next steps
 
 1. Get staging running, and test the emails and visitor limits there.
-2. The remaining stages of the profile pages, listed under Decisions.
+2. The other verification steps: ID, address and references.
 3. Edit personal details, change password and close account.
 4. Tutor search by subject and distance.
 

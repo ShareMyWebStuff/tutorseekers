@@ -102,7 +102,7 @@ const approve = (id: string) =>
     .set({ approvedAt: new Date() })
     .where(eq(profileMedia.id, id));
 
-it("keeps a photo that only its owner can open", async () => {
+it("keeps a photo that only its owner and admins can open", async () => {
   expect(await upload("photo", await photo())).toBe(200);
   const [saved] = await getOwnMedia(ann);
   expect(saved).toMatchObject({
@@ -117,8 +117,10 @@ it("keeps a photo that only its owner can open", async () => {
   expect((await answer.arrayBuffer()).byteLength).toBeGreaterThan(100);
 
   expect((await open("not-an-id")).status).toBe(404);
-  signedIn.user = { id: bob, role: "admin" };
+  signedIn.user = { id: bob, role: "tutor" };
   expect((await open(saved.id)).status).toBe(404);
+  signedIn.user = { id: bob, role: "admin" };
+  expect((await open(saved.id)).status).toBe(200);
   signedIn.user = null;
   expect((await open(saved.id)).status).toBe(401);
 });

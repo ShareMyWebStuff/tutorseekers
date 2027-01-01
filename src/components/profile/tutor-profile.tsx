@@ -35,6 +35,7 @@ export function TutorProfile({
   subjects,
   languages,
   qualifications,
+  dbs,
   week,
   links,
   publicHref,
@@ -45,6 +46,7 @@ export function TutorProfile({
   subjects: TaughtSubject[];
   languages: KnownLanguage[];
   qualifications: OwnQualification[];
+  dbs: { hasAny: boolean; isVerified: boolean };
   /** One week of it. */
   week: ReactNode;
   links: TutorLinks;
@@ -57,7 +59,7 @@ export function TutorProfile({
         <HeaderCard
           profile={profile}
           media={media}
-          isTutor
+          dbs={dbs}
           editHref={links.overview}
         />
         <QuickWins progress={progress} links={links} />

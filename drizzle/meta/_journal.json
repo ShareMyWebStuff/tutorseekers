@@ -71,6 +71,13 @@
       "when": 1798841362020,
       "tag": "0009_last_online",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798844952336,
+      "tag": "0010_admin_checks",
+      "breakpoints": true
     }
   ]
 }

@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { travelOptions, type TutorOverview } from "@/lib/profile/schema";
 
-const yesNo = (value: boolean) => (value ? "Yes" : "No");
+export const yesNo = (value: boolean) => (value ? "Yes" : "No");
 
 type Row = { label: string; value: string; icon?: LucideIcon };
 

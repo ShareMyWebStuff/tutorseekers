@@ -29,6 +29,17 @@ export const certificateRules = {
   formats: "JPG, PNG or PDF",
 };
 
+/** A DBS certificate, which may be several pages. */
+export const dbsRules = {
+  /** How many certificates a tutor may have at once. */
+  limit: 5,
+  maxFiles: 4,
+  /** For each file. */
+  maxBytes: 8 * MB,
+  accept: certificateRules.accept,
+  formats: certificateRules.formats,
+};
+
 export const inMegabytes = (bytes: number) => `${Math.round(bytes / MB)}MB`;
 
 /** Photos are square. */
