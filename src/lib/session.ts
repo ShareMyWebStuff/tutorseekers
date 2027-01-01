@@ -20,15 +20,19 @@ export const currentUser = cache(async (): Promise<CurrentUser | null> => {
   return isRole(role) ? { id, name, email, role } : null;
 });
 
+/** Where people land when they sign in. `/member` leads here too. */
+export const activityCenterPath = (userId: string) =>
+  `/member/${userId}/activity-center` as const;
+
 /** For pages: sends signed-out visitors to sign in. */
 export async function requireUser(returnTo: ReturnPath): Promise<CurrentUser> {
   return (await currentUser()) ?? redirect(`/sign-in?next=${returnTo}`);
 }
 
-export const returnPaths = ["/dashboard", "/places"] as const;
+export const returnPaths = ["/member", "/dashboard", "/places"] as const;
 export type ReturnPath = (typeof returnPaths)[number];
 
 /** Only known pages, so a link cannot send people to another site. */
 export function safeReturnPath(value: unknown): ReturnPath {
-  return returnPaths.find((path) => path === value) ?? "/dashboard";
+  return returnPaths.find((path) => path === value) ?? "/member";
 }

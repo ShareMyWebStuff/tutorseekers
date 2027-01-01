@@ -11,14 +11,15 @@ import { TrustStripSection } from "@/components/landing/trust-strip";
 import { TutorVerificationSection } from "@/components/landing/tutor-verification";
 import { WhyFamiliesChooseSection } from "@/components/landing/why-families-choose";
 import { subjectCatalogue } from "@/db/subjects";
-import { currentUser } from "@/lib/session";
+import { activityCenterPath, currentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Find tutors by real availability",
 };
 
 export default async function HomePage() {
-  if (await currentUser()) redirect("/dashboard");
+  const user = await currentUser();
+  if (user) redirect(activityCenterPath(user.id));
   return (
     <>
       <HeroSection catalogue={await subjectCatalogue()} />

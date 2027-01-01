@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import {
+  activityCenter,
   checkPage,
   emailLink,
   newEmail,
@@ -61,10 +62,12 @@ test("signed-out visitors cannot use protected pages or the search", async ({
   page,
   request,
 }) => {
-  for (const path of ["/places", "/dashboard"]) {
+  for (const path of ["/places", "/dashboard", "/member"]) {
     await page.goto(path);
     await expect(page).toHaveURL(`/sign-in?next=${path}`);
   }
+  await page.goto("/member/someone/activity-center");
+  await expect(page).toHaveURL("/sign-in?next=/member");
   const response = await request.post("/api/places", {
     data: { postcode: "M20" },
   });
@@ -122,13 +125,14 @@ test("someone resets a forgotten password", async ({ page }) => {
     "do not match an account",
   );
   await signIn(page, email, "a new password");
-  await expect(page).toHaveURL("/dashboard");
+  await expect(page).toHaveURL(activityCenter);
 });
 
 test("a signed-in person searches for nearby places", async ({ page }) => {
   const email = newEmail();
   await signUpParent(page, email);
   await verifyAndSignIn(page, email);
+  await page.goto("/dashboard");
   await page.getByRole("link", { name: "Find nearby places" }).click();
 
   const search = async (postcode: string) => {

@@ -26,6 +26,7 @@ test("a parent signs up, verifies and sees their dashboard", async ({
   }
 
   await verifyAndSignIn(page, email);
+  await page.goto("/dashboard");
   const details = page.locator("dl");
   await expect(details).toContainText("Sam");
   await expect(details).toContainText("Parent / Guardian");
@@ -127,6 +128,12 @@ test("a tutor signs up using only the keyboard", async ({ page }) => {
   await heading("Check your inbox");
 
   await verifyAndSignIn(page, email);
+  await expect(
+    page.getByRole("heading", { name: "Get verified to start tutoring" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Bank" })).toBeVisible();
+  await checkPage(page);
+  await page.goto("/dashboard");
   await expect(page.locator("dl")).toContainText("Tutor");
   await expect(page.locator("dl")).toContainText("Withington, Manchester");
 });

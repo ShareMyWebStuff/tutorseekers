@@ -55,8 +55,8 @@ export default function WelcomeEmail({ siteUrl, name, role }: Props) {
     >
       <Paragraph>{intro}</Paragraph>
       <InfoBox title={box.title}>{box.text}</InfoBox>
-      <EmailButton href={`${siteUrl}/dashboard`}>
-        Go to your dashboard
+      <EmailButton href={`${siteUrl}/member`}>
+        Go to your activity center
       </EmailButton>
     </EmailLayout>
   );

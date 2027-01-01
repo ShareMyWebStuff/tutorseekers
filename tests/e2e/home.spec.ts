@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import {
+  activityCenter,
   checkPage,
   newEmail,
   openHeaderMenu,
@@ -86,17 +87,17 @@ test("only links to pages that exist lead anywhere", async ({ page }) => {
   await expect(cta).toBeInViewport();
 });
 
-test("signed-in people go from the home page to their dashboard", async ({
+test("signed-in people go from the home page to their activity center", async ({
   page,
 }) => {
   const email = newEmail();
   await signUpParent(page, email);
   await verifyAndSignIn(page, email);
   await page.goto("/");
-  await expect(page).toHaveURL("/dashboard");
+  await expect(page).toHaveURL(activityCenter);
   await openHeaderMenu(page);
   await expect(page.getByRole("button", { name: "Sign Out" })).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Home", exact: true }),
-  ).toHaveAttribute("href", "/dashboard");
+  ).toHaveAttribute("href", activityCenter);
 });

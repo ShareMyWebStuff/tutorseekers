@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Sign up" };
 export default async function SignUpPage({
   searchParams,
 }: PageProps<"/sign-up">) {
-  if (await currentUser()) redirect("/dashboard");
+  if (await currentUser()) redirect("/member");
   const { type } = await searchParams;
   return (
     <SignUpForm

@@ -58,7 +58,7 @@ export function SiteFooter() {
       <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6">
         <div className="grid gap-8 py-12 md:grid-cols-2 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] lg:gap-x-6">
           <div className="min-w-0">
-            {/* The home page sends people who are signed in to their dashboard. */}
+            {/* The home page sends people who are signed in to their activity center. */}
             <Link href="/" className="inline-block max-w-full">
               <Image
                 src="/images/site-logo.png"

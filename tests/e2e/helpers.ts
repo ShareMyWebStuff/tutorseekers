@@ -120,11 +120,14 @@ export async function signUpParent(
   ).toBeVisible();
 }
 
+/** Where people land when they sign in. */
+export const activityCenter = /\/member\/[^/]+\/activity-center$/;
+
 export async function verifyAndSignIn(page: Page, email: string) {
   await page.goto(await emailLink(email, "Please verify"));
   await page.getByRole("main").getByRole("link", { name: "Sign in" }).click();
   await signIn(page, email, password);
-  await expect(page).toHaveURL("/dashboard");
+  await expect(page).toHaveURL(activityCenter);
 }
 
 export async function signIn(page: Page, email: string, secret: string) {

@@ -49,7 +49,7 @@ tests/unit            No database; tests/db uses a real test database; tests/e2e
 - Choose the simplest sensible option and record it under Decisions in `PLAN.md`.
 - No AWS code or dependency, including `@aws-sdk/*`.
 - Never use `--confirm-destructive` with Railway.
-- The header, footer, home page, sign-up and colours copy the original site
+- The header, footer, home page, sign-up, activity center and colours copy the original site
   (`tutorseekers-co-uk`). Use the theme tokens in `globals.css`. The logo has
   pale lettering: always show it on the dark `primary` colour.
 - Links to pages that do not exist yet use `PlaceholderLink`, which stays put.

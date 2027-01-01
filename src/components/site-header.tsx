@@ -27,7 +27,7 @@ export function SiteHeader() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const isSignedIn = Boolean(session);
-  const homeHref = isSignedIn ? "/dashboard" : "/";
+  const homeHref = session ? `/member/${session.user.id}/activity-center` : "/";
 
   async function signOut() {
     await authClient.signOut();

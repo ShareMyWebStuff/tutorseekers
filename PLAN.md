@@ -76,7 +76,7 @@ Phase 6
 Original design (31 December 2026)
 - Dave asked for the header, footer, home page and colour theme of **[co-uk]**. This replaces the theme, logo and header rules in Phase 1. The favicon and app icons come from the picture Dave supplied.
 - Links and buttons to pages that are not built use `PlaceholderLink` and stay on the page. Only Home, Sign In, Sign Up, Become a Tutor and the legal pages lead anywhere. The hero's search button does nothing yet.
-- The home page and the logo take signed-in people to the dashboard, as the original did with its member area.
+- The home page and the logo take signed-in people to the dashboard (later the activity center), as the original did with its member area.
 - `subject_level_groups` says which levels each subject has, from the original seed. Subject categories are still left out: nothing uses them.
 - Some original colours miss WCAG AA for small text: grey and teal text, and white on orange. They were kept so the design matches. `tests/e2e/helpers.ts` lists them, and everything else is still checked.
 - The original footer has no GeoNames credit, which the licence requires, so it now sits beside the place search.
@@ -100,6 +100,13 @@ Original sign-in (1 January 2027)
 - "Continue with Google" is shown, but says it is not available yet, as on sign-up.
 - The wording is unchanged, so it mentions lessons, messages and progress, which are not built yet.
 
+Activity center (1 January 2027)
+- Signing in, the home page and the logo now lead to `/member/{user id}/activity-center`, copied from **[co-uk]**. It replaces the dashboard as the landing page. `/member` leads to your own, for links that cannot know the ID. Our IDs are random text, not numbers.
+- Each account type sees the original's cards. At Dave's request every link and button on the page is a placeholder.
+- Tutors always see "Get verified", and an admin's "Verify" buttons are always off, as neither feature is built. Tutors do not see "Payments", which the original adds once a payment provider is connected.
+- `/dashboard` still works, and holds the change-email form and the link to `/places`, but no page in the signed-in menu leads to it.
+- `react-icons` was added, so the icons match the original.
+
 Phase 7
 - A `Dockerfile` rather than Railway's automatic build, so the exact image can be built and tested on any computer.
 - The database is a plain PostGIS service with a volume, because Railway's own PostgreSQL has no PostGIS. It has no public address.
@@ -121,7 +128,7 @@ Phase 8
 - The 50-place limit reaches only 1.6 miles in central London and 3.8 miles in south Manchester. The full 15 miles is only covered in remote areas. A future tutor search should measure the distance to tutors, not use this list.
 - The legal pages are drafts. The original wording describes things this site does not do yet, such as payments, tutor checks and recorded lessons.
 - People cannot yet edit their profile or close their account, and old accounts are not deleted automatically.
-- There is no admin page. Admins see the same dashboard as everyone else.
+- There is no admin page. Admins see a list of checks in the activity center, all switched off.
 - `npm audit` reports 9 problems with no safe update yet. One is in a package React Email uses: it needs deeply nested HTML, and visitors can only add short, escaped names to our emails. The other is in drizzle-kit, which only runs on a developer's computer. Check again each month.
 
 ## Suggested next steps
