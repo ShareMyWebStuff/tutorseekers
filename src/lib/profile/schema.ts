@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { mediaKinds } from "@/lib/files/rules";
 import type { Role } from "@/lib/roles";
 import {
   locationStep,
@@ -124,3 +125,10 @@ export const languageSchema = z.strictObject({
 export type LanguageInput = z.output<typeof languageSchema>;
 
 export const removeLanguageSchema = languageSchema.pick({ languageId: true });
+
+export const activeMediaSchema = z.object({
+  kind: z.enum(mediaKinds),
+  /** Null shows none of them. */
+  id: z.uuid().nullable(),
+});
+export const removeMediaSchema = z.object({ id: z.uuid() });

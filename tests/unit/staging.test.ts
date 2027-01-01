@@ -40,13 +40,21 @@ it("leaves production open", () => {
   expect(visit().headers.has("x-robots-tag")).toBe(false);
 });
 
-it("only skips the health check and public images", () => {
+it("only skips the health check, uploads and public images", () => {
   const covered = (path: string) =>
     new RegExp(`^${config.matcher[0]}$`).test(path);
   expect(covered("/api/health")).toBe(false);
   expect(covered("/images/logo.png")).toBe(false);
   expect(covered("/images/blog/maths.jpg")).toBe(false);
-  for (const path of ["/", "/api/places", "/api/healthy", "/_next/image"]) {
+  expect(covered("/api/profile/upload/video")).toBe(false);
+  for (const path of [
+    "/",
+    "/api/media/1",
+    "/api/profile/about",
+    "/api/places",
+    "/api/healthy",
+    "/_next/image",
+  ]) {
     expect(covered(path)).toBe(true);
   }
 });

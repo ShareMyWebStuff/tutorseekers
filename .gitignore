@@ -44,3 +44,6 @@ next-env.d.ts
 # playwright
 /playwright-report
 /test-results
+
+# photos and videos added while running locally
+/.uploads/

@@ -109,13 +109,13 @@ Profile pages (1 January 2027)
 - Dave asked for the whole profile page of **[co-uk]** and every page it opens. It is being built in stages:
   1. The profile page, About You and Profile Details (done)
   2. Languages and subjects (done)
-  3. Photo and video
+  3. Photo and video (done)
   4. Qualifications
   5. Availability, with holidays and illness
   6. The public profile, and the tips pages
   7. Admin checks of tutors' words, qualifications and DBS
 - "Create / Amend Profile" opens `/member/{user id}/profile`. Tutors, families and admins see different pages, as on the original. Anyone who opens someone else's is sent to their own.
-- Parts from later stages are shown empty, with placeholder links. They count as missing in a tutor's profile strength, so nobody can pass 40% yet.
+- Parts from later stages are shown empty, with placeholder links. They count as missing in a tutor's profile strength, so nobody can pass 40% yet, or 60% once photos can be approved.
 - A tutor's title and About You wait for an admin before others see them, in `profile_title_changes` and `profile_about_changes`. The approved words stay up meanwhile. **Nobody can approve them until stage 7.** Parents', students' and admins' words need no check, as on the original.
 - The original's automatic check of the words used Amazon's AI, so it is left out. Its `user_details_unverified` and `user_verifications` tables are not needed: what is waiting can be seen from the tables above.
 - Tutors see their waiting title. The original hid it until it was approved, which looked as if it had not been saved.
@@ -126,6 +126,15 @@ Profile pages (1 January 2027)
 - On the original, unticking a level while editing a subject did nothing, and levels with different rates were listed under one rate. Here unticked levels are removed, and each rate has its own line.
 - The list of languages and how well they are known comes from the original's seed, with "Vietnamese" spelt correctly.
 - "Add your own" subject and "Help Centre" lead nowhere, as neither is built. The original's "Add your own" did nothing either.
+- Everyone can have up to 5 profile photos, and tutors 2 videos, as on the original. They choose one of each to show, once an admin has approved it. **Nobody can approve them until stage 7**, so until then the profile keeps the outline of a person. For now, people can only open their own.
+- Uploads go through our server, which opens each file to check what it is. The original sent them straight to Amazon and never looked. Photos are saved again as square JPEGs of up to 1024 pixels.
+- Cameras and phones hide the place a photo or video was taken inside the file. That is removed, as others may only know someone's town. Action cameras can record a route in another way, which is not removed.
+- Videos are not converted, so a few kinds, such as some iPhone ones, may not play in every browser. The length is advice and is not checked, as on the original.
+- Files have no public address. `/api/media/{id}` checks who is asking each time.
+- R2 only accepts Amazon's way of signing requests. `src/lib/files/r2.ts` does that in a few lines, so there is still no Amazon package. It matches the published example but has not been tried with the real R2 yet.
+- Uploads skip `src/proxy.ts`, because Next.js cuts files over 10MB short there. They need a signed-in user, so staging's password is not needed as well.
+- The original said videos are checked automatically first. That used Amazon's AI, so it is left out.
+- Closing an account is not built. When it is, it must delete the person's files as well as their rows.
 - "Last online" says "Now", as people only see their own page. The real time is needed in stage 6.
 
 Google sign-in (1 January 2027)
@@ -194,7 +203,7 @@ Phase 8
 | Validation | Zod, shared by browser and server |
 | Tests | Vitest, plus Playwright for the main journeys |
 | Hosting | Railway |
-| File storage | Cloudflare R2 (set up now, used later) |
+| File storage | Cloudflare R2, or a folder locally |
 
 ## Reference repositories
 

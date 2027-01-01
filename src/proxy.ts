@@ -42,6 +42,7 @@ const hash = (text: string) => createHash("sha256").update(text).digest();
 
 export const config = {
   // Railway's health check, emails and the Next.js image resizer cannot give a
-  // password. The images folder only holds public artwork.
-  matcher: ["/((?!api/health$|images/).*)"],
+  // password. The images folder only holds public artwork. Uploads are left out
+  // because Next.js cuts long ones short here. They need a signed-in user.
+  matcher: ["/((?!api/health$|api/profile/upload/|images/).*)"],
 };

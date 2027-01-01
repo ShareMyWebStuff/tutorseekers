@@ -43,6 +43,13 @@
       "when": 1798826764998,
       "tag": "0005_profile_subjects_languages",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798829365255,
+      "tag": "0006_profile_media",
+      "breakpoints": true
     }
   ]
 }

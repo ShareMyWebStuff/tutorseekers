@@ -16,7 +16,12 @@ import { buttonVariants } from "@/components/ui/button";
 import type { OwnProfile } from "@/lib/profile/read";
 import { cn } from "@/lib/utils";
 import { panelStyle, RoundIcon } from "./cards";
-import { joinedLabel, ProfilePhoto } from "./header-card";
+import {
+  joinedLabel,
+  MediaNotes,
+  ProfilePhoto,
+  type MediaSummary,
+} from "./header-card";
 
 const tips = [
   {
@@ -39,11 +44,13 @@ const tips = [
 /** What parents and students see. */
 export function FamilyProfile({
   profile,
+  media,
   accountType,
   aboutHref,
   overviewHref,
 }: {
   profile: OwnProfile;
+  media: MediaSummary;
   accountType: string;
   aboutHref: string;
   overviewHref: string;
@@ -66,7 +73,10 @@ export function FamilyProfile({
           "grid gap-8 lg:grid-cols-[208px_minmax(0,1fr)_minmax(260px,380px)]",
         )}
       >
-        <ProfilePhoto className="size-52" />
+        <div className="space-y-4">
+          <ProfilePhoto media={media} className="size-52" />
+          <MediaNotes notes={media.notes} />
+        </div>
         <div className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="min-w-0 text-3xl font-semibold break-words">

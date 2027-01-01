@@ -9,32 +9,77 @@ import {
   Video,
   type LucideIcon,
 } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 import { MaybeLink } from "@/components/maybe-link";
-import { PlaceholderLink } from "@/components/placeholder-link";
 import { buttonVariants } from "@/components/ui/button";
 import type { OwnProfile } from "@/lib/profile/read";
 import { travelOptions } from "@/lib/profile/schema";
 import { cn } from "@/lib/utils";
-import { panelStyle, StatusBadge } from "./cards";
+import { panelStyle, ReviewNote, StatusBadge } from "./cards";
 
 const roundButton =
   "inline-flex size-10 items-center justify-center rounded-full border bg-card text-brand-ink shadow-sm transition-colors hover:bg-muted";
 
-/** An outline of a person for now, as photos cannot be added yet. */
-export function ProfilePhoto({ className }: { className?: string }) {
+/** What the profile page needs to know about someone's photos and videos. */
+export type MediaSummary = {
+  /** The approved photo they chose, if any. */
+  photoUrl: string | null;
+  photosHref: string;
+  /** Tutors only. */
+  videosHref?: string;
+  /** What an admin has turned down, and why. */
+  notes: { label: string; note: string; href: string }[];
+};
+
+/** Their photo, or an outline of a person until they have one. */
+export function ProfilePhoto({
+  media: { photoUrl, photosHref },
+  className,
+}: {
+  media: MediaSummary;
+  className?: string;
+}) {
   return (
     <div className={cn("relative shrink-0", className)}>
-      <div className="flex size-full items-center justify-center rounded-2xl border-2 bg-linear-to-br from-[#eef4fa] to-[#dde9f4]">
-        <UserRound className="size-1/2 text-[#86a4bd]" aria-hidden="true" />
-      </div>
-      <PlaceholderLink
+      {photoUrl ? (
+        <Image
+          src={photoUrl}
+          alt="Your profile photo"
+          width={1024}
+          height={1024}
+          unoptimized
+          className="size-full rounded-2xl border-2 object-cover"
+        />
+      ) : (
+        <div className="flex size-full items-center justify-center rounded-2xl border-2 bg-linear-to-br from-[#eef4fa] to-[#dde9f4]">
+          <UserRound className="size-1/2 text-[#86a4bd]" aria-hidden="true" />
+        </div>
+      )}
+      <Link
+        href={photosHref}
         aria-label="Manage profile photo"
         className={cn(roundButton, "absolute -top-2 -right-2")}
       >
         <Camera className="size-4" aria-hidden="true" />
-      </PlaceholderLink>
+      </Link>
     </div>
   );
+}
+
+/** Photos and videos an admin has turned down. */
+export function MediaNotes({ notes }: Pick<MediaSummary, "notes">) {
+  return notes.map(({ label, note, href }) => (
+    <div key={label} className="space-y-1">
+      <div className="flex justify-between gap-3 text-sm font-semibold">
+        <p>{label}</p>
+        <Link href={href} className="underline" aria-label={`View ${label}`}>
+          View
+        </Link>
+      </div>
+      <ReviewNote id={`${label.replace(" ", "-")}-note`} note={note} />
+    </div>
+  ));
 }
 
 export const joinedLabel = (date: Date) =>
@@ -51,10 +96,12 @@ type Row = { label: string; value: string; icon?: LucideIcon };
 /** For tutors and admins. Only a tutor has the tutoring details. */
 export function HeaderCard({
   profile,
+  media,
   isTutor,
   editHref,
 }: {
   profile: OwnProfile;
+  media: MediaSummary;
   isTutor: boolean;
   editHref: string;
 }) {
@@ -111,24 +158,28 @@ export function HeaderCard({
       </div>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(240px,0.9fr)_minmax(0,1.7fr)] lg:gap-12">
-        <div className="flex min-w-0 items-start gap-4">
-          <ProfilePhoto className="size-32" />
-          <div className="min-w-0 space-y-2">
-            <h2 className="text-lg font-medium break-words md:text-xl">
-              {profile.preferredName}
-            </h2>
-            <p className="text-sm break-words text-brand-slate">
-              {profile.town}
-            </p>
-            {isTutor ? (
-              <PlaceholderLink
-                aria-label="Manage introduction video"
-                className={cn(roundButton, "rounded-xl text-brand-teal-dark")}
-              >
-                <Video className="size-4" aria-hidden="true" />
-              </PlaceholderLink>
-            ) : null}
+        <div className="min-w-0 space-y-4">
+          <div className="flex min-w-0 items-start gap-4">
+            <ProfilePhoto media={media} className="size-32" />
+            <div className="min-w-0 space-y-2">
+              <h2 className="text-lg font-medium break-words md:text-xl">
+                {profile.preferredName}
+              </h2>
+              <p className="text-sm break-words text-brand-slate">
+                {profile.town}
+              </p>
+              {media.videosHref ? (
+                <Link
+                  href={media.videosHref}
+                  aria-label="Manage introduction video"
+                  className={cn(roundButton, "rounded-xl text-brand-teal-dark")}
+                >
+                  <Video className="size-4" aria-hidden="true" />
+                </Link>
+              ) : null}
+            </div>
           </div>
+          <MediaNotes notes={media.notes} />
         </div>
         {isTutor ? (
           <div className="grid gap-8 sm:grid-cols-2 lg:gap-12">

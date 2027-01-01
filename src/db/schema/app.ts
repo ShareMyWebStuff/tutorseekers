@@ -12,7 +12,10 @@ import {
   smallint,
   text,
   timestamp,
+  uniqueIndex,
+  uuid,
 } from "drizzle-orm/pg-core";
+import { mediaKinds } from "../../lib/files/rules";
 import { notificationKinds } from "../../lib/notification-types";
 import { geographyPoint } from "../geography";
 import { user } from "./auth";
@@ -141,6 +144,40 @@ export const profileAboutChanges = pgTable("profile_about_changes", {
   methodsNote: text("methods_note"),
   submittedAt: time("submitted_at").notNull().defaultNow(),
 });
+
+/**
+ * Photos and videos on profiles. The files are kept elsewhere, and are named
+ * after the row (`fileKey()` in src/lib/profile/media.ts).
+ */
+export const profileMedia = pgTable(
+  "profile_media",
+  {
+    id: uuid("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "cascade" }),
+    kind: text("kind", { enum: mediaKinds }).notNull(),
+    contentType: text("content_type").notNull(),
+    /** Null until an admin approves it. */
+    approvedAt: time("approved_at"),
+    /** Why an admin turned it down. */
+    note: text("note"),
+    /** The one others see. */
+    isActive: boolean("is_active").notNull().default(false),
+    submittedAt: time("submitted_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("profile_media_user_idx").on(table.userId, table.kind),
+    uniqueIndex("profile_media_active_idx")
+      .on(table.userId, table.kind)
+      .where(sql`${table.isActive}`),
+    check("profile_media_kind", sql`${table.kind} IN ('photo', 'video')`),
+    check(
+      "profile_media_active_is_approved",
+      sql`NOT ${table.isActive} OR ${table.approvedAt} IS NOT NULL`,
+    ),
+  ],
+);
 
 export const postcodes = pgTable(
   "postcodes",

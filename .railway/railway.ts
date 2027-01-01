@@ -88,6 +88,9 @@ export default defineRailway(({ environment }) => {
       EMAIL_FROM: preserve(),
       GOOGLE_CLIENT_ID: preserve(),
       GOOGLE_CLIENT_SECRET: preserve(),
+      R2_ACCOUNT_ID: preserve(),
+      R2_ACCESS_KEY_ID: preserve(),
+      R2_SECRET_ACCESS_KEY: preserve(),
       ...(environment === "staging"
         ? { EMAIL_OVERRIDE_TO: preserve(), STAGING_PASSWORD: preserve() }
         : {}),

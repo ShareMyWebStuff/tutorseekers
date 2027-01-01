@@ -36,7 +36,7 @@ src/app/              Pages and API routes
 src/components/       Components; ui/ holds shadcn on Base UI
 src/db/               Schema and connection
 src/emails/           React Email templates
-src/lib/              Auth, email, geography, profile and sign-up logic
+src/lib/              Auth, email, files, geography, profile and sign-up logic
 tests/unit            No database; tests/db uses a real test database; tests/e2e
 ```
 
@@ -58,6 +58,8 @@ tests/unit            No database; tests/db uses a real test database; tests/e2e
   only what is approved: never use `getOwnProfile()` for someone else's page.
 - To tell someone about something, call `notify()` in `src/lib/notifications.ts`
   after saving your change. It saves the notification and shows it live.
+- People's files go through `src/lib/files`, which removes where they were taken.
+  Locally they are kept in `.uploads`. They never get a public address.
 - Places are never deleted or renumbered: users' profiles point to them.
 
 ## Security rules

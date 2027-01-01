@@ -25,7 +25,7 @@ import type { KnownLanguage, TaughtSubject } from "@/lib/profile/teaching";
 import { cn } from "@/lib/utils";
 import { AboutCard } from "./about-card";
 import { CardHeading, EmptyState, panelStyle, SectionCard } from "./cards";
-import { HeaderCard } from "./header-card";
+import { HeaderCard, type MediaSummary } from "./header-card";
 import { ProfileTable } from "./profile-table";
 import { TaughtSubjects } from "./taught-subjects";
 
@@ -33,21 +33,35 @@ const arrowLink =
   "mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-teal-dark hover:underline";
 
 /** The pages that edit each part. */
-type Links = Record<"about" | "overview" | "subjects" | "languages", string>;
+type Links = Record<
+  "about" | "overview" | "subjects" | "languages" | "photos" | "videos",
+  string
+>;
+
+/** They only count once an admin has approved one. */
+export type MediaProgress = "none" | "waiting" | "approved";
 
 export function TutorProfile({
   profile,
+  media,
+  photo,
+  video,
   subjects,
   languages,
   links,
 }: {
   profile: OwnProfile;
+  media: MediaSummary;
+  photo: MediaProgress;
+  video: MediaProgress;
   subjects: TaughtSubject[];
   languages: KnownLanguage[];
   links: Links;
 }) {
   const progress = {
     links,
+    photo,
+    video,
     hasAbout: Boolean(profile.about.text.aboutYou),
     hasSubjects: subjects.length > 0,
     hasLanguages: languages.length > 0,
@@ -55,8 +69,13 @@ export function TutorProfile({
   return (
     <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
       <div className="min-w-0 space-y-5">
-        <HeaderCard profile={profile} isTutor editHref={links.overview} />
-        <QuickWins hasAbout={progress.hasAbout} aboutHref={links.about} />
+        <HeaderCard
+          profile={profile}
+          media={media}
+          isTutor
+          editHref={links.overview}
+        />
+        <QuickWins hasAbout={progress.hasAbout} photo={photo} links={links} />
         <AboutCard about={profile.about} isTutor href={links.about} />
         <SectionCard
           title="Subjects Taught"
@@ -147,24 +166,27 @@ export function TutorProfile({
 
 function QuickWins({
   hasAbout,
-  aboutHref,
+  photo,
+  links,
 }: {
   hasAbout: boolean;
-  aboutHref: string;
+  photo: MediaProgress;
+  links: Links;
 }) {
   const wins = [
     {
       icon: Camera,
       title: "Add a profile photo",
       text: "Profiles with photos get more views.",
-      action: "Add photo",
+      action: photo === "none" ? "Add photo" : "Manage photos",
+      href: links.photos,
     },
     {
       icon: UserRound,
       title: "Write about yourself",
       text: "A strong bio helps students understand how you teach.",
       action: hasAbout ? "Edit about you" : "Add about you",
-      href: aboutHref,
+      href: links.about,
     },
     {
       icon: CalendarDays,
@@ -206,18 +228,27 @@ type Check = {
 };
 
 function Progress({
+  photo,
+  video,
   hasAbout,
   hasSubjects,
   hasLanguages,
   links,
 }: {
+  photo: MediaProgress;
+  video: MediaProgress;
   hasAbout: boolean;
   hasSubjects: boolean;
   hasLanguages: boolean;
   links: Links;
 }) {
   const checks: Check[] = [
-    { label: "Profile photo", action: "Add photo" },
+    {
+      label: "Profile photo",
+      action: photo === "waiting" ? "Being checked" : "Add photo",
+      isComplete: photo === "approved",
+      href: links.photos,
+    },
     {
       label: "About you",
       action: "Add details",
@@ -239,7 +270,13 @@ function Progress({
       isOptional: true,
       href: links.languages,
     },
-    { label: "Video introduction", action: "Optional", isOptional: true },
+    {
+      label: "Video introduction",
+      action: video === "waiting" ? "Being checked" : "Optional",
+      isComplete: video === "approved",
+      isOptional: true,
+      href: links.videos,
+    },
   ];
   const required = checks.filter(({ isOptional }) => !isOptional);
   const percent = Math.round(

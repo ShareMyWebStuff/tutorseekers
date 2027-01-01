@@ -1,8 +1,14 @@
-import type { ProfileSection } from "@/lib/session";
-
 /** Saves part of your own profile. Answers with a message if it did not work. */
 export async function saveProfile(
-  part: ProfileSection | "subjects/remove" | "languages/remove",
+  part:
+    | "about"
+    | "overview"
+    | "subjects"
+    | "subjects/remove"
+    | "languages"
+    | "languages/remove"
+    | "media/active"
+    | "media/remove",
   values: object,
 ): Promise<string | null> {
   try {

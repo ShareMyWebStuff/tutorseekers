@@ -12,7 +12,9 @@ export function contentSecurityPolicy(): string {
     // Next.js puts small scripts in its pages.
     `script-src 'self' 'unsafe-inline'${development ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    // "blob:" is a file someone has picked but not uploaded yet.
+    "img-src 'self' data: blob:",
+    "media-src 'self' blob:",
     ...(live
       ? [
           `connect-src 'self' ${live.secure ? "wss" : "ws"}://${live.host}:${live.port}`,

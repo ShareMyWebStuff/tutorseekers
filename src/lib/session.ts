@@ -25,7 +25,15 @@ export const activityCenterPath = (userId: string) =>
   `/member/${userId}/activity-center` as const;
 
 /** The pages that edit a part of the profile. */
-export type ProfileSection = "about" | "overview" | "subjects" | "languages";
+export type ProfileSection =
+  | "about"
+  | "overview"
+  | "subjects"
+  | "languages"
+  | "photos"
+  | "photos/add"
+  | "videos"
+  | "videos/add";
 
 /** Someone's own profile, or one of the pages that edit it. */
 export const profilePath = (userId: string, section?: ProfileSection) =>

@@ -36,6 +36,13 @@ Do these in order. Steps 1 to 5 get staging running.
 2. Copy your **Account ID** from the R2 page.
 3. In **Manage API tokens**, create a token with **Admin Read & Write**. Copy
    the **token value**, not the S3 keys.
+4. Photos and videos need a second, weaker token for the site itself. The first
+   deploy must have run, so that the bucket exists. In **Manage API tokens**,
+   create one with **Object Read & Write**, for the bucket
+   `tutorseekers-staging-photos` only. Copy its **Access Key ID** and **Secret
+   Access Key** into step 4. Production needs its own, for
+   `tutorseekers-production-photos`. Until then the site works, but says that
+   photos and videos cannot be added yet.
 
 ### 3. Railway
 
@@ -93,6 +100,9 @@ In Railway, switch to the **staging** environment, open **web**, then
 | `STAGING_PASSWORD`     | A long password you make up, for visitors    | Do not set                         |
 | `GOOGLE_CLIENT_ID`     | From "Google sign-in" below                  | From "Google sign-in" below        |
 | `GOOGLE_CLIENT_SECRET` | From "Google sign-in" below                  | From "Google sign-in" below        |
+| `R2_ACCOUNT_ID`        | Your Cloudflare Account ID, from step 2      | The same                           |
+| `R2_ACCESS_KEY_ID`     | From step 2, part 4                          | From step 2, part 4                |
+| `R2_SECRET_ACCESS_KEY` | From step 2, part 4                          | From step 2, part 4                |
 
 `APP_URL` must have no slash at the end. Railway makes up the database password
 and `BETTER_AUTH_SECRET` itself, and `.railway/railway.ts` sets the rest.
