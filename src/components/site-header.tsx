@@ -120,7 +120,12 @@ export function SiteHeader() {
             </>
           )}
         </nav>
-        {isSignedIn ? <SiteHeaderNotifications /> : null}
+        {session ? (
+          <SiteHeaderNotifications
+            key={session.user.id}
+            userId={session.user.id}
+          />
+        ) : null}
       </div>
     </header>
   );

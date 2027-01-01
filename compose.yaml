@@ -15,5 +15,13 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+  soketi:
+    image: quay.io/soketi/soketi:1.6.1-16-debian
+    environment:
+      SOKETI_DEFAULT_APP_ID: tutorseekers
+      SOKETI_DEFAULT_APP_KEY: local-key
+      SOKETI_DEFAULT_APP_SECRET: local-secret
+    ports:
+      - "127.0.0.1:6001:6001"
 volumes:
   db-data:

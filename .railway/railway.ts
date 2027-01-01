@@ -43,6 +43,27 @@ export default defineRailway(({ environment }) => {
     },
   });
 
+  // Sends live notifications to open browsers. It keeps nothing, so it needs no
+  // volume. One copy only: several would need Redis to share messages.
+  const soketi = service("soketi", {
+    // The same version as compose.yaml and verify.yml.
+    source: image("quay.io/soketi/soketi:1.6.1-16-debian"),
+    healthcheck: "/ready",
+    healthcheckTimeout: 60,
+    replicas: { [region]: 1 },
+    env: {
+      // PORT tells Railway where to send visitors. Soketi reads its own.
+      PORT: "6001",
+      SOKETI_PORT: "6001",
+      // Every address, including the IPv6 ones of Railway's private network.
+      SOKETI_HOST: "::",
+      SOKETI_DEFAULT_APP_ID: "tutorseekers",
+      // Browsers are told the key. Only the secret can send or let anyone in.
+      SOKETI_DEFAULT_APP_KEY: `tutorseekers-${environment}`,
+      SOKETI_DEFAULT_APP_SECRET: { generator: "${{secret(48)}}" },
+    },
+  });
+
   const web = service("web", {
     // No source: `railway up` sends the code.
     build: { builder: "DOCKERFILE", dockerfilePath: "Dockerfile" },
@@ -56,6 +77,12 @@ export default defineRailway(({ environment }) => {
       APP_URL: preserve(),
       DATABASE_URL: database.env.DATABASE_URL,
       BETTER_AUTH_SECRET: secret,
+      SOKETI_APP_ID: soketi.env.SOKETI_DEFAULT_APP_ID,
+      SOKETI_APP_KEY: soketi.env.SOKETI_DEFAULT_APP_KEY,
+      SOKETI_APP_SECRET: soketi.env.SOKETI_DEFAULT_APP_SECRET,
+      // The site sends over the private network. Browsers use the public address.
+      SOKETI_URL: `http://${soketi.env.RAILWAY_PRIVATE_DOMAIN}:6001`,
+      SOKETI_PUBLIC_URL: `https://${soketi.env.RAILWAY_PUBLIC_DOMAIN}`,
       RESEND_API_KEY: preserve(),
       EMAIL_FROM: preserve(),
       GOOGLE_CLIENT_ID: preserve(),
@@ -66,5 +93,5 @@ export default defineRailway(({ environment }) => {
     },
   });
 
-  return project("tutorseekers", { resources: [database, web] });
+  return project("tutorseekers", { resources: [database, soketi, web] });
 });

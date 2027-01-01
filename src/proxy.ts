@@ -1,12 +1,19 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { appEnv } from "@/lib/env";
+import { contentSecurityPolicy } from "@/lib/security-policy";
+
+export function proxy(request: NextRequest) {
+  const response = guardStaging(request);
+  response.headers.set("content-security-policy", contentSecurityPolicy());
+  return response;
+}
 
 /**
  * Puts staging behind a password and hides it from search engines. This is not
  * the site's login: every protected page and action checks that for itself.
  */
-export function proxy(request: NextRequest) {
+function guardStaging(request: NextRequest) {
   if (appEnv() !== "staging") return NextResponse.next();
 
   const response = passwordMatches(request.headers.get("authorization"))

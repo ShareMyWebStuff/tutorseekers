@@ -22,6 +22,13 @@
       "when": 1798734036807,
       "tag": "0002_subject_level_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798813144950,
+      "tag": "0003_notifications",
+      "breakpoints": true
     }
   ]
 }

@@ -116,6 +116,16 @@ Google sign-in (1 January 2027)
 FAQs page (1 January 2027)
 - `/company/faq` copies the page of **[co-uk]**, linked from the footer. Spelling and punctuation were corrected; the meaning is unchanged. The answers describe bookings, cancellation fees and homework, which are not built yet. Check them before launch.
 
+Live notifications (1 January 2027)
+- Dave asked for Soketi, so that messages and notifications can arrive live. This replaces "leave behind Pusher/soketi" under Reference repositories.
+- Soketi is a third Railway service, with one copy and no volume. Each deploy creates it, makes up its secret and gives it an address.
+- Soketi only says "look again". The words come from our own server, which checks who is asking, so nothing private passes through it.
+- Notifications are saved in a `notifications` table first, so people who are away see them later, and nothing is lost if Soketi is down.
+- Browsers learn Soketi's address from our server while the site runs. The original fixed it when the site was built, which is easy to get wrong. The content security policy moved to `src/proxy.ts` for the same reason.
+- Nothing sends real notifications yet, as messages and bookings are not built. `npm run notify:test` sends a made-up one.
+- The phone menu has no notification icons, as on the original.
+- Soketi is rarely updated now. Anything else that speaks Pusher's language, such as Sockudo or Pusher itself, can replace it by changing the `SOKETI_` settings.
+
 Phase 7
 - A `Dockerfile` rather than Railway's automatic build, so the exact image can be built and tested on any computer.
 - The database is a plain PostGIS service with a volume, because Railway's own PostgreSQL has no PostGIS. It has no public address.

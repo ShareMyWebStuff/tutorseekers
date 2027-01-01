@@ -22,6 +22,13 @@ jobs:
         options: >-
           --health-cmd "pg_isready -h localhost -U tutorseekers"
           --health-interval 5s --health-timeout 3s --health-retries 20
+      soketi:
+        image: quay.io/soketi/soketi:1.6.1-16-debian
+        env:
+          SOKETI_DEFAULT_APP_ID: tutorseekers
+          SOKETI_DEFAULT_APP_KEY: local-key
+          SOKETI_DEFAULT_APP_SECRET: local-secret
+        ports: ["6001:6001"]
     steps:
       - uses: actions/checkout@v6
         with:
