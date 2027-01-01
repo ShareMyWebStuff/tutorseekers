@@ -46,7 +46,7 @@ export function activityCards({
         "Settings",
       ],
     },
-    ...lessonAndBusinessCards(role),
+    ...lessonAndBusinessCards(id, role),
     {
       title: "Other Services",
       icon: FaGlobe,
@@ -55,7 +55,11 @@ export function activityCards({
   ];
 }
 
-function lessonAndBusinessCards(role: Role): ActivityCardContent[] {
+function lessonAndBusinessCards(id: string, role: Role): ActivityCardContent[] {
+  const timeOff = {
+    label: "Holidays / Illness",
+    href: profilePath(id, "holidays-illness"),
+  };
   const business = { title: "My Business", icon: FaBusinessTime };
   if (role === "admin") return [{ ...business, links: ["Fees"] }];
   if (role === "tutor") {
@@ -64,10 +68,13 @@ function lessonAndBusinessCards(role: Role): ActivityCardContent[] {
         title: "My Lessons",
         icon: FaCalendarAlt,
         links: [
-          "Tutoring Availability",
+          {
+            label: "Tutoring Availability",
+            href: `${profilePath(id, "availability")}?from=activity-center`,
+          },
           "Diary",
           "Booking Requests",
-          "Holidays / Illness",
+          timeOff,
         ],
       },
       // The original adds "Payments" once a payment provider is connected.
@@ -78,7 +85,7 @@ function lessonAndBusinessCards(role: Role): ActivityCardContent[] {
     {
       title: "My Lessons",
       icon: FaBusinessTime,
-      links: ["Diary", "Requests", "Holidays / Illness"],
+      links: ["Diary", "Requests", timeOff],
     },
     { ...business, links: ["Payments"] },
   ];

@@ -34,6 +34,8 @@ export type ProfileSection =
   | "photos/add"
   | "videos"
   | "videos/add"
+  | "availability"
+  | "holidays-illness"
   | "qualifications"
   | `qualifications/${string}`;
 

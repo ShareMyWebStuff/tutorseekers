@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { activityCenter, checkPage, signInAs, test } from "./helpers";
 
-test("a parent's activity center shows their cards, and only the profile link leads anywhere", async ({
+test("a parent's activity center shows their cards, and only the built pages lead anywhere", async ({
   page,
 }) => {
   await signInAs(page, "parent");
@@ -22,9 +22,18 @@ test("a parent's activity center shows their cards, and only the profile link le
   const own = page.url();
   const links = await main.getByRole("link").all();
   expect(links).toHaveLength(14);
-  const [profile, ...placeholders] = links;
-  await expect(profile).toHaveAttribute("href", /\/profile$/);
-  for (const link of placeholders) {
+  const built = {
+    "Create / Amend Profile": /\/profile$/,
+    "Holidays / Illness": /\/profile\/holidays-illness$/,
+  };
+  for (const [name, href] of Object.entries(built)) {
+    await expect(main.getByRole("link", { name })).toHaveAttribute(
+      "href",
+      href,
+    );
+  }
+  for (const link of links) {
+    if (Object.hasOwn(built, await link.innerText())) continue;
     await expect(link).toHaveAttribute("href", "#");
     await link.click();
     expect(page.url()).toBe(own);

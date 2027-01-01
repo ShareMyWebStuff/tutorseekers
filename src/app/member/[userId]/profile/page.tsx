@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { WeekGrid } from "@/components/availability/week-grid";
 import { AboutCard } from "@/components/profile/about-card";
 import { FamilyProfile } from "@/components/profile/family-profile";
 import {
@@ -12,7 +13,15 @@ import {
   type MediaProgress,
 } from "@/components/profile/tutor-profile";
 import { buttonVariants } from "@/components/ui/button";
+import {
+  addDays,
+  isDate,
+  ukToday,
+  weekOf,
+  weekStart,
+} from "@/lib/availability";
 import type { MediaKind } from "@/lib/files/rules";
+import { getAvailability, getTimeOff } from "@/lib/profile/availability";
 import { getOwnMedia, mediaUrl } from "@/lib/profile/media";
 import { getOwnQualifications } from "@/lib/profile/qualifications";
 import { getOwnProfile } from "@/lib/profile/read";
@@ -37,6 +46,7 @@ const intros = {
 
 export default async function ProfilePage({
   params,
+  searchParams,
 }: PageProps<"/member/[userId]/profile">) {
   const { id, role } = await requireProfileOwner((await params).userId);
   const profile = await getOwnProfile(id);
@@ -68,6 +78,14 @@ export default async function ProfilePage({
       return note ? [{ label, note, href }] : [];
     }),
   };
+  const availability = role === "tutor" ? await getAvailability(id) : [];
+  const thisMonday = weekStart(ukToday());
+  const wanted = (await searchParams).week;
+  const monday =
+    typeof wanted === "string" && isDate(wanted) && wanted > thisMonday
+      ? weekStart(wanted)
+      : thisMonday;
+  const weekHref = (date: string) => `${profilePath(id)}?week=${date}`;
 
   return (
     <div className="mx-auto w-full max-w-[1280px] space-y-5 px-4 py-8 md:px-6 md:py-10">
@@ -99,6 +117,18 @@ export default async function ProfilePage({
           subjects={await getTaughtSubjects(id)}
           languages={await getKnownLanguages(id)}
           qualifications={await getOwnQualifications(id)}
+          hasAvailability={availability.some(
+            ({ endDate }) => !endDate || endDate >= ukToday(),
+          )}
+          week={
+            <WeekGrid
+              days={weekOf(monday, availability, await getTimeOff(id))}
+              previousHref={
+                monday > thisMonday ? weekHref(addDays(monday, -7)) : undefined
+              }
+              nextHref={weekHref(addDays(monday, 7))}
+            />
+          }
           links={{
             about: links.aboutHref,
             overview: links.overviewHref,
@@ -106,6 +136,7 @@ export default async function ProfilePage({
             languages: profilePath(id, "languages"),
             photos: photosHref,
             qualifications: profilePath(id, "qualifications"),
+            availability: profilePath(id, "availability"),
             videos: videosHref,
           }}
         />

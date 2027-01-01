@@ -9,7 +9,11 @@ export async function saveProfile(
     | "languages/remove"
     | "media/active"
     | "media/remove"
-    | "qualifications/remove",
+    | "qualifications/remove"
+    | "availability"
+    | "availability/remove"
+    | "time-off"
+    | "time-off/remove",
   values: object,
 ): Promise<string | null> {
   try {

@@ -3,6 +3,7 @@ import {
   boolean,
   char,
   check,
+  date,
   foreignKey,
   index,
   integer,
@@ -11,10 +12,12 @@ import {
   serial,
   smallint,
   text,
+  time as clockTime,
   timestamp,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { bookingModes } from "../../lib/availability";
 import { mediaKinds } from "../../lib/files/rules";
 import { notificationKinds } from "../../lib/notification-types";
 import { geographyPoint } from "../geography";
@@ -220,6 +223,63 @@ export const qualificationSubjects = pgTable(
     grade: text("grade").notNull(),
   },
   (table) => [primaryKey({ columns: [table.qualificationId, table.position] })],
+);
+
+/**
+ * When tutors can teach. Dates and times are as on a clock in the UK. Turn them
+ * into real moments with the "Europe/London" time zone when booking lessons.
+ */
+export const tutorAvailability = pgTable(
+  "tutor_availability",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "cascade" }),
+    startDate: date("start_date").notNull(),
+    /** Null carries on for ever. */
+    endDate: date("end_date"),
+    /** Sunday is 0. Null is every day from the first date to the last. */
+    weekdays: smallint("weekdays").array(),
+    startTime: clockTime("start_time").notNull(),
+    endTime: clockTime("end_time").notNull(),
+    bookingMode: text("booking_mode", { enum: bookingModes }).notNull(),
+    createdAt: time("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("tutor_availability_user_idx").on(table.userId),
+    check(
+      "tutor_availability_booking_mode",
+      sql`${table.bookingMode} IN ('direct', 'message')`,
+    ),
+    check(
+      "tutor_availability_order",
+      sql`${table.endTime} > ${table.startTime} AND ${table.endDate} >= ${table.startDate}`,
+    ),
+    check(
+      "tutor_availability_days",
+      sql`${table.weekdays} IS NOT NULL OR ${table.endDate} IS NOT NULL`,
+    ),
+  ],
+);
+
+/** Holidays and illness, for anyone who has lessons. Also in UK time. */
+export const timeOff = pgTable(
+  "time_off",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "cascade" }),
+    startsAt: timestamp("starts_at", { mode: "string" }).notNull(),
+    endsAt: timestamp("ends_at", { mode: "string" }).notNull(),
+    /** May be about their health. Only for that person. May be empty. */
+    note: text("note").notNull(),
+  },
+  (table) => [
+    index("time_off_user_idx").on(table.userId, table.endsAt),
+    check("time_off_order", sql`${table.endsAt} > ${table.startsAt}`),
+  ],
 );
 
 export const postcodes = pgTable(

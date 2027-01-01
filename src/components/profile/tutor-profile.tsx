@@ -16,6 +16,7 @@ import {
   UserRound,
   Video,
 } from "lucide-react";
+import type { ReactNode } from "react";
 import { MaybeLink } from "@/components/maybe-link";
 import { PlaceholderLink } from "@/components/placeholder-link";
 import { buttonVariants } from "@/components/ui/button";
@@ -41,7 +42,8 @@ type Links = Record<
   | "languages"
   | "photos"
   | "videos"
-  | "qualifications",
+  | "qualifications"
+  | "availability",
   string
 >;
 
@@ -56,6 +58,8 @@ export function TutorProfile({
   subjects,
   languages,
   qualifications,
+  hasAvailability,
+  week,
   links,
 }: {
   profile: OwnProfile;
@@ -65,6 +69,10 @@ export function TutorProfile({
   subjects: TaughtSubject[];
   languages: KnownLanguage[];
   qualifications: OwnQualification[];
+  /** From today on. */
+  hasAvailability: boolean;
+  /** One week of it. */
+  week: ReactNode;
   links: Links;
 }) {
   const progress = {
@@ -74,6 +82,7 @@ export function TutorProfile({
     hasAbout: Boolean(profile.about.text.aboutYou),
     hasSubjects: subjects.length > 0,
     hasLanguages: languages.length > 0,
+    hasAvailability,
     hasQualifications: qualifications.length > 0,
   };
   return (
@@ -85,7 +94,7 @@ export function TutorProfile({
           isTutor
           editHref={links.overview}
         />
-        <QuickWins hasAbout={progress.hasAbout} photo={photo} links={links} />
+        <QuickWins {...progress} />
         <AboutCard about={profile.about} isTutor href={links.about} />
         <SectionCard
           title="Subjects Taught"
@@ -98,13 +107,12 @@ export function TutorProfile({
             <EmptyState>No subjects entered.</EmptyState>
           )}
         </SectionCard>
-        {/* This has no page yet, so it is always empty. */}
         <SectionCard
           title="Tutoring Availability"
           icon={CalendarDays}
-          action={{ label: "Add" }}
+          action={{ label: "Manage", href: links.availability }}
         >
-          <EmptyState>No availability has been set for this week.</EmptyState>
+          {week}
         </SectionCard>
         <QualificationsCard
           qualifications={qualifications}
@@ -173,10 +181,12 @@ export function TutorProfile({
 
 function QuickWins({
   hasAbout,
+  hasAvailability,
   photo,
   links,
 }: {
   hasAbout: boolean;
+  hasAvailability: boolean;
   photo: MediaProgress;
   links: Links;
 }) {
@@ -199,7 +209,8 @@ function QuickWins({
       icon: CalendarDays,
       title: "Set your availability",
       text: "Students can't book you until you add availability.",
-      action: "Set availability",
+      action: hasAvailability ? "Manage availability" : "Set availability",
+      href: links.availability,
     },
   ];
   return (
@@ -240,6 +251,7 @@ function Progress({
   hasAbout,
   hasSubjects,
   hasLanguages,
+  hasAvailability,
   hasQualifications,
   links,
 }: {
@@ -248,6 +260,7 @@ function Progress({
   hasAbout: boolean;
   hasSubjects: boolean;
   hasLanguages: boolean;
+  hasAvailability: boolean;
   hasQualifications: boolean;
   links: Links;
 }) {
@@ -270,7 +283,12 @@ function Progress({
       isComplete: hasSubjects,
       href: links.subjects,
     },
-    { label: "Tutoring availability", action: "Add availability" },
+    {
+      label: "Tutoring availability",
+      action: "Add availability",
+      isComplete: hasAvailability,
+      href: links.availability,
+    },
     {
       label: "Qualifications",
       action: "Add details",

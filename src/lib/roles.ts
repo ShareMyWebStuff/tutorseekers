@@ -23,3 +23,6 @@ export type Role = keyof typeof roles;
 export function isRole(value: unknown): value is Role {
   return typeof value === "string" && Object.hasOwn(roles, value);
 }
+
+/** Everyone who gives or has lessons. */
+export const lessonRoles: readonly Role[] = ["tutor", "parent", "student"];

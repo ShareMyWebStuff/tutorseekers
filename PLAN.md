@@ -111,11 +111,11 @@ Profile pages (1 January 2027)
   2. Languages and subjects (done)
   3. Photo and video (done)
   4. Qualifications (done)
-  5. Availability, with holidays and illness
+  5. Availability, with holidays and illness (done)
   6. The public profile, and the tips pages
   7. Admin checks of tutors' words, qualifications and DBS
 - "Create / Amend Profile" opens `/member/{user id}/profile`. Tutors, families and admins see different pages, as on the original. Anyone who opens someone else's is sent to their own.
-- Parts from later stages are shown empty, with placeholder links. They count as missing in a tutor's profile strength, so nobody can pass 60% yet, or 80% once photos can be approved.
+- Parts from later stages are shown empty, with placeholder links. They count as missing in a tutor's profile strength, so nobody can pass 80% until photos can be approved.
 - A tutor's title and About You wait for an admin before others see them, in `profile_title_changes` and `profile_about_changes`. The approved words stay up meanwhile. **Nobody can approve them until stage 7.** Parents', students' and admins' words need no check, as on the original.
 - The original's automatic check of the words used Amazon's AI, so it is left out. Its `user_details_unverified` and `user_verifications` tables are not needed: what is waiting can be seen from the tables above.
 - Tutors see their waiting title. The original hid it until it was approved, which looked as if it had not been saved.
@@ -135,6 +135,11 @@ Profile pages (1 January 2027)
 - The original threw away the "Qualification name" without saying so. Here it is saved, and is optional. It also refused institutes under 4 letters while suggesting "AQA" and "OCR", so 2 is enough here.
 - The certificate is sent with the details when the qualification is saved. The original sent it first, which left files behind when someone gave up.
 - Certificates can be PDFs, which are kept exactly as they are and are downloaded rather than opened, as they can hold scripts. Only the tutor can open them. The original's separate page of certificates is left out, as each one is shown where it is edited.
+- Availability is either every day between two dates, or chosen weekdays, with or without an end. The original's monthly and yearly kinds could not be added on any page, so they are left out. Two that overlap are refused, as on the original.
+- Dates and times are kept as on a UK clock, and the pages say so. The original had settings for the time zone and lesson length, but no page to change them, so there are none here. Its list of hour-long slots is left for when bookings are built, as it can be worked out from these.
+- Holidays and illness can last many days. The original needed a new entry for each day. Parents and students have this page too, from the activity center, as on the original. Nobody is told about it yet, as bookings are not built.
+- The note about time away can be about someone's health, so only they can ever see it. Others will only see that they are unavailable.
+- Availability counts towards profile strength unless it has all ended.
 - DBS certificates are on the original's separate verification pages, not this one, so they are left for stage 7. Until then the profile says "No" for DBS.
 - R2 only accepts Amazon's way of signing requests. `src/lib/files/r2.ts` does that in a few lines, so there is still no Amazon package. It matches the published example but has not been tried with the real R2 yet.
 - Uploads skip `src/proxy.ts`, because Next.js cuts files over 10MB short there. They need a signed-in user, so staging's password is not needed as well.

@@ -44,7 +44,9 @@ Until the secrets exist, the deploy skips itself and the checks still run.
 - [ ] **Google in the privacy policy:** it does not yet say that people can sign in
       with Google, or that we receive their name and email address.
 - [ ] **Photos and videos in the privacy policy:** it does not yet say that we
-      keep people's profile photos and videos, or tutors' certificates.
+      keep people's profile photos and videos, tutors' certificates, or
+      their holiday and illness dates and notes. Illness is health information,
+      which has stricter rules.
 - [ ] **Data protection:** the site stores names, addresses and postcodes. Check
       whether you must register with the ICO:
       https://ico.org.uk/for-organisations/data-protection-fee/

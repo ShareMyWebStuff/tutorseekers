@@ -57,6 +57,13 @@
       "when": 1798832147327,
       "tag": "0007_qualifications",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798836284176,
+      "tag": "0008_availability",
+      "breakpoints": true
     }
   ]
 }
