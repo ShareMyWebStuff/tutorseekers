@@ -17,7 +17,7 @@ export type AccountType = keyof typeof accountTypes;
 export const isAccountType = (value: unknown): value is AccountType =>
   typeof value === "string" && Object.hasOwn(accountTypes, value);
 
-const text = (name: string, min: number, max: number) => {
+export const text = (name: string, min: number, max: number) => {
   const message = `${name} must be between ${min} and ${max} characters.`;
   return z.string(message).trim().min(min, message).max(max, message);
 };
@@ -55,7 +55,7 @@ const accountStep = {
   ),
 };
 
-const nameStep = {
+export const nameStep = {
   preferredName: text("Preferred Name", 2, 50),
 };
 const tutorNameStep = {
@@ -66,13 +66,13 @@ const tutorNameStep = {
   ...nameStep,
 };
 
-const locationStep = {
+export const locationStep = {
   postcode: postcodeField,
   /** The GeoNames ID of the chosen town, or null if it was typed in. */
   placeId: z.int().positive().nullable(),
   town: text("Town", 1, 80),
 };
-const tutorLocationStep = {
+export const tutorLocationStep = {
   addressLine1: text("Address Line 1", 1, 80),
   addressLine2: text("Address Line 2", 0, 80),
   ...locationStep,

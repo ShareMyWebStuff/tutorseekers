@@ -7,23 +7,29 @@ import {
 } from "react-icons/fa";
 import { ImProfile } from "react-icons/im";
 import type { Role } from "@/lib/roles";
+import { profilePath, type CurrentUser } from "@/lib/session";
 
 export type ActivityCardContent = {
   title: string;
   icon: IconType;
-  /** None of these pages are built yet. */
-  links: string[];
+  links: ActivityLink[];
 };
 
+/** Just the name when the page is not built yet. */
+export type ActivityLink = string | { label: string; href: string };
+
 /** The cards each kind of account sees, as on the original site. */
-export function activityCards(role: Role): ActivityCardContent[] {
+export function activityCards({
+  id,
+  role,
+}: Pick<CurrentUser, "id" | "role">): ActivityCardContent[] {
   const isTutor = role === "tutor";
   return [
     {
       title: "My Profile",
       icon: ImProfile,
       links: [
-        "Create / Amend Profile",
+        { label: "Create / Amend Profile", href: profilePath(id) },
         ...(isTutor ? ["Verification & Safety"] : []),
         "Messages",
         "Profile Visits",

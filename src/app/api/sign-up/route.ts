@@ -1,9 +1,7 @@
 import { problem, readBody, tooManyRequests, visitorAddress } from "@/lib/api";
+import { PlaceNotOfferedError } from "@/lib/geography/resolve-place";
 import { allowRequest } from "@/lib/request-limit";
-import {
-  createAccount,
-  PlaceNotOfferedError,
-} from "@/lib/sign-up/create-account";
+import { createAccount } from "@/lib/sign-up/create-account";
 import { signUpSchema } from "@/lib/sign-up/schema";
 
 export async function POST(request: Request) {

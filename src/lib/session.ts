@@ -24,12 +24,31 @@ export const currentUser = cache(async (): Promise<CurrentUser | null> => {
 export const activityCenterPath = (userId: string) =>
   `/member/${userId}/activity-center` as const;
 
+/** Someone's own profile, or one of the pages that edit it. */
+export const profilePath = (userId: string, section?: "about" | "overview") =>
+  `/member/${userId}/profile${section ? (`/${section}` as const) : ""}` as const;
+
 /** For pages: sends signed-out visitors to sign in. */
 export async function requireUser(returnTo: ReturnPath): Promise<CurrentUser> {
   return (await currentUser()) ?? redirect(`/sign-in?next=${returnTo}`);
 }
 
-export const returnPaths = ["/member", "/dashboard", "/places"] as const;
+/** For profile pages: people only ever see their own. */
+export async function requireProfileOwner(
+  userId: string,
+  section?: "about" | "overview",
+): Promise<CurrentUser> {
+  const user = await requireUser("/member/profile");
+  if (userId !== user.id) redirect(profilePath(user.id, section));
+  return user;
+}
+
+export const returnPaths = [
+  "/member",
+  "/member/profile",
+  "/dashboard",
+  "/places",
+] as const;
 export type ReturnPath = (typeof returnPaths)[number];
 
 /** Only known pages, so a link cannot send people to another site. */

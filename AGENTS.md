@@ -36,7 +36,7 @@ src/app/              Pages and API routes
 src/components/       Components; ui/ holds shadcn on Base UI
 src/db/               Schema and connection
 src/emails/           React Email templates
-src/lib/              Auth, email, geography and sign-up logic
+src/lib/              Auth, email, geography, profile and sign-up logic
 tests/unit            No database; tests/db uses a real test database; tests/e2e
 ```
 
@@ -54,6 +54,8 @@ tests/unit            No database; tests/db uses a real test database; tests/e2e
   (`tutorseekers-co-uk`). Use the theme tokens in `globals.css`. The logo has
   pale lettering: always show it on the dark `primary` colour.
 - Links to pages that do not exist yet use `PlaceholderLink`, which stays put.
+- Tutors' profile words wait for an admin (`src/lib/profile`). Show other people
+  only what is approved: never use `getOwnProfile()` for someone else's page.
 - To tell someone about something, call `notify()` in `src/lib/notifications.ts`
   after saving your change. It saves the notification and shows it live.
 - Places are never deleted or renumbered: users' profiles point to them.

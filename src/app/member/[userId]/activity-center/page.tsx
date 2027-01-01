@@ -39,7 +39,7 @@ export default async function ActivityCenterPage({
       {user.role === "tutor" ? <VerificationAlert /> : null}
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
-        {activityCards(user.role).map((card) => (
+        {activityCards(user).map((card) => (
           <ActivityCard key={card.title} {...card} />
         ))}
       </div>

@@ -1,6 +1,6 @@
 import { FaHandPointRight } from "react-icons/fa";
 import type { ActivityCardContent } from "@/components/activity-center/cards";
-import { PlaceholderLink } from "@/components/placeholder-link";
+import { MaybeLink } from "@/components/maybe-link";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 export function ActivityCard({
@@ -21,17 +21,26 @@ export function ActivityCard({
       <div className="h-px bg-border" />
       <CardContent className="pt-5">
         <ul className="space-y-3">
-          {links.map((link) => (
-            <li key={link}>
-              <PlaceholderLink className="flex items-start gap-2 text-[15px] transition-colors hover:text-[#e6b25c]">
-                <FaHandPointRight
-                  className="mt-0.5 size-4 shrink-0"
-                  aria-hidden="true"
-                />
-                {link}
-              </PlaceholderLink>
-            </li>
-          ))}
+          {links.map((link) => {
+            const { label, href } =
+              typeof link === "string"
+                ? { label: link, href: undefined }
+                : link;
+            return (
+              <li key={label}>
+                <MaybeLink
+                  href={href}
+                  className="flex items-start gap-2 text-[15px] transition-colors hover:text-[#e6b25c]"
+                >
+                  <FaHandPointRight
+                    className="mt-0.5 size-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  {label}
+                </MaybeLink>
+              </li>
+            );
+          })}
         </ul>
       </CardContent>
     </Card>

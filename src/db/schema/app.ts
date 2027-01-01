@@ -65,6 +65,16 @@ export const profiles = pgTable(
     countryCode: char("country_code", { length: 2 }).notNull(),
     phone: text("phone"),
     mobile: text("mobile"),
+    /** The headline others see. New ones wait in `profile_title_changes`. */
+    profileTitle: text("profile_title"),
+    /** These six are for tutors only. */
+    teachesAtHome: boolean("teaches_at_home").notNull().default(false),
+    /** One of `travelOptions` in src/lib/profile/schema.ts. */
+    travelMiles: smallint("travel_miles").notNull().default(0),
+    teachesOnline: boolean("teaches_online").notNull().default(false),
+    qualifiedTeacher: boolean("qualified_teacher").notNull().default(false),
+    inEducation: boolean("in_education").notNull().default(false),
+    hasDegree: boolean("has_degree").notNull().default(false),
     /** Null when the town was typed in because the lookup failed. */
     placeId: integer("place_id").references(() => places.geonameId),
     /** The position of the postcode. */
@@ -86,6 +96,49 @@ export const profiles = pgTable(
     index("profiles_location_idx").using("gist", table.location),
   ],
 );
+
+/** A tutor's new headline, until an admin approves it. */
+export const profileTitleChanges = pgTable("profile_title_changes", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => profiles.userId, { onDelete: "cascade" }),
+  profileTitle: text("profile_title").notNull(),
+  /** Why an admin turned it down. Null while it waits. */
+  note: text("note"),
+  submittedAt: time("submitted_at").notNull().defaultNow(),
+});
+
+const aboutText = {
+  aboutYou: text("about_you").notNull().default(""),
+  /** These two are for tutors only. */
+  experience: text("experience").notNull().default(""),
+  methods: text("methods").notNull().default(""),
+};
+
+/** The words others may see. */
+export const profileAbout = pgTable("profile_about", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => profiles.userId, { onDelete: "cascade" }),
+  ...aboutText,
+  updatedAt: time("updated_at")
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
+
+/** A tutor's new words, until an admin approves them. */
+export const profileAboutChanges = pgTable("profile_about_changes", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => profiles.userId, { onDelete: "cascade" }),
+  ...aboutText,
+  /** Why an admin turned each part down. All null while they wait. */
+  aboutYouNote: text("about_you_note"),
+  experienceNote: text("experience_note"),
+  methodsNote: text("methods_note"),
+  submittedAt: time("submitted_at").notNull().defaultNow(),
+});
 
 export const postcodes = pgTable(
   "postcodes",

@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base, type Page } from "@playwright/test";
+import { Client } from "pg";
+import { testDatabaseUrl } from "../db/test-url";
 import { serverLog } from "./server-log";
 
 /** Each test looks like a different visitor, so they do not share limits. */
@@ -56,6 +58,8 @@ function isBrandContrast({ fgColor, bgColor }: ContrastData): boolean {
 
 /** Finds common accessibility problems, and sideways scrolling. */
 export async function checkPage(page: Page): Promise<void> {
+  // Labels are only joined to their fields once the page's scripts have run.
+  await page.waitForLoadState();
   // After a move within the site, Next.js sets the title just after the page.
   await expect(page).toHaveTitle(/\S/);
   // Colours are only right once any fade has finished.
@@ -82,6 +86,8 @@ export async function checkPage(page: Page): Promise<void> {
 
 /** On a phone the header links are inside a menu. */
 export async function openHeaderMenu(page: Page): Promise<void> {
+  // Before the styles arrive, the phone's menu button shows on a computer too.
+  await page.waitForLoadState();
   const menu = page.getByRole("button", { name: "Open menu" });
   if (await menu.isVisible()) await menu.click();
 }
@@ -137,4 +143,26 @@ export async function signIn(page: Page, email: string, secret: string) {
     .getByRole("main")
     .getByRole("button", { name: "Sign In", exact: true })
     .click();
+}
+
+/** Changes the site's database directly, for what no page can do yet. */
+export async function runSql(query: string, values: unknown[]) {
+  const url = testDatabaseUrl();
+  url.pathname = "/tutorseekers_e2e";
+  const client = new Client({ connectionString: url.href });
+  await client.connect();
+  await client.query(query, values);
+  await client.end();
+}
+
+/** Signs up as a parent, changes the account type, then signs in. */
+export async function signInAs(
+  page: Page,
+  role: "parent" | "student" | "tutor" | "admin",
+): Promise<string> {
+  const email = newEmail();
+  await signUpParent(page, email);
+  await runSql(`UPDATE "user" SET role = $1 WHERE email = $2`, [role, email]);
+  await verifyAndSignIn(page, email);
+  return email;
 }

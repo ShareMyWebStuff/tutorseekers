@@ -9,13 +9,14 @@ const MAX_BODY = 10_000;
 export async function readBody<T>(
   request: Request,
   schema: ZodType<T>,
+  maxLength = MAX_BODY,
 ): Promise<T | null> {
   // Browsers only send this type across sites with our permission, which we
   // never give, so other sites cannot post to us.
   const type = request.headers.get("content-type") ?? "";
   if (!type.startsWith("application/json")) return null;
   const text = await request.text();
-  if (text.length > MAX_BODY) return null;
+  if (text.length > maxLength) return null;
   try {
     const result = schema.safeParse(JSON.parse(text));
     return result.success ? result.data : null;

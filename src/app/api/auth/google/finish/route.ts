@@ -5,7 +5,7 @@ import { enterWithGoogle } from "@/lib/google/enter";
 import { googleNotices } from "@/lib/google/notices";
 import { endVisit, findVisit, VISIT_COOKIE } from "@/lib/google/visit";
 import { allowRequest } from "@/lib/request-limit";
-import { PlaceNotOfferedError } from "@/lib/sign-up/create-account";
+import { PlaceNotOfferedError } from "@/lib/geography/resolve-place";
 import { signUpDetailsSchema } from "@/lib/sign-up/schema";
 
 const schema = z.strictObject({ details: signUpDetailsSchema });

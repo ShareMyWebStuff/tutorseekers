@@ -3,12 +3,9 @@ import { db } from "@/db";
 import { account, profiles, user } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { sendWelcomeEmail } from "@/lib/email/auth-emails";
-import { findOfferedPlace, findPostcode } from "@/lib/geography/nearby";
+import { resolvePlace } from "@/lib/geography/resolve-place";
 import type { GoogleIdentity } from "@/lib/google/provider";
 import type { SignUpDetails, SignUpInput } from "./schema";
-
-/** The chosen town is not one we offered for that postcode. */
-export class PlaceNotOfferedError extends Error {}
 
 /** Where the link in the first email leads once it has been checked. */
 export const VERIFIED_PAGE = "/verify-email?status=verified";
@@ -123,23 +120,4 @@ function save(
     });
     return true;
   });
-}
-
-/** Works the position out again here: the browser is never trusted with it. */
-async function resolvePlace(input: SignUpDetails) {
-  const typed = { town: input.town, placeId: null };
-  let found;
-  try {
-    found = await findPostcode(input.postcode);
-  } catch {
-    // The lookup being down must not stop someone who typed their town.
-    if (input.placeId === null) return { ...typed, location: null };
-    throw new Error("The postcode lookup failed");
-  }
-  const location = found.status === "found" ? found.location : null;
-  if (input.placeId === null) return { ...typed, location };
-
-  const place = location && (await findOfferedPlace(input.placeId, location));
-  if (!place) throw new PlaceNotOfferedError();
-  return { town: place.name, placeId: place.geonameId, location };
 }

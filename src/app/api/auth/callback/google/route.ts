@@ -10,7 +10,7 @@ import {
   VISIT_COOKIE,
   type Visit,
 } from "@/lib/google/visit";
-import { PlaceNotOfferedError } from "@/lib/sign-up/create-account";
+import { PlaceNotOfferedError } from "@/lib/geography/resolve-place";
 
 const go = (path: string) => NextResponse.redirect(new URL(path, appUrl()));
 

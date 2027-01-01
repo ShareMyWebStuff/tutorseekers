@@ -1,21 +1,10 @@
 import { expect } from "@playwright/test";
-import { Client } from "pg";
-import { testDatabaseUrl } from "../db/test-url";
-import {
-  activityCenter,
-  checkPage,
-  newEmail,
-  signUpParent,
-  test,
-  verifyAndSignIn,
-} from "./helpers";
+import { activityCenter, checkPage, signInAs, test } from "./helpers";
 
-test("a parent's activity center shows their cards, and no link leaves it", async ({
+test("a parent's activity center shows their cards, and only the profile link leads anywhere", async ({
   page,
 }) => {
-  const email = newEmail();
-  await signUpParent(page, email);
-  await verifyAndSignIn(page, email);
+  await signInAs(page, "parent");
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1 })).toHaveText(
     "Activity Center",
@@ -33,7 +22,9 @@ test("a parent's activity center shows their cards, and no link leaves it", asyn
   const own = page.url();
   const links = await main.getByRole("link").all();
   expect(links).toHaveLength(14);
-  for (const link of links) {
+  const [profile, ...placeholders] = links;
+  await expect(profile).toHaveAttribute("href", /\/profile$/);
+  for (const link of placeholders) {
     await expect(link).toHaveAttribute("href", "#");
     await link.click();
     expect(page.url()).toBe(own);
@@ -45,18 +36,7 @@ test("a parent's activity center shows their cards, and no link leaves it", asyn
 });
 
 test("an admin sees the changes to validate", async ({ page }) => {
-  const email = newEmail();
-  await signUpParent(page, email);
-  const url = testDatabaseUrl();
-  url.pathname = "/tutorseekers_e2e";
-  const client = new Client({ connectionString: url.href });
-  await client.connect();
-  await client.query(`UPDATE "user" SET role = 'admin' WHERE email = $1`, [
-    email,
-  ]);
-  await client.end();
-
-  await verifyAndSignIn(page, email);
+  await signInAs(page, "admin");
   await expect(page).toHaveURL(activityCenter);
   const main = page.getByRole("main");
   await expect(main).toContainText("Account type: Admin");

@@ -1,0 +1,313 @@
+import {
+  AlertCircle,
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  Camera,
+  CheckCircle2,
+  ClipboardCheck,
+  Eye,
+  Gauge,
+  GraduationCap,
+  Languages,
+  Lightbulb,
+  MinusCircle,
+  Rocket,
+  Star,
+  UserRound,
+  Video,
+} from "lucide-react";
+import { MaybeLink } from "@/components/maybe-link";
+import { PlaceholderLink } from "@/components/placeholder-link";
+import { buttonVariants } from "@/components/ui/button";
+import type { OwnProfile } from "@/lib/profile/read";
+import { cn } from "@/lib/utils";
+import { AboutCard } from "./about-card";
+import { CardHeading, EmptyState, panelStyle, SectionCard } from "./cards";
+import { HeaderCard } from "./header-card";
+
+const arrowLink =
+  "mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-teal-dark hover:underline";
+
+/** Parts whose pages are not built yet, so they are always empty. */
+const comingSections = {
+  subjects: {
+    title: "Subjects Taught",
+    icon: BookOpen,
+    action: "Edit",
+    empty: "No subjects entered.",
+  },
+  availability: {
+    title: "Tutoring Availability",
+    icon: CalendarDays,
+    action: "Add",
+    empty: "No availability has been set for this week.",
+  },
+  qualifications: {
+    title: "Qualifications",
+    icon: GraduationCap,
+    action: "Edit",
+    empty: "No qualifications entered.",
+  },
+  languages: {
+    title: "Languages",
+    icon: Languages,
+    action: "Edit",
+    empty: "No languages entered.",
+  },
+};
+
+export function TutorProfile({
+  profile,
+  aboutHref,
+  overviewHref,
+}: {
+  profile: OwnProfile;
+  aboutHref: string;
+  overviewHref: string;
+}) {
+  const hasAbout = Boolean(profile.about.text.aboutYou);
+  return (
+    <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      <div className="min-w-0 space-y-5">
+        <HeaderCard profile={profile} isTutor editHref={overviewHref} />
+        <QuickWins hasAbout={hasAbout} aboutHref={aboutHref} />
+        <AboutCard about={profile.about} isTutor href={aboutHref} />
+        {Object.values(comingSections).map(({ title, icon, action, empty }) => (
+          <SectionCard
+            key={title}
+            title={title}
+            icon={icon}
+            action={{ label: action }}
+          >
+            <EmptyState>{empty}</EmptyState>
+          </SectionCard>
+        ))}
+        <Reviews />
+      </div>
+      <aside
+        aria-label="Improve your profile"
+        className="min-w-0 space-y-5 text-brand-ink"
+      >
+        <Progress hasAbout={hasAbout} aboutHref={aboutHref} />
+        <section className="rounded-xl border border-brand-teal-line bg-brand-teal-soft p-6 shadow-sm">
+          <CardHeading icon={Lightbulb}>Why this matters</CardHeading>
+          <p className="mt-2 text-sm leading-6 text-brand-slate">
+            A complete profile builds trust and helps students and parents
+            choose you.
+          </p>
+          <PlaceholderLink className={arrowLink}>
+            See tips for more views
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </PlaceholderLink>
+        </section>
+        <section className="rounded-xl border border-[#d9d3f7] bg-[#f1eeff] p-6 shadow-sm">
+          <CardHeading icon={Video}>Want more bookings?</CardHeading>
+          <p className="mt-2 text-sm leading-6 text-brand-slate">
+            Responding quickly and keeping your availability up to date can
+            significantly increase your chances of getting booked.
+          </p>
+          <PlaceholderLink className={arrowLink}>
+            See our top tips
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </PlaceholderLink>
+        </section>
+      </aside>
+    </div>
+  );
+}
+
+type AboutProps = { hasAbout: boolean; aboutHref: string };
+
+function QuickWins({ hasAbout, aboutHref }: AboutProps) {
+  const wins = [
+    {
+      icon: Camera,
+      title: "Add a profile photo",
+      text: "Profiles with photos get more views.",
+      action: "Add photo",
+    },
+    {
+      icon: UserRound,
+      title: "Write about yourself",
+      text: "A strong bio helps students understand how you teach.",
+      action: hasAbout ? "Edit about you" : "Add about you",
+      href: aboutHref,
+    },
+    {
+      icon: CalendarDays,
+      title: "Set your availability",
+      text: "Students can't book you until you add availability.",
+      action: "Set availability",
+    },
+  ];
+  return (
+    <section className="min-w-0 rounded-xl border border-brand-teal-line bg-brand-teal-soft p-5 text-brand-ink shadow-sm">
+      <CardHeading icon={Rocket}>Quick wins</CardHeading>
+      <p className="mt-1 text-sm text-brand-slate">
+        Complete these key steps to start getting more enquiries.
+      </p>
+      <ul className="mt-5 grid gap-4 md:grid-cols-3">
+        {wins.map(({ icon: Icon, title, text, action, href }) => (
+          <li key={title} className="rounded-lg bg-white/55 p-4">
+            <Icon className="size-8 text-brand-teal-dark" aria-hidden="true" />
+            <h3 className="mt-4 text-sm font-semibold">{title}</h3>
+            <p className="mt-2 text-sm leading-5 text-brand-slate">{text}</p>
+            <MaybeLink href={href} className={arrowLink}>
+              {action}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </MaybeLink>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+type Check = {
+  label: string;
+  /** What to do next, until it is complete. */
+  action: string;
+  isComplete?: boolean;
+  isOptional?: boolean;
+  href?: string;
+};
+
+function Progress({ hasAbout, aboutHref }: AboutProps) {
+  const checks: Check[] = [
+    { label: "Profile photo", action: "Add photo" },
+    {
+      label: "About you",
+      action: "Add details",
+      isComplete: hasAbout,
+      href: aboutHref,
+    },
+    { label: "Subjects taught", action: "Add subjects" },
+    { label: "Tutoring availability", action: "Add availability" },
+    { label: "Qualifications", action: "Add details" },
+    { label: "Languages", action: "Optional", isOptional: true },
+    { label: "Video introduction", action: "Optional", isOptional: true },
+  ];
+  const required = checks.filter(({ isOptional }) => !isOptional);
+  const percent = Math.round(
+    (required.filter(({ isComplete }) => isComplete).length / required.length) *
+      100,
+  );
+  return (
+    <>
+      <section className={panelStyle}>
+        <CardHeading icon={Gauge}>Profile strength</CardHeading>
+        <div className="mt-5 flex items-center gap-5">
+          <div
+            className="flex size-24 shrink-0 items-center justify-center rounded-full"
+            style={{
+              background: `conic-gradient(var(--brand-teal) ${percent}%, var(--muted) 0)`,
+            }}
+          >
+            <span className="flex size-16 items-center justify-center rounded-full bg-card text-xl font-semibold">
+              {percent}%
+            </span>
+          </div>
+          <div>
+            <p className="font-semibold">
+              {percent >= 70 ? "Good progress!" : "Good start!"}
+            </p>
+            <p className="mt-1 text-sm leading-5 text-brand-slate">
+              Complete the remaining steps to increase your visibility and get
+              more enquiries.
+            </p>
+          </div>
+        </div>
+        <PlaceholderLink className={arrowLink}>
+          See tips for each section
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </PlaceholderLink>
+      </section>
+
+      <section className={panelStyle}>
+        <CardHeading icon={ClipboardCheck}>Profile checklist</CardHeading>
+        <ul className="mt-5 divide-y border-t">
+          {checks.map(({ label, action, isComplete, isOptional, href }) => {
+            const Icon = isComplete
+              ? CheckCircle2
+              : isOptional
+                ? MinusCircle
+                : AlertCircle;
+            return (
+              <li key={label}>
+                <MaybeLink
+                  href={href}
+                  className="flex items-center gap-3 py-4 text-sm font-semibold hover:underline"
+                >
+                  <Icon
+                    className={cn(
+                      "size-5 shrink-0",
+                      isComplete
+                        ? "text-brand-teal"
+                        : isOptional
+                          ? "text-[#9aaabb]"
+                          : "text-[#f59e0b]",
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span className="flex-1">{label}</span>
+                  <span
+                    className={cn(
+                      "text-xs",
+                      isComplete
+                        ? "text-brand-teal-dark"
+                        : isOptional
+                          ? "text-brand-slate"
+                          : "text-brand-orange",
+                    )}
+                  >
+                    {isComplete ? "Complete" : action}
+                  </span>
+                </MaybeLink>
+              </li>
+            );
+          })}
+        </ul>
+        <PlaceholderLink
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "mt-5 w-full text-brand-teal-dark",
+          )}
+        >
+          <Eye aria-hidden="true" />
+          View my profile
+        </PlaceholderLink>
+      </section>
+    </>
+  );
+}
+
+/** Always empty until lessons can be booked and reviewed. */
+function Reviews() {
+  return (
+    <SectionCard title="Reviews" icon={Star}>
+      <div className="rounded-lg border border-dashed bg-[#f8fbfe] p-4 text-sm">
+        <p className="text-brand-slate">You don&apos;t have any reviews yet.</p>
+        <div className="mt-4 flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="font-semibold">
+              Ask your first student for a review
+            </h3>
+            <p className="mt-1 text-brand-slate">
+              After a lesson, ask your student to leave a review to help others
+              choose you.
+            </p>
+          </div>
+          <PlaceholderLink
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "text-brand-teal-dark",
+            )}
+          >
+            Learn how
+          </PlaceholderLink>
+        </div>
+      </div>
+    </SectionCard>
+  );
+}

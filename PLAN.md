@@ -100,10 +100,29 @@ Original sign-in (1 January 2027)
 
 Activity center (1 January 2027)
 - Signing in, the home page and the logo now lead to `/member/{user id}/activity-center`, copied from **[co-uk]**. It replaces the dashboard as the landing page. `/member` leads to your own, for links that cannot know the ID. Our IDs are random text, not numbers.
-- Each account type sees the original's cards. At Dave's request every link and button on the page is a placeholder.
+- Each account type sees the original's cards. At Dave's request every link and button on the page is a placeholder, until its page is built.
 - Tutors always see "Get verified", and an admin's "Verify" buttons are always off, as neither feature is built. Tutors do not see "Payments", which the original adds once a payment provider is connected.
 - `/dashboard` still works, and holds the change-email form and the link to `/places`, but no page in the signed-in menu leads to it.
 - `react-icons` was added, so the icons match the original.
+
+Profile pages (1 January 2027)
+- Dave asked for the whole profile page of **[co-uk]** and every page it opens. It is being built in stages:
+  1. The profile page, About You and Profile Details (done)
+  2. Languages and subjects
+  3. Photo and video
+  4. Qualifications
+  5. Availability, with holidays and illness
+  6. The public profile, and the tips pages
+  7. Admin checks of tutors' words, qualifications and DBS
+- "Create / Amend Profile" opens `/member/{user id}/profile`. Tutors, families and admins see different pages, as on the original. Anyone who opens someone else's is sent to their own.
+- Parts from later stages are shown empty, with placeholder links. They count as missing in a tutor's profile strength, so nobody can pass 20% yet.
+- A tutor's title and About You wait for an admin before others see them, in `profile_title_changes` and `profile_about_changes`. The approved words stay up meanwhile. **Nobody can approve them until stage 7.** Parents', students' and admins' words need no check, as on the original.
+- The original's automatic check of the words used Amazon's AI, so it is left out. Its `user_details_unverified` and `user_verifications` tables are not needed: what is waiting can be seen from the tables above.
+- Tutors see their waiting title. The original hid it until it was approved, which looked as if it had not been saved.
+- A tutor's Profile Details only has the title and tutoring choices. The original also checked name and address fields it did not show. Those belong to "Amend Personal Info", which is not built.
+- Parents, students and admins choose their town from a list after entering a postcode, as in sign-up, so it always matches the postcode.
+- "Discard changes" only drops what has not been saved. On the original it also withdrew words already sent for checking.
+- "Last online" says "Now", as people only see their own page. The real time is needed in stage 6.
 
 Google sign-in (1 January 2027)
 - Dave asked for Google on sign-in and sign-up, as in **[co-uk]**. This replaces "Google login" under Not in this build.
@@ -146,15 +165,16 @@ Phase 8
 - Never run for real: Railway, Cloudflare and Resend. `TODO-DAVE.md` has the steps.
 - The 50-place limit reaches only 1.6 miles in central London and 3.8 miles in south Manchester. The full 15 miles is only covered in remote areas. A future tutor search should measure the distance to tutors, not use this list.
 - The legal pages are drafts. The original wording describes things this site does not do yet, such as payments, tutor checks and recorded lessons.
-- People cannot yet edit their profile or close their account, and old accounts are not deleted automatically.
+- Tutors' titles and About You cannot be approved yet, so nobody else could see them.
+- People cannot yet change their phone number or full address, or close their account, and old accounts are not deleted automatically.
 - There is no admin page. Admins see a list of checks in the activity center, all switched off.
 - `npm audit` reports 9 problems with no safe update yet. One is in a package React Email uses: it needs deeply nested HTML, and visitors can only add short, escaped names to our emails. The other is in drizzle-kit, which only runs on a developer's computer. Check again each month.
 
 ## Suggested next steps
 
 1. Get staging running, and test the emails and visitor limits there.
-2. Edit profile, change password and close account.
-3. Tutor profiles, with subjects from the lists already loaded, photos in the new bucket, and vetting by an admin.
+2. The remaining stages of the profile pages, listed under Decisions.
+3. Edit personal details, change password and close account.
 4. Tutor search by subject and distance.
 
 ## Stack
