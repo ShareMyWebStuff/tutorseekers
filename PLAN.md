@@ -75,7 +75,7 @@ Phase 6
 
 Original design (31 December 2026)
 - Dave asked for the header, footer, home page and colour theme of **[co-uk]**. This replaces the theme, logo and header rules in Phase 1. The favicon and app icons come from the picture Dave supplied.
-- Links and buttons to pages that are not built use `PlaceholderLink` and stay on the page. Only Home, Sign In, Sign Up, Become a Tutor and the legal pages lead anywhere. The hero's search button does nothing yet.
+- Links and buttons to pages that are not built use `PlaceholderLink` and stay on the page. Only Home, Sign In, Sign Up, Become a Tutor, the FAQs and the legal pages lead anywhere. The hero's search button does nothing yet.
 - The home page and the logo take signed-in people to the dashboard (later the activity center), as the original did with its member area.
 - `subject_level_groups` says which levels each subject has, from the original seed. Subject categories are still left out: nothing uses them.
 - Some original colours miss WCAG AA for small text: grey and teal text, and white on orange. They were kept so the design matches. `tests/e2e/helpers.ts` lists them, and everything else is still checked.
@@ -112,6 +112,9 @@ Google sign-in (1 January 2027)
 - A verified password account with the same address is linked automatically. An unverified one is refused, because someone else may have made it with that address.
 - Without `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` the site still works, and the button says Google is not available yet.
 - The tests use a stand-in for Google (`tests/fake-google.mjs`). It has not been tried with a real Google client yet.
+
+FAQs page (1 January 2027)
+- `/company/faq` copies the page of **[co-uk]**, linked from the footer. Spelling and punctuation were corrected; the meaning is unchanged. The answers describe bookings, cancellation fees and homework, which are not built yet. Check them before launch.
 
 Phase 7
 - A `Dockerfile` rather than Railway's automatic build, so the exact image can be built and tested on any computer.

@@ -20,7 +20,8 @@ const groups = [
         label: legalDocs[doc].label,
         href: legalPath(doc),
       })),
-      ...placeholders("FAQs", "Contact Us"),
+      { label: "FAQs", href: "/company/faq" },
+      ...placeholders("Contact Us"),
     ],
   },
   {

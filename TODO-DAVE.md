@@ -28,6 +28,9 @@ Until the secrets exist, the deploy skips itself and the checks still run.
       the original site, and say on the page that they are drafts. Have a
       solicitor or adviser check them against what this site does. Only then
       remove the draft notice.
+- [ ] **FAQs:** the answers at `/company/faq` come from the original site. Check
+      them, especially the 48-hour, 50% cancellation fee, against the terms and
+      what the site does.
 - [ ] **Google in the privacy policy:** it does not yet say that people can sign in
       with Google, or that we receive their name and email address.
 - [ ] **Data protection:** the site stores names, addresses and postcodes. Check

@@ -77,6 +77,7 @@ test("only links to pages that exist lead anywhere", async ({ page }) => {
       "/company/legal/privacy",
       "/company/legal/cookie",
       "/company/legal/safeguarding",
+      "/company/faq",
     ]),
   );
 

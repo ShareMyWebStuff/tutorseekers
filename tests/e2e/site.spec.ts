@@ -19,6 +19,7 @@ for (const path of [
   "/company/legal/privacy",
   "/company/legal/cookie",
   "/company/legal/safeguarding",
+  "/company/faq",
   "/sign-in",
   "/forgot-password",
   "/reset-password",
@@ -56,6 +57,37 @@ test("the footer leads to each legal page", async ({ page }) => {
   }
   const missing = await page.request.get("/company/legal/other");
   expect(missing.status()).toBe(404);
+});
+
+test("the footer leads to the FAQs, which can be searched", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "FAQs", exact: true })
+    .click();
+  await expect(page).toHaveURL("/company/faq");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Frequently asked questions",
+  );
+
+  const questions = page.getByRole("main").getByRole("heading", { level: 3 });
+  await expect(questions).toHaveCount(8);
+  const search = page.getByLabel("Search FAQs");
+  await search.fill("HOMEWORK");
+  await expect(questions).toHaveCount(1);
+  const answer = page.getByText("You will have access to all the lessons");
+  await expect(answer).toBeHidden();
+  await questions.getByRole("button").click();
+  await expect(answer).toBeVisible();
+  await checkPage(page);
+
+  await search.fill("zebra");
+  await expect(questions).toHaveCount(0);
+  await expect(page.getByText("No FAQs found.")).toBeVisible();
+  await search.fill("");
+  await expect(questions).toHaveCount(8);
 });
 
 test("signed-out visitors cannot use protected pages or the search", async ({
