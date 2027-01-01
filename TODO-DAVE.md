@@ -47,6 +47,9 @@ Until the secrets exist, the deploy skips itself and the checks still run.
       keep people's profile photos and videos, tutors' certificates, or
       their holiday and illness dates and notes. Illness is health information,
       which has stricter rules.
+- [ ] **Public profiles in the privacy policy:** it does not yet say that anyone
+      can see a tutor's profile, that tutors can see a parent's or student's, or
+      that both show when the person was last online.
 - [ ] **Data protection:** the site stores names, addresses and postcodes. Check
       whether you must register with the ICO:
       https://ico.org.uk/for-organisations/data-protection-fee/

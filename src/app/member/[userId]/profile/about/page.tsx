@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { AboutForm } from "@/components/profile/about-form";
 import { getOwnProfile } from "@/lib/profile/read";
-import { profilePath, requireProfileOwner } from "@/lib/session";
+import {
+  profilePath,
+  publicProfilePath,
+  requireProfileOwner,
+} from "@/lib/session";
 
 export const metadata: Metadata = { title: "About You" };
 
@@ -18,6 +22,7 @@ export default async function EditAboutPage({
       role={role}
       about={{ text: about.text, notes: about.notes }}
       profileHref={profilePath(id)}
+      publicHref={publicProfilePath(id)}
     />
   );
 }

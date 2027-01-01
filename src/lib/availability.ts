@@ -75,6 +75,24 @@ export const isDate = (value: string) => date("").safeParse(value).success;
 const time = (message: string) =>
   z.iso.time({ precision: -1, error: message, abort: true });
 
+/** The week in an address, or this week if it has passed or makes no sense. */
+export function chosenWeek(value: unknown): string {
+  const thisMonday = weekStart(ukToday());
+  return typeof value === "string" && isDate(value) && value > thisMonday
+    ? weekStart(value)
+    : thisMonday;
+}
+
+/** Where a page's buttons for other weeks lead. None before this week. */
+export function weekLinks(path: string, monday: string) {
+  const to = (date: string) => `${path}?week=${date}`;
+  return {
+    previousHref:
+      monday > weekStart(ukToday()) ? to(addDays(monday, -7)) : undefined,
+    nextHref: to(addDays(monday, 7)),
+  };
+}
+
 export const availabilitySchema = z
   .strictObject({
     /** The one to change. Left out when adding one. */

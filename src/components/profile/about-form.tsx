@@ -11,10 +11,10 @@ import {
   ShieldCheck,
   UserRound,
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { FormMessage } from "@/components/form/form-message";
-import { PlaceholderLink } from "@/components/placeholder-link";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -108,10 +108,13 @@ export function AboutForm({
   role,
   about,
   profileHref,
+  publicHref,
 }: {
   role: Role;
   about: Pick<OwnProfile["about"], "text" | "notes">;
   profileHref: string;
+  /** What other people see. */
+  publicHref: string;
 }) {
   const router = useRouter();
   const isTutor = role === "tutor";
@@ -270,7 +273,7 @@ export function AboutForm({
             )}
           </div>
 
-          {isTutor ? <TutorAdvice /> : null}
+          {isTutor ? <TutorAdvice publicHref={publicHref} /> : null}
           {isFamily ? (
             <aside aria-labelledby="example" className={panelStyle}>
               <h2
@@ -326,7 +329,7 @@ export function AboutForm({
   );
 }
 
-function TutorAdvice() {
+function TutorAdvice({ publicHref }: { publicHref: string }) {
   return (
     <aside aria-label="Writing advice" className="space-y-5">
       <section className={panelStyle}>
@@ -373,10 +376,14 @@ function TutorAdvice() {
             ))}
           </div>
         </div>
-        <PlaceholderLink className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-teal-dark hover:underline">
-          View full profile example
+        <Link
+          href={publicHref}
+          target="_blank"
+          className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-teal-dark hover:underline"
+        >
+          View my profile (opens in a new tab)
           <ExternalLink className="size-4" aria-hidden="true" />
-        </PlaceholderLink>
+        </Link>
       </section>
     </aside>
   );

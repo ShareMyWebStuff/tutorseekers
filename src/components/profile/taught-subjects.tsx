@@ -8,7 +8,8 @@ import type { TaughtSubject } from "@/lib/profile/teaching";
 import { cn } from "@/lib/utils";
 import { SubjectIcon } from "./subject-icon";
 
-const columns = "grid grid-cols-[minmax(0,1fr)_5rem_5rem] gap-3";
+const columns =
+  "grid grid-cols-[minmax(0,1fr)_4.25rem_3.5rem] gap-2 md:grid-cols-[minmax(0,1fr)_5rem_5rem] md:gap-3";
 const wideColumns =
   "md:grid md:grid-cols-[minmax(0,1fr)_6.5rem_6.5rem_7.5rem] md:gap-3";
 

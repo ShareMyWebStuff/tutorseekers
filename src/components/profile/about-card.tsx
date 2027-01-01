@@ -1,6 +1,6 @@
 import { UserRound } from "lucide-react";
 import type { OwnProfile } from "@/lib/profile/read";
-import type { AboutField } from "@/lib/profile/schema";
+import type { AboutField, AboutText } from "@/lib/profile/schema";
 import { SectionCard, StatusBadge } from "./cards";
 
 const teachingFields: { field: AboutField; label: string }[] = [
@@ -24,7 +24,6 @@ export function AboutCard({
 }) {
   const rejected = allFields.filter(({ field }) => about.notes[field]);
   const isBlank = isTutor ? about.status === "empty" : !about.text.aboutYou;
-  const textStyle = "text-sm leading-6 break-words whitespace-pre-wrap";
   return (
     <SectionCard
       title="About You"
@@ -38,19 +37,7 @@ export function AboutCard({
             No about information has been entered.
           </p>
         ) : null}
-        {about.text.aboutYou ? (
-          <p className={textStyle}>{about.text.aboutYou}</p>
-        ) : null}
-        {isTutor
-          ? teachingFields.map(({ field, label }) =>
-              about.text[field] ? (
-                <div key={field} className="space-y-1">
-                  <h3 className="text-sm font-semibold">{label}</h3>
-                  <p className={textStyle}>{about.text[field]}</p>
-                </div>
-              ) : null,
-            )
-          : null}
+        <AboutWords text={about.text} isTutor={isTutor} />
         {isTutor && rejected.length > 0 ? (
           <p className="text-xs text-brand-slate">
             Some fields were rejected - see details in Edit. (
@@ -59,5 +46,31 @@ export function AboutCard({
         ) : null}
       </div>
     </SectionCard>
+  );
+}
+
+/** Leaves out the parts that are empty. */
+export function AboutWords({
+  text,
+  isTutor,
+}: {
+  text: AboutText;
+  isTutor: boolean;
+}) {
+  const textStyle = "text-sm leading-6 wrap-anywhere whitespace-pre-wrap";
+  return (
+    <>
+      {text.aboutYou ? <p className={textStyle}>{text.aboutYou}</p> : null}
+      {isTutor
+        ? teachingFields.map(({ field, label }) =>
+            text[field] ? (
+              <div key={field} className="space-y-1">
+                <h3 className="text-sm font-semibold">{label}</h3>
+                <p className={textStyle}>{text[field]}</p>
+              </div>
+            ) : null,
+          )
+        : null}
+    </>
   );
 }

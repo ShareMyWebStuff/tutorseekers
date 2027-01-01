@@ -11,17 +11,13 @@ import {
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
-import { PlaceholderLink } from "@/components/placeholder-link";
+import type { ReactNode } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { joinedLabel } from "@/lib/profile/labels";
 import type { OwnProfile } from "@/lib/profile/read";
 import { cn } from "@/lib/utils";
 import { panelStyle, RoundIcon } from "./cards";
-import {
-  joinedLabel,
-  MediaNotes,
-  ProfilePhoto,
-  type MediaSummary,
-} from "./header-card";
+import { MediaNotes, ProfilePhoto, type MediaSummary } from "./header-card";
 
 const tips = [
   {
@@ -48,80 +44,45 @@ export function FamilyProfile({
   accountType,
   aboutHref,
   overviewHref,
+  publicHref,
+  guideHref,
 }: {
   profile: OwnProfile;
   media: MediaSummary;
   accountType: string;
   aboutHref: string;
   overviewHref: string;
+  /** What tutors see. */
+  publicHref: string;
+  guideHref: string;
 }) {
   const aboutYou = profile.about.text.aboutYou;
-  const facts = [
-    {
-      icon: CalendarDays,
-      label: "Joined",
-      value: joinedLabel(profile.createdAt),
-    },
-    // People only see their own profile here.
-    { icon: Clock, label: "Last online", value: "Now" },
-  ];
   return (
     <>
-      <section
-        className={cn(
-          panelStyle,
-          "grid gap-8 lg:grid-cols-[208px_minmax(0,1fr)_minmax(260px,380px)]",
-        )}
-      >
-        <div className="space-y-4">
-          <ProfilePhoto media={media} className="size-52" />
-          <MediaNotes notes={media.notes} />
-        </div>
-        <div className="min-w-0 space-y-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <h2 className="min-w-0 text-3xl font-semibold break-words">
-              {profile.preferredName}
-            </h2>
-            <span className="rounded-full bg-[#dff7ef] px-3 py-1 text-sm font-semibold text-brand-teal-dark">
-              {accountType}
-            </span>
+      <FamilyHeader
+        name={profile.preferredName}
+        accountType={accountType}
+        town={profile.town}
+        words={
+          profile.title.text ||
+          aboutYou ||
+          "Tell tutors what support you are looking for."
+        }
+        joined={joinedLabel(profile.createdAt)}
+        // People only see their own profile here.
+        lastOnline="Now"
+        photo={
+          <div className="space-y-4">
+            <ProfilePhoto media={media} className="size-52" />
+            <MediaNotes notes={media.notes} />
           </div>
-          <p className="flex items-center gap-2 text-sm font-medium text-brand-slate">
-            <MapPin className="size-4" aria-hidden="true" />
-            {profile.town}
-          </p>
-          <p className="max-w-xl leading-7 wrap-anywhere whitespace-pre-wrap">
-            {profile.title.text ||
-              aboutYou ||
-              "Tell tutors what support you are looking for."}
-          </p>
-        </div>
-        <div className="lg:border-l lg:pl-10">
-          <div className="flex items-start justify-between gap-4">
-            <h3 className="text-lg font-semibold">Profile details</h3>
-            <Link href={overviewHref} className={buttonVariants()}>
-              Edit profile
-            </Link>
-          </div>
-          <dl className="mt-8 space-y-7 text-sm font-semibold">
-            {facts.map(({ icon: Icon, label, value }) => (
-              <div
-                key={label}
-                className="flex items-center justify-between gap-4"
-              >
-                <dt className="flex items-center gap-3">
-                  <Icon
-                    className="size-5 text-brand-slate"
-                    aria-hidden="true"
-                  />
-                  {label}
-                </dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+        }
+        action={
+          <Link href={overviewHref} className={buttonVariants()}>
+            Edit profile
+          </Link>
+        }
+      />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_350px] lg:items-start">
         <div className="space-y-5">
@@ -165,7 +126,8 @@ export function FamilyProfile({
                 </p>
               </div>
             </div>
-            <PlaceholderLink
+            <Link
+              href={publicHref}
               className={cn(
                 buttonVariants({ variant: "outline" }),
                 "text-brand-teal-dark",
@@ -173,7 +135,7 @@ export function FamilyProfile({
             >
               <Eye aria-hidden="true" />
               Preview profile
-            </PlaceholderLink>
+            </Link>
           </section>
         </div>
 
@@ -204,7 +166,8 @@ export function FamilyProfile({
               </li>
             ))}
           </ul>
-          <PlaceholderLink
+          <Link
+            href={guideHref}
             className={cn(
               buttonVariants({ variant: "outline" }),
               "mt-8 w-full text-brand-teal-dark",
@@ -212,9 +175,80 @@ export function FamilyProfile({
           >
             View full guidance
             <ArrowRight aria-hidden="true" />
-          </PlaceholderLink>
+          </Link>
         </aside>
       </div>
     </>
+  );
+}
+
+/** The top of a parent's or student's profile, for them and for tutors. */
+export function FamilyHeader({
+  name,
+  accountType,
+  town,
+  words,
+  joined,
+  lastOnline,
+  photo,
+  action,
+}: {
+  name: string;
+  accountType: string;
+  town: string;
+  words: string;
+  joined: string;
+  lastOnline: string;
+  photo: ReactNode;
+  action?: ReactNode;
+}) {
+  const facts = [
+    { icon: CalendarDays, label: "Joined", value: joined },
+    { icon: Clock, label: "Last online", value: lastOnline },
+  ];
+  return (
+    <section
+      className={cn(
+        panelStyle,
+        "grid gap-8 lg:grid-cols-[208px_minmax(0,1fr)_minmax(260px,380px)]",
+      )}
+    >
+      {photo}
+      <div className="min-w-0 space-y-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="min-w-0 text-3xl font-semibold break-words">{name}</h2>
+          <span className="rounded-full bg-[#dff7ef] px-3 py-1 text-sm font-semibold text-brand-teal-dark">
+            {accountType}
+          </span>
+        </div>
+        <p className="flex items-center gap-2 text-sm font-medium text-brand-slate">
+          <MapPin className="size-4" aria-hidden="true" />
+          {town}
+        </p>
+        <p className="max-w-xl leading-7 wrap-anywhere whitespace-pre-wrap">
+          {words}
+        </p>
+      </div>
+      <div className="lg:border-l lg:pl-10">
+        <div className="flex items-start justify-between gap-4">
+          <h3 className="text-lg font-semibold">Profile details</h3>
+          {action}
+        </div>
+        <dl className="mt-8 space-y-7 text-sm font-semibold">
+          {facts.map(({ icon: Icon, label, value }) => (
+            <div
+              key={label}
+              className="flex items-center justify-between gap-4"
+            >
+              <dt className="flex items-center gap-3">
+                <Icon className="size-5 text-brand-slate" aria-hidden="true" />
+                {label}
+              </dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
   );
 }

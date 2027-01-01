@@ -1,24 +1,16 @@
-import {
-  BadgeCheck,
-  Camera,
-  Car,
-  GraduationCap,
-  House,
-  Monitor,
-  UserRound,
-  Video,
-  type LucideIcon,
-} from "lucide-react";
+import { BadgeCheck, Camera, UserRound, Video } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { MaybeLink } from "@/components/maybe-link";
 import { buttonVariants } from "@/components/ui/button";
+import { joinedLabel } from "@/lib/profile/labels";
 import type { OwnProfile } from "@/lib/profile/read";
-import { travelOptions } from "@/lib/profile/schema";
 import { cn } from "@/lib/utils";
 import { panelStyle, ReviewNote, StatusBadge } from "./cards";
+import { Facts, studyFacts, tutoringFacts } from "./facts";
 
-const roundButton =
+export const roundButton =
   "inline-flex size-10 items-center justify-center rounded-full border bg-card text-brand-ink shadow-sm transition-colors hover:bg-muted";
 
 /** What the profile page needs to know about someone's photos and videos. */
@@ -32,20 +24,24 @@ export type MediaSummary = {
   notes: { label: string; note: string; href: string }[];
 };
 
-/** Their photo, or an outline of a person until they have one. */
-export function ProfilePhoto({
-  media: { photoUrl, photosHref },
+/** A photo, or an outline of a person until they have one. */
+export function PhotoFrame({
+  url,
+  alt,
   className,
+  children,
 }: {
-  media: MediaSummary;
+  url: string | null;
+  alt: string;
   className?: string;
+  children?: ReactNode;
 }) {
   return (
     <div className={cn("relative shrink-0", className)}>
-      {photoUrl ? (
+      {url ? (
         <Image
-          src={photoUrl}
-          alt="Your profile photo"
+          src={url}
+          alt={alt}
           width={1024}
           height={1024}
           unoptimized
@@ -56,6 +52,21 @@ export function ProfilePhoto({
           <UserRound className="size-1/2 text-[#86a4bd]" aria-hidden="true" />
         </div>
       )}
+      {children}
+    </div>
+  );
+}
+
+/** Someone's own photo, with the button to change it. */
+export function ProfilePhoto({
+  media: { photoUrl, photosHref },
+  className,
+}: {
+  media: MediaSummary;
+  className?: string;
+}) {
+  return (
+    <PhotoFrame url={photoUrl} alt="Your profile photo" className={className}>
       <Link
         href={photosHref}
         aria-label="Manage profile photo"
@@ -63,7 +74,7 @@ export function ProfilePhoto({
       >
         <Camera className="size-4" aria-hidden="true" />
       </Link>
-    </div>
+    </PhotoFrame>
   );
 }
 
@@ -82,17 +93,6 @@ export function MediaNotes({ notes }: Pick<MediaSummary, "notes">) {
   ));
 }
 
-export const joinedLabel = (date: Date) =>
-  date.toLocaleDateString("en-GB", {
-    month: "short",
-    year: "numeric",
-    timeZone: "Europe/London",
-  });
-
-const yesNo = (value: boolean) => (value ? "Yes" : "No");
-
-type Row = { label: string; value: string; icon?: LucideIcon };
-
 /** For tutors and admins. Only a tutor has the tutoring details. */
 export function HeaderCard({
   profile,
@@ -106,33 +106,6 @@ export function HeaderCard({
   editHref: string;
 }) {
   const { title } = profile;
-  const tutoring: Row[] = [
-    { label: "Home", value: yesNo(profile.teachesAtHome), icon: House },
-    {
-      label: "Travel",
-      value:
-        travelOptions.find(({ miles }) => miles === profile.travelMiles)
-          ?.label ?? "-",
-      icon: Car,
-    },
-    { label: "Online", value: yesNo(profile.teachesOnline), icon: Monitor },
-  ];
-  const qualifications: Row[] = [
-    {
-      label: "Teacher",
-      value: yesNo(profile.qualifiedTeacher),
-      icon: GraduationCap,
-    },
-    {
-      label: "Student",
-      value: yesNo(profile.inEducation),
-      icon: GraduationCap,
-    },
-    { label: "Degree", value: yesNo(profile.hasDegree), icon: GraduationCap },
-    // Nobody can add a DBS check yet.
-    { label: "DBS", value: "No", icon: BadgeCheck },
-    { label: "DBS Verified", value: "No", icon: BadgeCheck },
-  ];
   return (
     <section className={panelStyle}>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -183,8 +156,16 @@ export function HeaderCard({
         </div>
         {isTutor ? (
           <div className="grid gap-8 sm:grid-cols-2 lg:gap-12">
-            <Facts title="Tutoring" rows={tutoring} />
-            <Facts title="Qualifications" rows={qualifications} />
+            <Facts title="Tutoring" rows={tutoringFacts(profile)} />
+            <Facts
+              title="Qualifications"
+              rows={[
+                ...studyFacts(profile),
+                // Nobody can add a DBS check yet.
+                { label: "DBS", value: "No", icon: BadgeCheck },
+                { label: "DBS Verified", value: "No", icon: BadgeCheck },
+              ]}
+            />
           </div>
         ) : (
           <Facts
@@ -198,27 +179,5 @@ export function HeaderCard({
         )}
       </div>
     </section>
-  );
-}
-
-function Facts({ title, rows }: { title: string; rows: Row[] }) {
-  return (
-    <div className="space-y-2">
-      <h3 className="text-sm font-semibold">{title}</h3>
-      <dl className="divide-y">
-        {rows.map(({ label, value, icon: Icon }) => (
-          <div
-            key={label}
-            className="flex items-center justify-between gap-3 py-2"
-          >
-            <dt className="flex items-center gap-2 text-xs tracking-wide text-brand-slate uppercase">
-              {Icon ? <Icon className="size-4" aria-hidden="true" /> : null}
-              {label}
-            </dt>
-            <dd className="text-sm font-medium">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
   );
 }

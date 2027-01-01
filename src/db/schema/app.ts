@@ -93,6 +93,8 @@ export const profiles = pgTable(
     termsConfirmedAt: time("terms_confirmed_at").notNull(),
     /** Tutors only. */
     rightToWorkConfirmedAt: time("right_to_work_confirmed_at"),
+    /** Correct to about five minutes. Null until they next visit. */
+    lastOnlineAt: time("last_online_at"),
     createdAt: time("created_at").notNull().defaultNow(),
     updatedAt: time("updated_at")
       .notNull()

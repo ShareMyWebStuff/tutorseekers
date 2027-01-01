@@ -1,8 +1,10 @@
 import "server-only";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { cache } from "react";
 import { auth } from "@/lib/auth";
+import { recordOnline } from "@/lib/profile/last-online";
 import { isRole, type Role } from "@/lib/roles";
 
 export type CurrentUser = {
@@ -17,7 +19,9 @@ export const currentUser = cache(async (): Promise<CurrentUser | null> => {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session || !session.user.emailVerified) return null;
   const { id, name, email, role } = session.user;
-  return isRole(role) ? { id, name, email, role } : null;
+  if (!isRole(role)) return null;
+  after(() => recordOnline(id));
+  return { id, name, email, role };
 });
 
 /** Where people land when they sign in. `/member` leads here too. */
@@ -36,12 +40,18 @@ export type ProfileSection =
   | "videos/add"
   | "availability"
   | "holidays-illness"
+  | "tips"
+  | "guide"
   | "qualifications"
   | `qualifications/${string}`;
 
 /** Someone's own profile, or one of the pages that edit it. */
 export const profilePath = (userId: string, section?: ProfileSection) =>
   `/member/${userId}/profile${section ? (`/${section}` as const) : ""}` as const;
+
+/** What other people see. */
+export const publicProfilePath = (userId: string) =>
+  `/members/${userId}` as const;
 
 /** For pages: sends signed-out visitors to sign in. */
 export async function requireUser(returnTo: ReturnPath): Promise<CurrentUser> {

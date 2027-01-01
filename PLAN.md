@@ -112,7 +112,7 @@ Profile pages (1 January 2027)
   3. Photo and video (done)
   4. Qualifications (done)
   5. Availability, with holidays and illness (done)
-  6. The public profile, and the tips pages
+  6. The public profile, and the tips pages (done)
   7. Admin checks of tutors' words, qualifications and DBS
 - "Create / Amend Profile" opens `/member/{user id}/profile`. Tutors, families and admins see different pages, as on the original. Anyone who opens someone else's is sent to their own.
 - Parts from later stages are shown empty, with placeholder links. They count as missing in a tutor's profile strength, so nobody can pass 80% until photos can be approved.
@@ -145,7 +145,13 @@ Profile pages (1 January 2027)
 - Uploads skip `src/proxy.ts`, because Next.js cuts files over 10MB short there. They need a signed-in user, so staging's password is not needed as well.
 - The original said videos are checked automatically first. That used Amazon's AI, so it is left out.
 - Closing an account is not built. When it is, it must delete the person's files as well as their rows.
-- "Last online" says "Now", as people only see their own page. The real time is needed in stage 6.
+- `/members/{user id}` is what other people see. As on the original, anyone can open a tutor's page, even signed out. Unlike the original, only tutors, admins and the person themselves can open a parent's or student's, as families are not advertising.
+- It shows a preferred name and town, never a county, full name, address or postcode. Only approved titles, words, photos, videos and qualifications appear, and never a certificate or a note. `src/lib/profile/public.ts` decides all of this.
+- Admins, banned people and anyone who has not verified their email have no such page.
+- "Last online" is saved at most every five minutes, in `profiles.last_online_at`. People who have not been back since it was added show when they joined. Your own page still says "Now".
+- Favourites, messages, booking requests and "Back to Search" on that page are placeholders, as those parts are not built. Nobody's visits are recorded until the Profile Visits page is asked for.
+- A tutor's "Teacher", "Student" and "Degree" answers are their own word, as on the original. DBS says "No" until stage 7.
+- The original kept the tips pages under Profile Visits. Ours are `/member/{user id}/profile/tips` for tutors and `/guide` for families, as the profile is what leads there. The tips page uses the profile's own checklist, because the original's two lists gave different percentages.
 
 Google sign-in (1 January 2027)
 - Dave asked for Google on sign-in and sign-up, as in **[co-uk]**. This replaces "Google login" under Not in this build.
@@ -156,7 +162,7 @@ Google sign-in (1 January 2027)
 - The tests use a stand-in for Google (`tests/fake-google.mjs`). It has not been tried with a real Google client yet.
 
 FAQs page (1 January 2027)
-- `/company/faq` copies the page of **[co-uk]**, linked from the footer. Spelling and punctuation were corrected; the meaning is unchanged. The answers describe bookings, cancellation fees and homework, which are not built yet. Check them before launch.
+- `/company/faq` copies the page of **[co-uk]**, linked from the footer. Spelling and punctuation were corrected; the meaning is unchanged. The answers describe bookings, cancellation fees and homework, which are not built yet. Check them before launch. The same goes for the questions in the families' guide, which mention a secure video platform.
 
 Live notifications (1 January 2027)
 - Dave asked for Soketi, so that messages and notifications can arrive live. This replaces "leave behind Pusher/soketi" under Reference repositories.
@@ -188,7 +194,7 @@ Phase 8
 - Never run for real: Railway, Cloudflare and Resend. `TODO-DAVE.md` has the steps.
 - The 50-place limit reaches only 1.6 miles in central London and 3.8 miles in south Manchester. The full 15 miles is only covered in remote areas. A future tutor search should measure the distance to tutors, not use this list.
 - The legal pages are drafts. The original wording describes things this site does not do yet, such as payments, tutor checks and recorded lessons.
-- Tutors' titles and About You cannot be approved yet, so nobody else could see them.
+- Tutors' titles, About You, photos, videos and qualifications cannot be approved yet, so their public pages leave them out.
 - People cannot yet change their phone number or full address, or close their account, and old accounts are not deleted automatically.
 - There is no admin page. Admins see a list of checks in the activity center, all switched off.
 - `npm audit` reports 9 problems with no safe update yet. One is in a package React Email uses: it needs deeply nested HTML, and visitors can only add short, escaped names to our emails. The other is in drizzle-kit, which only runs on a developer's computer. Check again each month.

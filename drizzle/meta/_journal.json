@@ -64,6 +64,13 @@
       "when": 1798836284176,
       "tag": "0008_availability",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798841362020,
+      "tag": "0009_last_online",
+      "breakpoints": true
     }
   ]
 }

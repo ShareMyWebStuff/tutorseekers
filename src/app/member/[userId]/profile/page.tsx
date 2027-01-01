@@ -1,37 +1,25 @@
-import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { WeekGrid } from "@/components/availability/week-grid";
 import { AboutCard } from "@/components/profile/about-card";
+import { BackLink } from "@/components/profile/back-link";
 import { FamilyProfile } from "@/components/profile/family-profile";
 import {
   HeaderCard,
   type MediaSummary,
 } from "@/components/profile/header-card";
-import {
-  TutorProfile,
-  type MediaProgress,
-} from "@/components/profile/tutor-profile";
-import { buttonVariants } from "@/components/ui/button";
-import {
-  addDays,
-  isDate,
-  ukToday,
-  weekOf,
-  weekStart,
-} from "@/lib/availability";
+import { TutorProfile } from "@/components/profile/tutor-profile";
+import { chosenWeek, weekLinks, weekOf } from "@/lib/availability";
 import type { MediaKind } from "@/lib/files/rules";
-import { getAvailability, getTimeOff } from "@/lib/profile/availability";
+import { getTimeOff } from "@/lib/profile/availability";
 import { getOwnMedia, mediaUrl } from "@/lib/profile/media";
-import { getOwnQualifications } from "@/lib/profile/qualifications";
 import { getOwnProfile } from "@/lib/profile/read";
-import { getKnownLanguages, getTaughtSubjects } from "@/lib/profile/teaching";
+import { getTutorParts, tutorLinks } from "@/lib/profile/tutor";
 import {
   activityCenterPath,
   profilePath,
+  publicProfilePath,
   requireProfileOwner,
 } from "@/lib/session";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "My Profile" };
 
@@ -59,11 +47,6 @@ export default async function ProfilePage({
   const videosHref = profilePath(id, "videos");
   const ofKind = (kind: MediaKind) =>
     files.filter((file) => file.kind === kind);
-  const progress = (kind: MediaKind): MediaProgress => {
-    const statuses = ofKind(kind).map(({ status }) => status);
-    if (statuses.includes("verified")) return "approved";
-    return statuses.includes("pending") ? "waiting" : "none";
-  };
   const activePhoto = ofKind("photo").find(({ isActive }) => isActive);
   const media: MediaSummary = {
     photoUrl: activePhoto ? mediaUrl(activePhoto.id) : null,
@@ -78,27 +61,12 @@ export default async function ProfilePage({
       return note ? [{ label, note, href }] : [];
     }),
   };
-  const availability = role === "tutor" ? await getAvailability(id) : [];
-  const thisMonday = weekStart(ukToday());
-  const wanted = (await searchParams).week;
-  const monday =
-    typeof wanted === "string" && isDate(wanted) && wanted > thisMonday
-      ? weekStart(wanted)
-      : thisMonday;
-  const weekHref = (date: string) => `${profilePath(id)}?week=${date}`;
+  const tutor = role === "tutor" ? await getTutorParts(id) : null;
+  const monday = chosenWeek((await searchParams).week);
 
   return (
     <div className="mx-auto w-full max-w-[1280px] space-y-5 px-4 py-8 md:px-6 md:py-10">
-      <Link
-        href={activityCenterPath(id)}
-        className={cn(
-          buttonVariants({ variant: "outline" }),
-          "border-border text-brand-ink",
-        )}
-      >
-        <ArrowLeft aria-hidden="true" />
-        Back to Activity Center
-      </Link>
+      <BackLink label="Back to Activity Center" href={activityCenterPath(id)} />
       <header className="space-y-2">
         <h1 className="text-3xl font-semibold text-brand-ink md:text-4xl">
           My Profile
@@ -108,37 +76,19 @@ export default async function ProfilePage({
         ) : null}
       </header>
 
-      {role === "tutor" ? (
+      {tutor ? (
         <TutorProfile
+          {...tutor}
           profile={profile}
           media={media}
-          photo={progress("photo")}
-          video={progress("video")}
-          subjects={await getTaughtSubjects(id)}
-          languages={await getKnownLanguages(id)}
-          qualifications={await getOwnQualifications(id)}
-          hasAvailability={availability.some(
-            ({ endDate }) => !endDate || endDate >= ukToday(),
-          )}
           week={
             <WeekGrid
-              days={weekOf(monday, availability, await getTimeOff(id))}
-              previousHref={
-                monday > thisMonday ? weekHref(addDays(monday, -7)) : undefined
-              }
-              nextHref={weekHref(addDays(monday, 7))}
+              days={weekOf(monday, tutor.availability, await getTimeOff(id))}
+              {...weekLinks(profilePath(id), monday)}
             />
           }
-          links={{
-            about: links.aboutHref,
-            overview: links.overviewHref,
-            subjects: profilePath(id, "subjects"),
-            languages: profilePath(id, "languages"),
-            photos: photosHref,
-            qualifications: profilePath(id, "qualifications"),
-            availability: profilePath(id, "availability"),
-            videos: videosHref,
-          }}
+          links={tutorLinks(id)}
+          publicHref={publicProfilePath(id)}
         />
       ) : null}
       {role === "parent" || role === "student" ? (
@@ -146,6 +96,8 @@ export default async function ProfilePage({
           profile={profile}
           media={media}
           accountType={role === "parent" ? "Parent" : "Student"}
+          publicHref={publicProfilePath(id)}
+          guideHref={profilePath(id, "guide")}
           {...links}
         />
       ) : null}
