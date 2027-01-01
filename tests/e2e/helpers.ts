@@ -56,6 +56,8 @@ function isBrandContrast({ fgColor, bgColor }: ContrastData): boolean {
 
 /** Finds common accessibility problems, and sideways scrolling. */
 export async function checkPage(page: Page): Promise<void> {
+  // After a move within the site, Next.js sets the title just after the page.
+  await expect(page).toHaveTitle(/\S/);
   // Colours are only right once any fade has finished.
   await page.evaluate(() =>
     Promise.allSettled(document.getAnimations().map((a) => a.finished)),
