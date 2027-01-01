@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { account, profiles, user } from "@/db/schema";
 import { auth } from "@/lib/auth";
@@ -143,13 +142,4 @@ async function resolvePlace(input: SignUpDetails) {
   const place = location && (await findOfferedPlace(input.placeId, location));
   if (!place) throw new PlaceNotOfferedError();
   return { town: place.name, placeId: place.geonameId, location };
-}
-
-/** Used by tests and scripts to find an account by its address. */
-export async function findUserByEmail(email: string) {
-  const [row] = await db
-    .select()
-    .from(user)
-    .where(eq(user.email, email.trim().toLowerCase()));
-  return row ?? null;
 }

@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { user } from "@/db/schema";
-import { findUserByEmail } from "@/lib/sign-up/create-account";
+import { findUserByEmail } from "@/lib/find-user";
 
 /** The only way to make an admin. The account must exist and be verified. */
 export async function grantAdmin(email: string): Promise<void> {

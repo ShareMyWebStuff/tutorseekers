@@ -43,3 +43,15 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e -- --trace off
+      # The deployed site has fewer packages, so its commands must start without
+      # the rest. Nobody has this address, so both should only say so.
+      - name: Check the server commands with only the deployed packages
+        run: |
+          npm prune --omit=dev
+          npm run db:migrate
+          npm run db:seed
+          for command in admin:grant notify:test; do
+            output=$(npm run "$command" -- nobody@example.com 2>&1) || true
+            echo "$output"
+            grep -q "No account uses that email address" <<< "$output"
+          done

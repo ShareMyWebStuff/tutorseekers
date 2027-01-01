@@ -2,7 +2,7 @@
 import { pool } from "@/db";
 import { notify } from "@/lib/notifications";
 import { serverSettings } from "@/lib/realtime/settings";
-import { findUserByEmail } from "@/lib/sign-up/create-account";
+import { findUserByEmail } from "@/lib/find-user";
 
 async function main() {
   const email = process.argv[2];
