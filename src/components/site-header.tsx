@@ -70,10 +70,13 @@ export function SiteHeader() {
             </Button>
           ) : (
             <>
-              <PlaceholderLink className={cn(buttonVariants(), "border-0")}>
+              <Link
+                href="/become-a-tutor"
+                className={cn(buttonVariants(), "border-0")}
+              >
                 <UserPlus />
                 Become a Tutor
-              </PlaceholderLink>
+              </Link>
               <Link href="/sign-in" className={ghostClass}>
                 <LogIn />
                 Sign In

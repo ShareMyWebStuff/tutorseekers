@@ -73,10 +73,9 @@ export async function checkPage(page: Page): Promise<void> {
       .map(({ html }) => `${id}: ${html}`),
   );
   expect(problems).toEqual([]);
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
+  // Not window.innerWidth, which grows with a page that is too wide on a phone.
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(page.viewportSize()!.width);
 }
 
 /** On a phone the header links are inside a menu. */

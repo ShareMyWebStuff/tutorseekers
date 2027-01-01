@@ -76,7 +76,8 @@ export function SiteMobileMenu({
                 </Button>
               ) : (
                 <>
-                  <PlaceholderLink
+                  <Link
+                    href="/become-a-tutor"
                     className={cn(
                       buttonVariants(),
                       "w-full justify-start border-0",
@@ -85,7 +86,7 @@ export function SiteMobileMenu({
                   >
                     <UserPlus />
                     Become a Tutor
-                  </PlaceholderLink>
+                  </Link>
                   <Link href="/sign-in" className={ghostClass} onClick={close}>
                     <LogIn />
                     Sign In

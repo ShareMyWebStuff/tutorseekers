@@ -57,9 +57,7 @@ test("the hero search offers real subjects and their levels", async ({
   ).toBeVisible();
 });
 
-test("only Sign In, Sign Up, Home and the legal pages lead anywhere", async ({
-  page,
-}) => {
+test("only links to pages that exist lead anywhere", async ({ page }) => {
   await page.goto("/");
   await openHeaderMenu(page);
   await expect(page.getByRole("link", { name: "Sign Up" })).toBeVisible();
@@ -73,6 +71,7 @@ test("only Sign In, Sign Up, Home and the legal pages lead anywhere", async ({
       "/",
       "/sign-in",
       "/sign-up",
+      "/become-a-tutor",
       "/company/legal/terms",
       "/company/legal/privacy",
       "/company/legal/cookie",

@@ -34,12 +34,10 @@ const groups = [
   },
   {
     title: "For Tutors",
-    links: placeholders(
-      "Become a Tutor",
-      "Tutor Courses",
-      "Video Courses",
-      "Knowledge Centre",
-    ),
+    links: [
+      { label: "Become a Tutor", href: "/become-a-tutor" },
+      ...placeholders("Tutor Courses", "Video Courses", "Knowledge Centre"),
+    ],
   },
   {
     title: "Popular Subjects",

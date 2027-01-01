@@ -7,3 +7,7 @@ export const pillClass =
 
 export const tertiaryLinkClass =
   "inline-flex min-h-11 items-center gap-2 py-2 text-sm font-medium text-brand-teal underline-offset-4 transition-colors hover:underline";
+
+/** A smaller orange button, for pages with several of them. */
+export const compactPrimaryCtaClass =
+  "h-11 rounded-xl px-5 text-sm font-semibold shadow-[0_10px_22px_rgba(240,90,40,0.22)]";
