@@ -63,6 +63,7 @@ export async function checkPage(page: Page): Promise<void> {
   // After a move within the site, Next.js sets the title just after the page.
   await expect(page).toHaveTitle(/\S/);
   // Colours are only right once any fade has finished.
+  await expect(page.locator("[data-starting-style]")).toHaveCount(0);
   await page.evaluate(() =>
     Promise.allSettled(document.getAnimations().map((a) => a.finished)),
   );

@@ -233,6 +233,10 @@ test("a tutor adds, edits and deletes subjects", async ({ page }) => {
     await inPerson.fill(rate);
     await add.click();
     await expect(page.getByText(/added successfully/)).toBeVisible();
+    // The list is read again after saving. Its buttons are off until then.
+    await expect(
+      page.getByRole("button", { name: `Edit Maths (${level}` }),
+    ).toBeEnabled();
   }
   await subject.fill("zzz");
   await expect(page.getByText("No subjects found.")).toBeVisible();
@@ -271,6 +275,7 @@ test("a tutor adds, edits and deletes subjects", async ({ page }) => {
   await page.getByRole("link", { name: "Edit Subjects Taught" }).click();
   await page.getByRole("button", { name: "Delete Maths (Degree+)" }).click();
   const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
   await checkPage(page);
   await dialog.getByRole("button", { name: "Keep subject" }).click();
   await expect(page.getByRole("button", { name: /^Delete/ })).toHaveCount(2);
