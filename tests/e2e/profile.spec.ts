@@ -214,3 +214,111 @@ test("people only reach their own profile, and only signed in", async ({
   await page.getByRole("link", { name: "Back to Activity Center" }).click();
   await expect(page).toHaveURL(activityCenter);
 });
+
+test("a tutor adds, edits and deletes subjects", async ({ page }) => {
+  await signInAs(page, "tutor");
+  await openProfile(page);
+  await page.getByRole("link", { name: "Edit Subjects Taught" }).click();
+  await expect(page).toHaveURL(/\/profile\/subjects$/);
+  const subject = page.getByRole("combobox", { name: "Subject" });
+  const inPerson = page.getByLabel("In-person hourly rate");
+  const add = page.getByRole("button", { name: "Add subject" });
+  await add.click();
+  await expect(subject).toHaveAccessibleDescription(/select a subject/);
+
+  async function addMaths(level: string, rate: string) {
+    await subject.fill("maths");
+    await page.getByRole("option", { name: "Maths", exact: true }).click();
+    await page.getByRole("checkbox", { name: level }).click();
+    await inPerson.fill(rate);
+    await add.click();
+    await expect(page.getByText(/added successfully/)).toBeVisible();
+  }
+  await subject.fill("zzz");
+  await expect(page.getByText("No subjects found.")).toBeVisible();
+  await addMaths("GCSE", "30");
+  await expect(subject).toHaveValue("");
+  await addMaths("Degree", "45.50");
+  await checkPage(page);
+
+  await page.getByRole("button", { name: /^Edit Maths \(GCSE/ }).click();
+  await expect(page.getByRole("heading", { name: "Edit Maths" })).toBeFocused();
+  await expect(subject).toBeDisabled();
+  await expect(inPerson).toHaveValue("30.00");
+  await page.getByRole("checkbox", { name: "GCSE" }).click();
+  await page.getByRole("checkbox", { name: "A-Level" }).click();
+  await page.getByLabel("Online hourly rate").fill("20");
+  await checkPage(page);
+  await page.getByRole("button", { name: "Save subject" }).click();
+  await expect(
+    page.getByRole("button", { name: "Edit Maths (A-Level/Highers)" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Edit/ })).toHaveCount(2);
+
+  await page.getByRole("button", { name: "Back to Profile" }).click();
+  await expect(page).toHaveURL(profilePage);
+  await expect(main(page)).toContainText("20%");
+  const show = page.getByRole("button", { name: "Show levels for Maths" });
+  // A phone shows the levels without asking.
+  if (await show.isVisible()) {
+    await expect(main(page)).toContainText("£30-£45.50");
+    await show.click();
+  }
+  await expect(page.getByText("A-Level/Highers")).toBeVisible();
+  await expect(page.getByText("GCSE/Nats")).toHaveCount(0);
+  await checkPage(page);
+
+  await page.getByRole("link", { name: "Edit Subjects Taught" }).click();
+  await page.getByRole("button", { name: "Delete Maths (Degree+)" }).click();
+  const dialog = page.getByRole("dialog");
+  await checkPage(page);
+  await dialog.getByRole("button", { name: "Keep subject" }).click();
+  await expect(page.getByRole("button", { name: /^Delete/ })).toHaveCount(2);
+  await page.getByRole("button", { name: "Delete Maths (Degree+)" }).click();
+  await dialog.getByRole("button", { name: "Delete subject" }).click();
+  await expect(page.getByRole("button", { name: /^Delete/ })).toHaveCount(1);
+});
+
+test("a tutor adds, edits and deletes languages", async ({ page }) => {
+  await signInAs(page, "tutor");
+  await openProfile(page);
+  await page.getByRole("link", { name: "Edit Languages" }).click();
+  const add = page.getByRole("button", { name: "Add language" });
+  await add.click();
+  await expect(
+    page.getByRole("combobox", { name: "Spoken" }),
+  ).toHaveAccessibleDescription("Spoken proficiency must be selected.");
+  await checkPage(page);
+  await choose(page, "Language", "French");
+  await choose(page, "Native speaker?", "Yes");
+  await choose(page, "Spoken proficiency", "Master");
+  await choose(page, "Written proficiency", "Advanced");
+  await add.click();
+  await expect(page.getByText("French added")).toBeVisible();
+  await page.getByRole("button", { name: "Edit French" }).click();
+  await choose(page, "Written proficiency", "Superior");
+  await checkPage(page);
+
+  // Leaving part way offers to save, then goes back.
+  await page.getByRole("button", { name: "Back to Profile" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Save changes" })
+    .click();
+  await expect(page).toHaveURL(profilePage);
+  await expect(main(page)).toContainText("Superior");
+  await expect(main(page)).not.toContainText("No languages entered.");
+  await checkPage(page);
+
+  await page.getByRole("link", { name: "Edit Languages" }).click();
+  await page.getByRole("button", { name: "Delete French" }).click();
+  await expect(page.getByText("No languages entered.")).toBeVisible();
+});
+
+test("only tutors reach the subjects and languages pages", async ({ page }) => {
+  await signInAs(page, "parent");
+  for (const part of ["subjects", "languages"]) {
+    await page.goto(`/member/someone-else/profile/${part}`);
+    await expect(page).toHaveURL(profilePage);
+  }
+});

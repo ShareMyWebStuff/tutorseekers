@@ -108,20 +108,24 @@ Activity center (1 January 2027)
 Profile pages (1 January 2027)
 - Dave asked for the whole profile page of **[co-uk]** and every page it opens. It is being built in stages:
   1. The profile page, About You and Profile Details (done)
-  2. Languages and subjects
+  2. Languages and subjects (done)
   3. Photo and video
   4. Qualifications
   5. Availability, with holidays and illness
   6. The public profile, and the tips pages
   7. Admin checks of tutors' words, qualifications and DBS
 - "Create / Amend Profile" opens `/member/{user id}/profile`. Tutors, families and admins see different pages, as on the original. Anyone who opens someone else's is sent to their own.
-- Parts from later stages are shown empty, with placeholder links. They count as missing in a tutor's profile strength, so nobody can pass 20% yet.
+- Parts from later stages are shown empty, with placeholder links. They count as missing in a tutor's profile strength, so nobody can pass 40% yet.
 - A tutor's title and About You wait for an admin before others see them, in `profile_title_changes` and `profile_about_changes`. The approved words stay up meanwhile. **Nobody can approve them until stage 7.** Parents', students' and admins' words need no check, as on the original.
 - The original's automatic check of the words used Amazon's AI, so it is left out. Its `user_details_unverified` and `user_verifications` tables are not needed: what is waiting can be seen from the tables above.
 - Tutors see their waiting title. The original hid it until it was approved, which looked as if it had not been saved.
 - A tutor's Profile Details only has the title and tutoring choices. The original also checked name and address fields it did not show. Those belong to "Amend Personal Info", which is not built.
 - Parents, students and admins choose their town from a list after entering a postcode, as in sign-up, so it always matches the postcode.
 - "Discard changes" only drops what has not been saved. On the original it also withdrew words already sent for checking.
+- Subjects and languages are for tutors only, need no check, and show at once, as on the original. Rates are kept in pence.
+- On the original, unticking a level while editing a subject did nothing, and levels with different rates were listed under one rate. Here unticked levels are removed, and each rate has its own line.
+- The list of languages and how well they are known comes from the original's seed, with "Vietnamese" spelt correctly.
+- "Add your own" subject and "Help Centre" lead nowhere, as neither is built. The original's "Add your own" did nothing either.
 - "Last online" says "Now", as people only see their own page. The real time is needed in stage 6.
 
 Google sign-in (1 January 2027)

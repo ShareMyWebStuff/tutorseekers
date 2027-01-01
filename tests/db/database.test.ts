@@ -8,7 +8,11 @@ import { subjectCatalogue } from "@/db/subjects";
 afterAll(() => pool.end());
 
 it("seeds a fresh database, and a second run changes nothing", async () => {
-  expect(await seed(db)).toBe(869);
+  // Other tests may have filled the lists already.
+  await db.execute(
+    sql`TRUNCATE subjects, subject_levels, languages, language_levels CASCADE`,
+  );
+  expect(await seed(db)).toBe(914);
   expect(await seed(db)).toBe(0);
   const [{ n }] = await db.select({ n: count() }).from(subjects);
   expect(n).toBe(384);

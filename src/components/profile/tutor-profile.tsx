@@ -21,75 +21,103 @@ import { MaybeLink } from "@/components/maybe-link";
 import { PlaceholderLink } from "@/components/placeholder-link";
 import { buttonVariants } from "@/components/ui/button";
 import type { OwnProfile } from "@/lib/profile/read";
+import type { KnownLanguage, TaughtSubject } from "@/lib/profile/teaching";
 import { cn } from "@/lib/utils";
 import { AboutCard } from "./about-card";
 import { CardHeading, EmptyState, panelStyle, SectionCard } from "./cards";
 import { HeaderCard } from "./header-card";
+import { ProfileTable } from "./profile-table";
+import { TaughtSubjects } from "./taught-subjects";
 
 const arrowLink =
   "mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-teal-dark hover:underline";
 
-/** Parts whose pages are not built yet, so they are always empty. */
-const comingSections = {
-  subjects: {
-    title: "Subjects Taught",
-    icon: BookOpen,
-    action: "Edit",
-    empty: "No subjects entered.",
-  },
-  availability: {
-    title: "Tutoring Availability",
-    icon: CalendarDays,
-    action: "Add",
-    empty: "No availability has been set for this week.",
-  },
-  qualifications: {
-    title: "Qualifications",
-    icon: GraduationCap,
-    action: "Edit",
-    empty: "No qualifications entered.",
-  },
-  languages: {
-    title: "Languages",
-    icon: Languages,
-    action: "Edit",
-    empty: "No languages entered.",
-  },
-};
+/** The pages that edit each part. */
+type Links = Record<"about" | "overview" | "subjects" | "languages", string>;
 
 export function TutorProfile({
   profile,
-  aboutHref,
-  overviewHref,
+  subjects,
+  languages,
+  links,
 }: {
   profile: OwnProfile;
-  aboutHref: string;
-  overviewHref: string;
+  subjects: TaughtSubject[];
+  languages: KnownLanguage[];
+  links: Links;
 }) {
-  const hasAbout = Boolean(profile.about.text.aboutYou);
+  const progress = {
+    links,
+    hasAbout: Boolean(profile.about.text.aboutYou),
+    hasSubjects: subjects.length > 0,
+    hasLanguages: languages.length > 0,
+  };
   return (
     <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
       <div className="min-w-0 space-y-5">
-        <HeaderCard profile={profile} isTutor editHref={overviewHref} />
-        <QuickWins hasAbout={hasAbout} aboutHref={aboutHref} />
-        <AboutCard about={profile.about} isTutor href={aboutHref} />
-        {Object.values(comingSections).map(({ title, icon, action, empty }) => (
-          <SectionCard
-            key={title}
-            title={title}
-            icon={icon}
-            action={{ label: action }}
-          >
-            <EmptyState>{empty}</EmptyState>
-          </SectionCard>
-        ))}
+        <HeaderCard profile={profile} isTutor editHref={links.overview} />
+        <QuickWins hasAbout={progress.hasAbout} aboutHref={links.about} />
+        <AboutCard about={profile.about} isTutor href={links.about} />
+        <SectionCard
+          title="Subjects Taught"
+          icon={BookOpen}
+          action={{ label: "Edit", href: links.subjects }}
+        >
+          {subjects.length > 0 ? (
+            <TaughtSubjects subjects={subjects} />
+          ) : (
+            <EmptyState>No subjects entered.</EmptyState>
+          )}
+        </SectionCard>
+        {/* These two have no pages yet, so they are always empty. */}
+        <SectionCard
+          title="Tutoring Availability"
+          icon={CalendarDays}
+          action={{ label: "Add" }}
+        >
+          <EmptyState>No availability has been set for this week.</EmptyState>
+        </SectionCard>
+        <SectionCard
+          title="Qualifications"
+          icon={GraduationCap}
+          action={{ label: "Edit" }}
+        >
+          <EmptyState>No qualifications entered.</EmptyState>
+        </SectionCard>
+        <SectionCard
+          title="Languages"
+          icon={Languages}
+          action={{ label: "Edit", href: links.languages }}
+        >
+          {languages.length > 0 ? (
+            <ProfileTable
+              columns={[
+                "Language",
+                "Written Proficiency",
+                "Spoken Proficiency",
+                "Native",
+              ]}
+              rows={languages.map((language) => ({
+                key: language.id,
+                cells: [
+                  language.name,
+                  language.writtenLevel,
+                  language.spokenLevel,
+                  language.isNative ? "Yes" : "No",
+                ],
+              }))}
+            />
+          ) : (
+            <EmptyState>No languages entered.</EmptyState>
+          )}
+        </SectionCard>
         <Reviews />
       </div>
       <aside
         aria-label="Improve your profile"
         className="min-w-0 space-y-5 text-brand-ink"
       >
-        <Progress hasAbout={hasAbout} aboutHref={aboutHref} />
+        <Progress {...progress} />
         <section className="rounded-xl border border-brand-teal-line bg-brand-teal-soft p-6 shadow-sm">
           <CardHeading icon={Lightbulb}>Why this matters</CardHeading>
           <p className="mt-2 text-sm leading-6 text-brand-slate">
@@ -117,9 +145,13 @@ export function TutorProfile({
   );
 }
 
-type AboutProps = { hasAbout: boolean; aboutHref: string };
-
-function QuickWins({ hasAbout, aboutHref }: AboutProps) {
+function QuickWins({
+  hasAbout,
+  aboutHref,
+}: {
+  hasAbout: boolean;
+  aboutHref: string;
+}) {
   const wins = [
     {
       icon: Camera,
@@ -173,19 +205,40 @@ type Check = {
   href?: string;
 };
 
-function Progress({ hasAbout, aboutHref }: AboutProps) {
+function Progress({
+  hasAbout,
+  hasSubjects,
+  hasLanguages,
+  links,
+}: {
+  hasAbout: boolean;
+  hasSubjects: boolean;
+  hasLanguages: boolean;
+  links: Links;
+}) {
   const checks: Check[] = [
     { label: "Profile photo", action: "Add photo" },
     {
       label: "About you",
       action: "Add details",
       isComplete: hasAbout,
-      href: aboutHref,
+      href: links.about,
     },
-    { label: "Subjects taught", action: "Add subjects" },
+    {
+      label: "Subjects taught",
+      action: "Add subjects",
+      isComplete: hasSubjects,
+      href: links.subjects,
+    },
     { label: "Tutoring availability", action: "Add availability" },
     { label: "Qualifications", action: "Add details" },
-    { label: "Languages", action: "Optional", isOptional: true },
+    {
+      label: "Languages",
+      action: "Optional",
+      isComplete: hasLanguages,
+      isOptional: true,
+      href: links.languages,
+    },
     { label: "Video introduction", action: "Optional", isOptional: true },
   ];
   const required = checks.filter(({ isOptional }) => !isOptional);

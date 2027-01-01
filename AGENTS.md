@@ -27,7 +27,7 @@ and decisions are in `PLAN.md`. Things only Dave can do are in `TODO-DAVE.md`.
 ```
 .railway/railway.ts   Railway infrastructure
 .github/workflows/    verify.yml (pull requests), ship.yml (deploys)
-data/subjects/        CSV files for seeding
+data/                 CSV files for seeding: subjects and languages
 docs/deployment.md    Releases, secrets, rollback and backups
 docs/dns.md           Domain names, and the DNS records to leave alone
 drizzle/              SQL migrations (generated; do not edit once shipped)

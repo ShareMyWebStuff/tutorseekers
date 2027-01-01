@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { matchSubjects } from "@/lib/subjects";
+import { matchSubjects, subjectFamily } from "@/lib/subjects";
 
 const subjects = [
   "Physics",
@@ -19,4 +19,14 @@ it("puts subjects that start with the text first, then sorts by name", () => {
 it("waits for two letters, and copes with no matches", () => {
   expect(names("m")).toEqual([]);
   expect(names("zz")).toEqual([]);
+});
+
+it.each([
+  ["Further Maths", "maths"],
+  ["Computer Science", "computing"],
+  ["Combined Science", "science"],
+  ["Martial Arts", "art"],
+  ["Cartography", "other"],
+])("gives %s the picture for %s", (subject, family) => {
+  expect(subjectFamily(subject)).toBe(family);
 });

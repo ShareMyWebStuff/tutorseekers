@@ -1,7 +1,8 @@
 "use client";
 
 import { ChevronDown, Search } from "lucide-react";
-import { type KeyboardEvent, useId, useMemo, useState } from "react";
+import { useId, useState } from "react";
+import { SubjectSearch } from "@/components/subject-search";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -22,11 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { primaryCtaClass } from "@/lib/landing/cta-styles";
-import {
-  matchSubjects,
-  type Subject,
-  type SubjectCatalogue,
-} from "@/lib/subjects";
+import { levelKey, type Subject, type SubjectCatalogue } from "@/lib/subjects";
 import { cn } from "@/lib/utils";
 
 const labelClass = "mb-2 block text-sm font-semibold text-muted-foreground";
@@ -36,25 +33,16 @@ const controlClass =
 export function HeroSearchForm({ catalogue }: { catalogue: SubjectCatalogue }) {
   const id = useId();
   const [subject, setSubject] = useState<Subject | null>(null);
-  const [subjectText, setSubjectText] = useState("");
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
   const [level, setLevel] = useState<string | null>(null);
   const [online, setOnline] = useState(false);
   const [postcode, setPostcode] = useState("");
-
-  const suggestions = useMemo(
-    () => matchSubjects(catalogue.subjects, subjectText),
-    [catalogue, subjectText],
-  );
-  const showSuggestions = open && suggestions.length > 0;
 
   const groups = catalogue.levelGroups.filter((group) =>
     subject?.groupCodes.includes(group.code),
   );
   const levelNames = new Map(
     groups.flatMap(({ code, levels }) =>
-      levels.map(({ position, name }) => [`${code}:${position}`, name]),
+      levels.map(({ position, name }) => [levelKey(code, position), name]),
     ),
   );
   const hasSeveralLevels = levelNames.size > 1;
@@ -66,30 +54,9 @@ export function HeroSearchForm({ catalogue }: { catalogue: SubjectCatalogue }) {
     level &&
     (online || (postcodeLength >= 3 && postcodeLength <= 11));
 
-  function changeSubjectText(text: string) {
-    setSubjectText(text);
-    setSubject(null);
-    setLevel(null);
-    setActive(0);
-    setOpen(true);
-  }
-
-  function chooseSubject(next: Subject) {
+  function changeSubject(next: Subject | null) {
     setSubject(next);
-    setSubjectText(next.name);
     setLevel(null);
-    setOpen(false);
-  }
-
-  function handleSubjectKey(event: KeyboardEvent<HTMLInputElement>) {
-    if (!showSuggestions) return;
-    const { length } = suggestions;
-    if (event.key === "ArrowDown") setActive((active + 1) % length);
-    else if (event.key === "ArrowUp") setActive((active + length - 1) % length);
-    else if (event.key === "Enter") chooseSubject(suggestions[active]);
-    else if (event.key === "Escape") setOpen(false);
-    else return;
-    event.preventDefault();
   }
 
   return (
@@ -99,60 +66,18 @@ export function HeroSearchForm({ catalogue }: { catalogue: SubjectCatalogue }) {
       onSubmit={(event) => event.preventDefault()}
       noValidate
     >
-      <div className="relative">
+      <div>
         <label className={labelClass} htmlFor={`${id}-subject`}>
           Subject
         </label>
-        <Input
+        <SubjectSearch
           id={`${id}-subject`}
           className={cn(controlClass, "px-4")}
-          value={subjectText}
-          onChange={(event) => changeSubjectText(event.target.value)}
-          onFocus={() => setOpen(!subject)}
-          onBlur={() => setOpen(false)}
-          onKeyDown={handleSubjectKey}
+          subjects={catalogue.subjects}
+          value={subject}
+          onChange={changeSubject}
           placeholder="e.g. GCSE Maths"
-          role="combobox"
-          aria-expanded={showSuggestions}
-          aria-controls={`${id}-subjects`}
-          aria-autocomplete="list"
-          aria-activedescendant={
-            showSuggestions ? `${id}-subject-${active}` : undefined
-          }
-          autoComplete="off"
         />
-        {showSuggestions ? (
-          <ul
-            id={`${id}-subjects`}
-            role="listbox"
-            aria-label="Subjects"
-            className="absolute z-30 mt-2 max-h-60 w-full overflow-y-auto rounded-2xl border bg-white p-1 shadow-lg"
-            // Keeps the focus in the box while the list is clicked or scrolled.
-            onMouseDown={(event) => event.preventDefault()}
-          >
-            {suggestions.map((suggestion, index) => (
-              <li
-                key={suggestion.id}
-                id={`${id}-subject-${index}`}
-                ref={(item) => {
-                  if (index === active)
-                    item?.scrollIntoView({ block: "nearest" });
-                }}
-                role="option"
-                aria-selected={index === active}
-                className={cn(
-                  "cursor-pointer rounded-xl px-3 py-2 text-sm",
-                  index === active
-                    ? "bg-primary text-primary-foreground"
-                    : "hover:bg-muted",
-                )}
-                onClick={() => chooseSubject(suggestion)}
-              >
-                {suggestion.name}
-              </li>
-            ))}
-          </ul>
-        ) : null}
       </div>
 
       <div>
@@ -185,7 +110,7 @@ export function HeroSearchForm({ catalogue }: { catalogue: SubjectCatalogue }) {
                 {group.levels.map(({ position, name }) => (
                   <SelectItem
                     key={position}
-                    value={`${group.code}:${position}`}
+                    value={levelKey(group.code, position)}
                   >
                     {name}
                   </SelectItem>

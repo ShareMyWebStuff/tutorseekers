@@ -24,8 +24,11 @@ export const currentUser = cache(async (): Promise<CurrentUser | null> => {
 export const activityCenterPath = (userId: string) =>
   `/member/${userId}/activity-center` as const;
 
+/** The pages that edit a part of the profile. */
+export type ProfileSection = "about" | "overview" | "subjects" | "languages";
+
 /** Someone's own profile, or one of the pages that edit it. */
-export const profilePath = (userId: string, section?: "about" | "overview") =>
+export const profilePath = (userId: string, section?: ProfileSection) =>
   `/member/${userId}/profile${section ? (`/${section}` as const) : ""}` as const;
 
 /** For pages: sends signed-out visitors to sign in. */
@@ -36,10 +39,20 @@ export async function requireUser(returnTo: ReturnPath): Promise<CurrentUser> {
 /** For profile pages: people only ever see their own. */
 export async function requireProfileOwner(
   userId: string,
-  section?: "about" | "overview",
+  section?: ProfileSection,
 ): Promise<CurrentUser> {
   const user = await requireUser("/member/profile");
   if (userId !== user.id) redirect(profilePath(user.id, section));
+  return user;
+}
+
+/** For the parts of the profile that only tutors have. */
+export async function requireTutor(
+  userId: string,
+  section: ProfileSection,
+): Promise<CurrentUser> {
+  const user = await requireProfileOwner(userId, section);
+  if (user.role !== "tutor") redirect(profilePath(user.id));
   return user;
 }
 

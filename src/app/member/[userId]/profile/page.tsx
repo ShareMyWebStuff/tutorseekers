@@ -7,6 +7,7 @@ import { HeaderCard } from "@/components/profile/header-card";
 import { TutorProfile } from "@/components/profile/tutor-profile";
 import { buttonVariants } from "@/components/ui/button";
 import { getOwnProfile } from "@/lib/profile/read";
+import { getKnownLanguages, getTaughtSubjects } from "@/lib/profile/teaching";
 import {
   activityCenterPath,
   profilePath,
@@ -56,7 +57,19 @@ export default async function ProfilePage({
         ) : null}
       </header>
 
-      {role === "tutor" ? <TutorProfile profile={profile} {...links} /> : null}
+      {role === "tutor" ? (
+        <TutorProfile
+          profile={profile}
+          subjects={await getTaughtSubjects(id)}
+          languages={await getKnownLanguages(id)}
+          links={{
+            about: links.aboutHref,
+            overview: links.overviewHref,
+            subjects: profilePath(id, "subjects"),
+            languages: profilePath(id, "languages"),
+          }}
+        />
+      ) : null}
       {role === "parent" || role === "student" ? (
         <FamilyProfile
           profile={profile}

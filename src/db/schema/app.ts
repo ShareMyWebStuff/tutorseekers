@@ -2,6 +2,8 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   char,
+  check,
+  foreignKey,
   index,
   integer,
   pgTable,
@@ -214,6 +216,78 @@ export const subjectLevelGroups = pgTable(
     groupCode: text("group_code").notNull(),
   },
   (table) => [primaryKey({ columns: [table.subjectId, table.groupCode] })],
+);
+
+/**
+ * What a tutor teaches, and their hourly rates in pence. A rate is null when
+ * they do not teach that way. Levels can have different rates.
+ */
+export const profileSubjects = pgTable(
+  "profile_subjects",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "cascade" }),
+    subjectId: integer("subject_id")
+      .notNull()
+      .references(() => subjects.id),
+    groupCode: text("group_code").notNull(),
+    position: smallint("position").notNull(),
+    inPersonPence: integer("in_person_pence"),
+    onlinePence: integer("online_pence"),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.userId, table.subjectId, table.groupCode, table.position],
+    }),
+    foreignKey({
+      name: "profile_subjects_level_fk",
+      columns: [table.groupCode, table.position],
+      foreignColumns: [subjectLevels.groupCode, subjectLevels.position],
+    }),
+    // For finding the tutors of a subject.
+    index("profile_subjects_search_idx").on(
+      table.subjectId,
+      table.groupCode,
+      table.position,
+    ),
+    check(
+      "profile_subjects_has_rate",
+      // A plain comparison with null would let a row with no rates through.
+      sql`coalesce(${table.inPersonPence}, 0) > 0 OR coalesce(${table.onlinePence}, 0) > 0`,
+    ),
+  ],
+);
+
+export const languages = pgTable("languages", {
+  id: integer("id").primaryKey(),
+  name: text("name").notNull().unique(),
+});
+
+/** How well someone speaks or writes a language, from least to most. */
+export const languageLevels = pgTable("language_levels", {
+  id: integer("id").primaryKey(),
+  name: text("name").notNull().unique(),
+});
+
+export const profileLanguages = pgTable(
+  "profile_languages",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "cascade" }),
+    languageId: integer("language_id")
+      .notNull()
+      .references(() => languages.id),
+    isNative: boolean("is_native").notNull(),
+    spokenLevelId: integer("spoken_level_id")
+      .notNull()
+      .references(() => languageLevels.id),
+    writtenLevelId: integer("written_level_id")
+      .notNull()
+      .references(() => languageLevels.id),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.languageId] })],
 );
 
 /** What the header icons show. Saved, so people who are away see them later. */

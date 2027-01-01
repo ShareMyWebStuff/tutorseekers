@@ -104,18 +104,20 @@ export function StepPasswordField({
 
 export type StepOption = { value: string; label: string };
 
-/** Starts at "Not Selected", which is an empty value. */
+/** Starts at "Not Selected", or `emptyLabel`, which is an empty value. */
 export function StepSelectField({
   options,
+  emptyLabel = "Not Selected",
   value,
   onChange,
   ...shared
 }: Shared & {
   options: readonly StepOption[];
+  emptyLabel?: string;
   value: string;
   onChange: (value: string) => void;
 }) {
-  const items = [{ value: "", label: "Not Selected" }, ...options];
+  const items = [{ value: "", label: emptyLabel }, ...options];
   return (
     <StepField {...shared}>
       <Select

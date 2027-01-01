@@ -3,10 +3,16 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { parseCsv } from "@/lib/csv";
 import type { Database } from ".";
-import { subjectLevelGroups, subjectLevels, subjects } from "./schema";
+import {
+  languageLevels,
+  languages,
+  subjectLevelGroups,
+  subjectLevels,
+  subjects,
+} from "./schema";
 
 const name = z.string().min(1);
-const subjectRow = z.object({ id: z.coerce.number().int().positive(), name });
+const namedRow = z.object({ id: z.coerce.number().int().positive(), name });
 const levelRow = z.object({
   group_code: name,
   group_name: name,
@@ -16,17 +22,19 @@ const levelRow = z.object({
 const linkRow = z.object({ subject: name, group_code: name });
 
 const read = async (file: string) =>
-  parseCsv(await readFile(`data/subjects/${file}`, "utf8"));
+  parseCsv(await readFile(`data/${file}`, "utf8"));
 
 /**
  * Loads the fixed lists. Runs on every deploy, so it only inserts and updates.
  * Returns how many rows changed.
  */
 export async function seed(db: Database): Promise<number> {
-  const subjectRows = z.array(subjectRow).parse(await read("subjects.csv"));
+  const subjectRows = z
+    .array(namedRow)
+    .parse(await read("subjects/subjects.csv"));
   const levelRows = z
     .array(levelRow)
-    .parse(await read("subject_levels.csv"))
+    .parse(await read("subjects/subject_levels.csv"))
     .map((row) => ({
       groupCode: row.group_code,
       groupName: row.group_name,
@@ -34,11 +42,18 @@ export async function seed(db: Database): Promise<number> {
       name: row.name,
     }));
 
+  const languageRows = z
+    .array(namedRow)
+    .parse(await read("languages/languages.csv"));
+  const languageLevelRows = z
+    .array(namedRow)
+    .parse(await read("languages/language_levels.csv"));
+
   const subjectIds = new Map(subjectRows.map(({ id, name }) => [name, id]));
   const groupCodes = new Set(levelRows.map((row) => row.groupCode));
   const linkRows = z
     .array(linkRow)
-    .parse(await read("subject_level_groups.csv"))
+    .parse(await read("subjects/subject_level_groups.csv"))
     .map(({ subject, group_code: groupCode }) => {
       const subjectId = subjectIds.get(subject);
       if (!subjectId || !groupCodes.has(groupCode)) {
@@ -48,14 +63,23 @@ export async function seed(db: Database): Promise<number> {
     });
 
   return db.transaction(async (tx) => {
-    const changedSubjects = await tx
-      .insert(subjects)
-      .values(subjectRows)
-      .onConflictDoUpdate({
-        target: subjects.id,
-        set: { name: sql`excluded.name` },
-        setWhere: sql`${subjects.name} <> excluded.name`,
-      });
+    const upsertNames = (
+      table: typeof subjects | typeof languages | typeof languageLevels,
+      rows: z.output<typeof namedRow>[],
+    ) =>
+      tx
+        .insert(table)
+        .values(rows)
+        .onConflictDoUpdate({
+          target: table.id,
+          set: { name: sql`excluded.name` },
+          setWhere: sql`${table.name} <> excluded.name`,
+        });
+    const changedNames = [
+      await upsertNames(subjects, subjectRows),
+      await upsertNames(languages, languageRows),
+      await upsertNames(languageLevels, languageLevelRows),
+    ];
     const changedLevels = await tx
       .insert(subjectLevels)
       .values(levelRows)
@@ -71,7 +95,7 @@ export async function seed(db: Database): Promise<number> {
       .insert(subjectLevelGroups)
       .values(linkRows)
       .onConflictDoNothing();
-    return [changedSubjects, changedLevels, newLinks].reduce(
+    return [...changedNames, changedLevels, newLinks].reduce(
       (total, { rowCount }) => total + (rowCount ?? 0),
       0,
     );
