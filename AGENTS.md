@@ -5,19 +5,20 @@ and decisions are in `PLAN.md`. Things only Dave can do are in `TODO-DAVE.md`.
 
 ## Commands
 
-| Command                                   | What it does                               |
-| ----------------------------------------- | ------------------------------------------ |
-| `npm run dev`                             | Run the site at http://localhost:3000      |
-| `npm run check`                           | Formatting, lint, types and tests          |
-| `npm run build`                           | Production build                           |
-| `npm run format`                          | Fix formatting                             |
-| `npm run db:up` / `db:down`               | Start or stop local PostGIS (needs Docker) |
-| `npm run db:generate`                     | Write a migration after a schema change    |
-| `npm run db:migrate` / `db:seed`          | Apply migrations / load the fixed lists    |
-| `npm run test:e2e`                        | Playwright journeys                        |
-| `npm run geonames:import -- GB`           | Load places and postcodes                  |
-| `npm run admin:grant -- user@example.com` | Make a verified user an admin              |
-| `npm run email:preview`                   | Preview the emails at port 3001            |
+| Command                                   | What it does                              |
+| ----------------------------------------- | ----------------------------------------- |
+| `npm run dev`                             | Run the site at http://localhost:3000     |
+| `npm run check`                           | Formatting, lint, types and tests         |
+| `npm run build`                           | Production build                          |
+| `npm run format`                          | Fix formatting                            |
+| `npm run db:up` / `db:down`               | Start or stop PostGIS and Soketi (Docker) |
+| `npm run db:generate`                     | Write a migration after a schema change   |
+| `npm run db:migrate` / `db:seed`          | Apply migrations / load the fixed lists   |
+| `npm run test:e2e`                        | Playwright journeys                       |
+| `npm run geonames:import -- GB`           | Load places and postcodes                 |
+| `npm run admin:grant -- user@example.com` | Make a verified user an admin             |
+| `npm run notify:test -- user@example.com` | Send a test live notification             |
+| `npm run email:preview`                   | Preview the emails at port 3001           |
 
 `npm run check` needs the local database running.
 
@@ -53,6 +54,8 @@ tests/unit            No database; tests/db uses a real test database; tests/e2e
   (`tutorseekers-co-uk`). Use the theme tokens in `globals.css`. The logo has
   pale lettering: always show it on the dark `primary` colour.
 - Links to pages that do not exist yet use `PlaceholderLink`, which stays put.
+- To tell someone about something, call `notify()` in `src/lib/notifications.ts`
+  after saving your change. It saves the notification and shows it live.
 - Places are never deleted or renumbered: users' profiles point to them.
 
 ## Security rules
@@ -67,4 +70,5 @@ tests/unit            No database; tests/db uses a real test database; tests/e2e
 - Other users may only ever see someone's town, never a postcode or address.
 - Google sign-in goes through `src/lib/google`, never Better Auth's own endpoints.
 - Do not reveal whether an email address has an account.
+- Soketi only ever carries "look again". Never send words or details through it.
 - Use only made-up people in seeds, tests and staging.

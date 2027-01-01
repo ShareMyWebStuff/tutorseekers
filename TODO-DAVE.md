@@ -22,6 +22,13 @@ your computer without any of them.
 
 Until the secrets exist, the deploy skips itself and the checks still run.
 
+## Check soon
+
+- [ ] **Made-up secrets:** in Railway, look at `BETTER_AUTH_SECRET` in **web >
+      Variables** and `POSTGRES_PASSWORD` in **database > Variables**. Each should
+      be long random text. If either is literally `secret(48)`, tell me before
+      changing it: Railway's guide now writes that setting in a different way.
+
 ## Before real people use it
 
 - [ ] **Legal pages:** the four pages under `/company/legal` use the wording from

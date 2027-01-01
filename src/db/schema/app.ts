@@ -11,6 +11,7 @@ import {
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
+import { notificationKinds } from "../../lib/notification-types";
 import { geographyPoint } from "../geography";
 import { user } from "./auth";
 
@@ -160,6 +161,30 @@ export const subjectLevelGroups = pgTable(
     groupCode: text("group_code").notNull(),
   },
   (table) => [primaryKey({ columns: [table.subjectId, table.groupCode] })],
+);
+
+/** What the header icons show. Saved, so people who are away see them later. */
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** Which icon it belongs to. */
+    kind: text("kind", { enum: notificationKinds }).notNull(),
+    title: text("title").notNull(),
+    body: text("body"),
+    /** A page on this site, starting with a slash. */
+    href: text("href"),
+    createdAt: time("created_at").notNull().defaultNow(),
+    readAt: time("read_at"),
+  },
+  (table) => [
+    index("notifications_unread_idx")
+      .on(table.userId, table.kind, table.id)
+      .where(sql`${table.readAt} IS NULL`),
+  ],
 );
 
 /** Counts requests to our own endpoints. Better Auth has its own table. */

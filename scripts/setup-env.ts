@@ -11,6 +11,11 @@ if (existsSync(".env")) {
     DATABASE_URL:
       "postgres://tutorseekers:tutorseekers@localhost:5433/tutorseekers",
     BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
+    SOKETI_APP_ID: "tutorseekers",
+    SOKETI_APP_KEY: "local-key",
+    SOKETI_APP_SECRET: "local-secret",
+    SOKETI_URL: "http://localhost:6001",
+    SOKETI_PUBLIC_URL: "http://localhost:6001",
   };
   const text = readFileSync(".env.example", "utf8").replace(
     /^(\w+)=$/gm,

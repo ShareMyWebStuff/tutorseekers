@@ -32,6 +32,16 @@ minutes. Until then, sign-up asks for a typed town, and searches find nothing.
 npm run geonames:import -- GB
 ```
 
+**Live notifications** come from Soketi, which `npm run db:up` also starts. Sign in,
+leave the page open, then run this to see one arrive:
+
+```bash
+npm run notify:test -- you@example.com
+```
+
+If your `.env` is older than this feature, copy the five `SOKETI_` names from
+`.env.example`, with the values in `scripts/setup-env.ts`.
+
 **An admin account:** sign up and verify as normal, then run:
 
 ```bash

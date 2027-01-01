@@ -10,7 +10,7 @@ If the GitHub secrets are missing, the checks still run and the deploy is
 skipped with a note.
 
 Each deploy: creates any missing Cloudflare buckets, shows and applies changes
-to `.railway/railway.ts`, builds the `Dockerfile`, updates the database, then
+to `.railway/railway.ts`, gives Soketi a public address if it has none, builds the `Dockerfile`, updates the database, then
 waits for `/api/health`. If any step fails, the old version stays online.
 
 **A deploy can never delete a Railway service, volume or setting.** If a change
@@ -60,7 +60,7 @@ railway init --name tutorseekers
 railway environment new staging
 ```
 
-Create the staging database and web service. Read the plan before applying it:
+Create the staging database, Soketi and web service. Read the plan before applying it:
 
 ```bash
 railway config plan --environment staging
@@ -75,6 +75,9 @@ Give the web service an address:
 ```bash
 railway domain --service web --environment staging
 ```
+
+Soketi sends the live notifications. Each deploy gives it an address by itself,
+so there is nothing to do for it here or in step 4.
 
 ### 4. Railway settings
 
@@ -184,6 +187,29 @@ npm run geonames:production -- GB
 It is safe to repeat whenever you want fresh data. It changes everything in one
 go, or nothing. It stops if the new files have over 10% fewer rows than last
 time. If you are sure they are right, add `--force`.
+
+## Live notifications
+
+Soketi runs as its own service, **soketi**, and has no data to back up. If it
+stops, the site carries on: notifications are saved, and show on the next page.
+
+To check it, sign in on the site and leave the page open. Then run this with that
+account's email address. The number on the envelope icon should go up without
+reloading:
+
+```bash
+railway ssh --environment staging --service web -- npm run notify:test -- user@example.com
+```
+
+If it only appears after reloading:
+
+1. In Railway, check that **soketi** is running, and has an address on port 6001
+   under **Settings > Networking**.
+2. Check that **web > Variables** shows that address in `SOKETI_PUBLIC_URL`. If
+   it does not, redeploy **web**.
+3. Look for "Live notification not sent" in the logs of **web**.
+
+Keep Soketi at one copy. Several copies need Redis, or some people miss out.
 
 ## Make an admin
 
