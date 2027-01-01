@@ -110,12 +110,12 @@ Profile pages (1 January 2027)
   1. The profile page, About You and Profile Details (done)
   2. Languages and subjects (done)
   3. Photo and video (done)
-  4. Qualifications
+  4. Qualifications (done)
   5. Availability, with holidays and illness
   6. The public profile, and the tips pages
   7. Admin checks of tutors' words, qualifications and DBS
 - "Create / Amend Profile" opens `/member/{user id}/profile`. Tutors, families and admins see different pages, as on the original. Anyone who opens someone else's is sent to their own.
-- Parts from later stages are shown empty, with placeholder links. They count as missing in a tutor's profile strength, so nobody can pass 40% yet, or 60% once photos can be approved.
+- Parts from later stages are shown empty, with placeholder links. They count as missing in a tutor's profile strength, so nobody can pass 60% yet, or 80% once photos can be approved.
 - A tutor's title and About You wait for an admin before others see them, in `profile_title_changes` and `profile_about_changes`. The approved words stay up meanwhile. **Nobody can approve them until stage 7.** Parents', students' and admins' words need no check, as on the original.
 - The original's automatic check of the words used Amazon's AI, so it is left out. Its `user_details_unverified` and `user_verifications` tables are not needed: what is waiting can be seen from the tables above.
 - Tutors see their waiting title. The original hid it until it was approved, which looked as if it had not been saved.
@@ -131,6 +131,11 @@ Profile pages (1 January 2027)
 - Cameras and phones hide the place a photo or video was taken inside the file. That is removed, as others may only know someone's town. Action cameras can record a route in another way, which is not removed.
 - Videos are not converted, so a few kinds, such as some iPhone ones, may not play in every browser. The length is advice and is not checked, as on the original.
 - Files have no public address. `/api/media/{id}` checks who is asking each time.
+- Tutors can have up to 10 qualifications, each with its subjects and its own certificate. Any change means an admin has to check it again, as on the original. **Nobody can approve them until stage 7.** They count towards profile strength as soon as they are added, as on the original.
+- The original threw away the "Qualification name" without saying so. Here it is saved, and is optional. It also refused institutes under 4 letters while suggesting "AQA" and "OCR", so 2 is enough here.
+- The certificate is sent with the details when the qualification is saved. The original sent it first, which left files behind when someone gave up.
+- Certificates can be PDFs, which are kept exactly as they are and are downloaded rather than opened, as they can hold scripts. Only the tutor can open them. The original's separate page of certificates is left out, as each one is shown where it is edited.
+- DBS certificates are on the original's separate verification pages, not this one, so they are left for stage 7. Until then the profile says "No" for DBS.
 - R2 only accepts Amazon's way of signing requests. `src/lib/files/r2.ts` does that in a few lines, so there is still no Amazon package. It matches the published example but has not been tried with the real R2 yet.
 - Uploads skip `src/proxy.ts`, because Next.js cuts files over 10MB short there. They need a signed-in user, so staging's password is not needed as well.
 - The original said videos are checked automatically first. That used Amazon's AI, so it is left out.

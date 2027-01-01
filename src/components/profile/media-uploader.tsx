@@ -1,24 +1,13 @@
 "use client";
 
-import {
-  AlertCircle,
-  CheckCircle2,
-  Info,
-  Lightbulb,
-  UploadCloud,
-} from "lucide-react";
+import { AlertCircle, CheckCircle2, Info, Lightbulb } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FormMessage } from "@/components/form/form-message";
 import { Button } from "@/components/ui/button";
-import {
-  inMegabytes,
-  mediaRules,
-  photoSize,
-  type MediaKind,
-} from "@/lib/files/rules";
+import { mediaRules, photoSize, type MediaKind } from "@/lib/files/rules";
 import { uploadMedia } from "@/lib/profile/upload";
-import { cn } from "@/lib/utils";
+import { FilePicker, fileProblem } from "./file-picker";
 import { PhotoCropper } from "./photo-cropper";
 
 const tips = {
@@ -36,12 +25,11 @@ export function MediaUploader({
   galleryHref: string;
 }) {
   const router = useRouter();
-  const { accept, formats, maxBytes, limit } = mediaRules[kind];
+  const rules = mediaRules[kind];
   const [picked, setPicked] = useState<{ file: File; url: string } | null>(
     null,
   );
   const [problem, setProblem] = useState<string | null>(null);
-  const [isOver, setIsOver] = useState(false);
   /** How much has been sent. Null when nothing is being uploaded. */
   const [percent, setPercent] = useState<number | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -51,19 +39,11 @@ export function MediaUploader({
     if (picked) return () => URL.revokeObjectURL(picked.url);
   }, [picked]);
 
-  async function pick(file: File | undefined) {
-    if (!file || isBusy) return;
+  async function pick(file: File) {
     setProblem(null);
-    const extension = `.${file.name.split(".").pop()?.toLowerCase()}`;
-    const isKnown = accept
-      .split(",")
-      .some((each) => each === file.type || each === extension);
-    if (!isKnown) {
-      setProblem(`Please choose a ${formats} ${kind}.`);
-    } else if (file.size > maxBytes) {
-      setProblem(
-        `That ${kind} is too large. The most is ${inMegabytes(maxBytes)}.`,
-      );
+    const wrong = fileProblem(file, kind, rules);
+    if (wrong) {
+      setProblem(wrong);
     } else if (kind === "photo" && !(await isLargeEnough(file))) {
       setProblem(
         `We could not use that photo. It must be at least ${photoSize.min} by ${photoSize.min} pixels.`,
@@ -92,7 +72,7 @@ export function MediaUploader({
 
   return (
     <>
-      {kind === "video" ? <VideoRules limit={limit} /> : null}
+      {kind === "video" ? <VideoRules limit={rules.limit} /> : null}
 
       {picked && kind === "photo" ? (
         <PhotoCropper key={picked.url} url={picked.url} canvasRef={canvasRef} />
@@ -109,49 +89,17 @@ export function MediaUploader({
         </section>
       ) : null}
 
-      <div>
-        <input
-          id="media-file"
-          type="file"
-          accept={accept}
-          disabled={isBusy}
-          className="peer sr-only"
-          onChange={(event) => {
-            void pick(event.target.files?.[0]);
-            // So that picking the same file again still counts.
-            event.target.value = "";
-          }}
-        />
-        <label
-          htmlFor="media-file"
-          onDragOver={(event) => {
-            event.preventDefault();
-            setIsOver(true);
-          }}
-          onDragLeave={() => setIsOver(false)}
-          onDrop={(event) => {
-            event.preventDefault();
-            setIsOver(false);
-            void pick(event.dataTransfer.files[0]);
-          }}
-          className={cn(
-            "flex min-h-48 cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-4 py-8 text-center peer-focus-visible:ring-3 peer-focus-visible:ring-ring",
-            isOver ? "border-primary bg-[#eaf4ff]" : "border-[#b9d4f3]",
-          )}
-        >
-          <span className="flex size-16 items-center justify-center rounded-full bg-[#eaf4ff] text-primary">
-            <UploadCloud className="size-9" aria-hidden="true" />
-          </span>
-          <span className="text-lg font-semibold">
-            {picked
-              ? `Choose a different ${kind}`
-              : `Drag and drop a ${kind} here, or click to choose a file`}
-          </span>
-          <span className="text-brand-slate">
-            {formats}, up to {inMegabytes(maxBytes)}
-          </span>
-        </label>
-      </div>
+      <FilePicker
+        id="media-file"
+        rules={rules}
+        disabled={isBusy}
+        title={
+          picked
+            ? `Choose a different ${kind}`
+            : `Drag and drop a ${kind} here, or click to choose a file`
+        }
+        onPick={(file) => void pick(file)}
+      />
 
       {problem ? <FormMessage kind="error">{problem}</FormMessage> : null}
 

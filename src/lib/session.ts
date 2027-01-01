@@ -33,7 +33,9 @@ export type ProfileSection =
   | "photos"
   | "photos/add"
   | "videos"
-  | "videos/add";
+  | "videos/add"
+  | "qualifications"
+  | `qualifications/${string}`;
 
 /** Someone's own profile, or one of the pages that edit it. */
 export const profilePath = (userId: string, section?: ProfileSection) =>

@@ -132,3 +132,75 @@ export const activeMediaSchema = z.object({
   id: z.uuid().nullable(),
 });
 export const removeMediaSchema = z.object({ id: z.uuid() });
+
+/** Suggestions. Tutors can type any other. */
+export const qualificationLevels = [
+  "GCSE",
+  "O-Level",
+  "CSE",
+  "A-Level",
+  "AS-Level",
+  "T Level",
+  "BTEC",
+  "NVQ",
+  "VRQ",
+  "Functional Skills",
+  "Entry Level",
+  "Level 1",
+  "Level 2",
+  "Level 3",
+  "Level 4",
+  "Level 5",
+  "Level 6",
+  "Level 7",
+  "Level 8",
+  "Certificate",
+  "Diploma",
+  "HNC",
+  "HND",
+  "CertHE",
+  "DipHE",
+  "Foundation Degree",
+  "Degree",
+  "Bachelor's Degree",
+  "Master's Degree",
+  "Doctorate",
+  "PGCE",
+  "QTS",
+  "IB Diploma",
+  "Access to HE",
+  "Scottish National 5",
+  "Scottish Higher",
+  "Advanced Higher",
+  "Apprenticeship",
+  "Other",
+];
+
+/** This year and the 60 before it, newest first. */
+export const qualificationYears = () =>
+  Array.from({ length: 61 }, (_, ago) => new Date().getFullYear() - ago);
+
+export const MAX_QUALIFICATION_SUBJECTS = 30;
+
+export const qualificationSchema = z.strictObject({
+  /** The one to change. Left out when adding one. */
+  id: z.uuid().optional(),
+  name: text("Qualification name", 0, 100),
+  institute: text("Institute or awarding body", 2, 100),
+  level: text("Level", 2, 25),
+  year: z.number().refine((year) => qualificationYears().includes(year), {
+    message: "Please select the year it was awarded.",
+  }),
+  subjects: z
+    .array(
+      z.strictObject({
+        subject: text("Subject", 1, 80),
+        grade: text("Grade", 1, 20),
+      }),
+    )
+    .min(1)
+    .max(MAX_QUALIFICATION_SUBJECTS),
+});
+export type QualificationInput = z.output<typeof qualificationSchema>;
+
+export const removeQualificationSchema = z.object({ id: z.uuid() });

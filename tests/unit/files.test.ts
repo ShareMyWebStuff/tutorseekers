@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
+import { prepareCertificate } from "@/lib/files/certificate";
 import { preparePhoto } from "@/lib/files/photo";
 import { signRequest } from "@/lib/files/r2";
 import { folderStore, fileStore, r2Store } from "@/lib/files/store";
@@ -147,5 +148,35 @@ it("refuses files that are not whole videos", async () => {
     webm.subarray(0, 40),
   ]) {
     expect(await prepareVideo(await write(contents))).toBeNull();
+  }
+});
+
+it("cleans pictures of certificates, keeps whole PDFs, and refuses the rest", async () => {
+  const picture = sharp({
+    create: { width: 3000, height: 1000, channels: 3, background: "white" },
+  }).withExif({ IFD0: { Copyright: "SECRET-PLACE" } });
+  const saved = await prepareCertificate(
+    await write(await picture.clone().jpeg().toBuffer()),
+  );
+  const bytes = Buffer.from(await saved!.arrayBuffer());
+  expect(saved?.type).toBe("image/jpeg");
+  expect(bytes.toString("latin1")).not.toContain("SECRET-PLACE");
+  // The shape is kept, unlike a profile photo.
+  expect(await sharp(bytes).metadata()).toMatchObject({
+    width: 2400,
+    height: 800,
+  });
+
+  const pdf = "%PDF-1.4\nmade up\n%%EOF\n";
+  const kept = await prepareCertificate(await write(pdf));
+  expect(kept?.type).toBe("application/pdf");
+  expect(await kept?.text()).toBe(pdf);
+
+  for (const wrong of [
+    "%PDF-1.4 cut short",
+    "<html>%PDF-1.4 %%EOF</html>",
+    await picture.clone().webp().toBuffer(),
+  ]) {
+    expect(await prepareCertificate(await write(wrong))).toBeNull();
   }
 });

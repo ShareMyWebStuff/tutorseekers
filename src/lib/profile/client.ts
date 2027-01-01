@@ -8,7 +8,8 @@ export async function saveProfile(
     | "languages"
     | "languages/remove"
     | "media/active"
-    | "media/remove",
+    | "media/remove"
+    | "qualifications/remove",
   values: object,
 ): Promise<string | null> {
   try {

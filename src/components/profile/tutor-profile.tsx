@@ -8,7 +8,6 @@ import {
   ClipboardCheck,
   Eye,
   Gauge,
-  GraduationCap,
   Languages,
   Lightbulb,
   MinusCircle,
@@ -20,12 +19,14 @@ import {
 import { MaybeLink } from "@/components/maybe-link";
 import { PlaceholderLink } from "@/components/placeholder-link";
 import { buttonVariants } from "@/components/ui/button";
+import type { OwnQualification } from "@/lib/profile/qualifications";
 import type { OwnProfile } from "@/lib/profile/read";
 import type { KnownLanguage, TaughtSubject } from "@/lib/profile/teaching";
 import { cn } from "@/lib/utils";
 import { AboutCard } from "./about-card";
 import { CardHeading, EmptyState, panelStyle, SectionCard } from "./cards";
 import { HeaderCard, type MediaSummary } from "./header-card";
+import { QualificationsCard } from "./qualifications-card";
 import { ProfileTable } from "./profile-table";
 import { TaughtSubjects } from "./taught-subjects";
 
@@ -34,7 +35,13 @@ const arrowLink =
 
 /** The pages that edit each part. */
 type Links = Record<
-  "about" | "overview" | "subjects" | "languages" | "photos" | "videos",
+  | "about"
+  | "overview"
+  | "subjects"
+  | "languages"
+  | "photos"
+  | "videos"
+  | "qualifications",
   string
 >;
 
@@ -48,6 +55,7 @@ export function TutorProfile({
   video,
   subjects,
   languages,
+  qualifications,
   links,
 }: {
   profile: OwnProfile;
@@ -56,6 +64,7 @@ export function TutorProfile({
   video: MediaProgress;
   subjects: TaughtSubject[];
   languages: KnownLanguage[];
+  qualifications: OwnQualification[];
   links: Links;
 }) {
   const progress = {
@@ -65,6 +74,7 @@ export function TutorProfile({
     hasAbout: Boolean(profile.about.text.aboutYou),
     hasSubjects: subjects.length > 0,
     hasLanguages: languages.length > 0,
+    hasQualifications: qualifications.length > 0,
   };
   return (
     <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
@@ -88,7 +98,7 @@ export function TutorProfile({
             <EmptyState>No subjects entered.</EmptyState>
           )}
         </SectionCard>
-        {/* These two have no pages yet, so they are always empty. */}
+        {/* This has no page yet, so it is always empty. */}
         <SectionCard
           title="Tutoring Availability"
           icon={CalendarDays}
@@ -96,13 +106,10 @@ export function TutorProfile({
         >
           <EmptyState>No availability has been set for this week.</EmptyState>
         </SectionCard>
-        <SectionCard
-          title="Qualifications"
-          icon={GraduationCap}
-          action={{ label: "Edit" }}
-        >
-          <EmptyState>No qualifications entered.</EmptyState>
-        </SectionCard>
+        <QualificationsCard
+          qualifications={qualifications}
+          qualificationsHref={links.qualifications}
+        />
         <SectionCard
           title="Languages"
           icon={Languages}
@@ -233,6 +240,7 @@ function Progress({
   hasAbout,
   hasSubjects,
   hasLanguages,
+  hasQualifications,
   links,
 }: {
   photo: MediaProgress;
@@ -240,6 +248,7 @@ function Progress({
   hasAbout: boolean;
   hasSubjects: boolean;
   hasLanguages: boolean;
+  hasQualifications: boolean;
   links: Links;
 }) {
   const checks: Check[] = [
@@ -262,7 +271,12 @@ function Progress({
       href: links.subjects,
     },
     { label: "Tutoring availability", action: "Add availability" },
-    { label: "Qualifications", action: "Add details" },
+    {
+      label: "Qualifications",
+      action: "Add details",
+      isComplete: hasQualifications,
+      href: `${links.qualifications}/add`,
+    },
     {
       label: "Languages",
       action: "Optional",

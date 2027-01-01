@@ -17,7 +17,7 @@ your computer without any of them.
       Railway. Until then the Google buttons say they are not available yet.
 - [ ] **Photos and videos:** create a Cloudflare token for the photo bucket and
       add three values to Railway (step 2, part 4, then step 4). Until then the
-      site says photos and videos cannot be added yet.
+      site says photos, videos and certificates cannot be added yet.
 - [ ] **GitHub secrets:** add `RAILWAY_TOKEN_STAGING`, `CLOUDFLARE_ACCOUNT_ID`
       and `CLOUDFLARE_API_TOKEN` (step 5).
 - [ ] **First deploy:** re-run the latest **Ship** run on `staging`, then follow
@@ -44,7 +44,7 @@ Until the secrets exist, the deploy skips itself and the checks still run.
 - [ ] **Google in the privacy policy:** it does not yet say that people can sign in
       with Google, or that we receive their name and email address.
 - [ ] **Photos and videos in the privacy policy:** it does not yet say that we
-      keep people's profile photos and videos.
+      keep people's profile photos and videos, or tutors' certificates.
 - [ ] **Data protection:** the site stores names, addresses and postcodes. Check
       whether you must register with the ICO:
       https://ico.org.uk/for-organisations/data-protection-fee/

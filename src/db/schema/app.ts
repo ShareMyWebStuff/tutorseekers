@@ -179,6 +179,49 @@ export const profileMedia = pgTable(
   ],
 );
 
+/**
+ * What tutors have studied. The certificates are kept with the photos, named
+ * after `file_id`. Saving one again means an admin has to check it again.
+ */
+export const qualifications = pgTable(
+  "qualifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "cascade" }),
+    /** Such as "BSc Mathematics". May be empty. */
+    name: text("name").notNull(),
+    institute: text("institute").notNull(),
+    level: text("level").notNull(),
+    year: smallint("year").notNull(),
+    /** New each time the file changes. */
+    fileId: uuid("file_id").notNull().unique(),
+    fileType: text("file_type").notNull(),
+    /** Null until an admin approves it. */
+    approvedAt: time("approved_at"),
+    /** Why an admin turned it down. */
+    note: text("note"),
+    submittedAt: time("submitted_at").notNull().defaultNow(),
+    createdAt: time("created_at").notNull().defaultNow(),
+  },
+  (table) => [index("qualifications_user_idx").on(table.userId)],
+);
+
+export const qualificationSubjects = pgTable(
+  "qualification_subjects",
+  {
+    qualificationId: uuid("qualification_id")
+      .notNull()
+      .references(() => qualifications.id, { onDelete: "cascade" }),
+    /** The order they were entered in. */
+    position: smallint("position").notNull(),
+    subject: text("subject").notNull(),
+    grade: text("grade").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.qualificationId, table.position] })],
+);
+
 export const postcodes = pgTable(
   "postcodes",
   {

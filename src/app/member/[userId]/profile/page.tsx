@@ -14,6 +14,7 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import type { MediaKind } from "@/lib/files/rules";
 import { getOwnMedia, mediaUrl } from "@/lib/profile/media";
+import { getOwnQualifications } from "@/lib/profile/qualifications";
 import { getOwnProfile } from "@/lib/profile/read";
 import { getKnownLanguages, getTaughtSubjects } from "@/lib/profile/teaching";
 import {
@@ -97,12 +98,14 @@ export default async function ProfilePage({
           video={progress("video")}
           subjects={await getTaughtSubjects(id)}
           languages={await getKnownLanguages(id)}
+          qualifications={await getOwnQualifications(id)}
           links={{
             about: links.aboutHref,
             overview: links.overviewHref,
             subjects: profilePath(id, "subjects"),
             languages: profilePath(id, "languages"),
             photos: photosHref,
+            qualifications: profilePath(id, "qualifications"),
             videos: videosHref,
           }}
         />

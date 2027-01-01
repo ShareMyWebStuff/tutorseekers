@@ -21,6 +21,14 @@ export const mediaRules = {
   },
 } satisfies Record<MediaKind, object>;
 
+/** Proof of a qualification. Each one has its own. */
+export const certificateRules = {
+  limit: 10,
+  maxBytes: 10 * MB,
+  accept: "image/jpeg,image/png,application/pdf",
+  formats: "JPG, PNG or PDF",
+};
+
 export const inMegabytes = (bytes: number) => `${Math.round(bytes / MB)}MB`;
 
 /** Photos are square. */

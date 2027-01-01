@@ -42,7 +42,7 @@ Do these in order. Steps 1 to 5 get staging running.
    `tutorseekers-staging-photos` only. Copy its **Access Key ID** and **Secret
    Access Key** into step 4. Production needs its own, for
    `tutorseekers-production-photos`. Until then the site works, but says that
-   photos and videos cannot be added yet.
+   photos, videos and certificates cannot be added yet.
 
 ### 3. Railway
 
