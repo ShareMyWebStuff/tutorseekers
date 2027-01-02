@@ -11,6 +11,9 @@ import { cn } from "@/lib/utils";
 export const panelStyle =
   "min-w-0 rounded-xl border bg-card p-6 text-brand-ink shadow-sm";
 
+/** Every orange button on the profile page, so they are all one size. */
+export const profileButton = buttonVariants({ className: "min-w-36" });
+
 export function CardHeading({
   icon: Icon,
   children,
@@ -73,7 +76,7 @@ export function SectionCard({
           <MaybeLink
             href={action.href}
             aria-label={`${action.label} ${title}`}
-            className={buttonVariants({ size: "sm" })}
+            className={cn(profileButton, "ml-auto")}
           >
             {action.label}
           </MaybeLink>

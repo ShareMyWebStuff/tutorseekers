@@ -3,11 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { MaybeLink } from "@/components/maybe-link";
-import { buttonVariants } from "@/components/ui/button";
 import { joinedLabel } from "@/lib/profile/labels";
 import type { OwnProfile } from "@/lib/profile/read";
 import { cn } from "@/lib/utils";
-import { panelStyle, ReviewNote, StatusBadge } from "./cards";
+import { panelStyle, profileButton, ReviewNote, StatusBadge } from "./cards";
 import { Facts, studyFacts, tutoringFacts, yesNo } from "./facts";
 
 export const roundButton =
@@ -124,7 +123,7 @@ export function HeaderCard({
         <MaybeLink
           href={editHref}
           aria-label="Edit profile details"
-          className={cn(buttonVariants({ size: "sm" }), "ml-auto")}
+          className={cn(profileButton, "ml-auto")}
         >
           Edit
         </MaybeLink>

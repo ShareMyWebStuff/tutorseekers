@@ -115,6 +115,7 @@ Profile pages (1 January 2027)
   6. The public profile, and the tips pages (done)
   7. Admin checks of tutors' words, photos, videos, qualifications and DBS (done)
 - "Create / Amend Profile" opens `/member/{user id}/profile`. Tutors, families and admins see different pages, as on the original. Anyone who opens someone else's is sent to their own.
+- At Dave's request every orange button on the profile page is one size, set by `profileButton` in `src/components/profile/cards.tsx`. The original had several.
 - Parts from later stages are shown empty, with placeholder links. They count as missing in a tutor's profile strength, and photos and videos only count once approved.
 - A tutor's title and About You wait for an admin before others see them, in `profile_title_changes` and `profile_about_changes`. The approved words stay up meanwhile. Parents', students' and admins' words need no check, as on the original.
 - The original's automatic check of the words used Amazon's AI, so it is left out. Its `user_details_unverified` and `user_verifications` tables are not needed: what is waiting can be seen from the tables above.

@@ -16,7 +16,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { joinedLabel } from "@/lib/profile/labels";
 import type { OwnProfile } from "@/lib/profile/read";
 import { cn } from "@/lib/utils";
-import { panelStyle, RoundIcon } from "./cards";
+import { panelStyle, profileButton, RoundIcon } from "./cards";
 import { MediaNotes, ProfilePhoto, type MediaSummary } from "./header-card";
 
 const tips = [
@@ -78,7 +78,7 @@ export function FamilyProfile({
           </div>
         }
         action={
-          <Link href={overviewHref} className={buttonVariants()}>
+          <Link href={overviewHref} className={profileButton}>
             Edit profile
           </Link>
         }
@@ -100,7 +100,7 @@ export function FamilyProfile({
               <Link
                 href={aboutHref}
                 aria-label="Edit About You"
-                className={buttonVariants()}
+                className={cn(profileButton, "self-end sm:self-start")}
               >
                 Edit
               </Link>

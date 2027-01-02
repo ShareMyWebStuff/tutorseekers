@@ -23,6 +23,32 @@ async function openProfile(page: Page) {
   ).toBeVisible();
 }
 
+for (const [role, count] of [
+  ["parent", 2],
+  ["student", 2],
+  ["tutor", 6],
+  ["admin", 2],
+] as const) {
+  test(`the orange buttons on a ${role}'s profile all match`, async ({
+    page,
+  }) => {
+    await signInAs(page, role);
+    await openProfile(page);
+    const buttons = await main(page)
+      .getByRole("link")
+      .evaluateAll((links) =>
+        links.flatMap((link) => {
+          const style = getComputedStyle(link);
+          if (style.backgroundColor !== "rgb(240, 90, 40)") return [];
+          const { width, height } = link.getBoundingClientRect();
+          return [`${width}x${height} ${style.borderRadius} ${style.fontSize}`];
+        }),
+      );
+    expect(buttons).toHaveLength(count);
+    expect(new Set(buttons).size).toBe(1);
+  });
+}
+
 test("a parent edits their profile, and it shows at once", async ({ page }) => {
   await signInAs(page, "parent");
   await openProfile(page);
