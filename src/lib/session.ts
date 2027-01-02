@@ -106,6 +106,7 @@ export async function requireAdmin(): Promise<CurrentUser> {
 export const returnPaths = [
   "/member",
   "/member/profile",
+  "/member/messages",
   "/dashboard",
   "/places",
 ] as const;

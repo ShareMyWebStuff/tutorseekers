@@ -59,6 +59,7 @@ tests/unit            No database; tests/db uses a real test database; tests/e2e
 - What people may see of each other is decided in `src/lib/profile/public.ts`.
 - To tell someone about something, call `notify()` in `src/lib/notifications.ts`
   after saving your change. It saves the notification and shows it live.
+- Messages between people are in `src/lib/messaging`. Each person deletes only their own copy.
 - People's files go through `src/lib/files`, which removes where they were taken.
   Locally they are kept in `.uploads`. They never get a public address.
 - Places are never deleted or renumbered: users' profiles point to them.

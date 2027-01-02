@@ -519,6 +519,59 @@ export const notifications = pgTable(
   ],
 );
 
+/** Between two people. A new message to a tutor starts a new one. */
+export const conversations = pgTable(
+  "conversations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    starterId: text("starter_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    recipientId: text("recipient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: time("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("conversations_starter_idx").on(table.starterId),
+    index("conversations_recipient_idx").on(table.recipientId),
+    check(
+      "conversations_two_people",
+      sql`${table.starterId} <> ${table.recipientId}`,
+    ),
+  ],
+);
+
+/** Each person deletes their own copy. The row goes once both have. */
+export const messages = pgTable(
+  "messages",
+  {
+    id: serial("id").primaryKey(),
+    conversationId: uuid("conversation_id")
+      .notNull()
+      .references(() => conversations.id, { onDelete: "cascade" }),
+    senderId: text("sender_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    recipientId: text("recipient_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    createdAt: time("created_at").notNull().defaultNow(),
+    /** When the recipient had it on their screen. */
+    readAt: time("read_at"),
+    deletedBySender: boolean("deleted_by_sender").notNull().default(false),
+    deletedByRecipient: boolean("deleted_by_recipient")
+      .notNull()
+      .default(false),
+  },
+  (table) => [
+    index("messages_conversation_idx").on(table.conversationId, table.id),
+    index("messages_sender_idx").on(table.senderId),
+    index("messages_recipient_idx").on(table.recipientId),
+  ],
+);
+
 /** Counts requests to our own endpoints. Better Auth has its own table. */
 export const requestLimits = pgTable("request_limits", {
   key: text("key").primaryKey(),
