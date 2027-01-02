@@ -58,7 +58,7 @@ const accountStep = {
 export const nameStep = {
   preferredName: text("Preferred Name", 2, 50),
 };
-const tutorNameStep = {
+export const tutorNameStep = {
   title: z.enum(titles, "Title is required for tutors."),
   gender: z.enum(genders, "Gender is required for tutors."),
   firstName: text("Firstname", 1, 50),

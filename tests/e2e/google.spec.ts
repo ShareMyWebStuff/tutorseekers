@@ -112,6 +112,18 @@ test("someone signs up with Google after changing their mind once", async ({
   await googleAnswers(page, newEmail());
   await create.click();
   await expect(page).toHaveURL(activityCenter);
+  // There is no password to reset, and the address is Google's.
+  const main = page.getByRole("main");
+  await expect(main.getByRole("link", { name: "Settings" })).toBeVisible();
+  for (const name of ["Reset Password", "Change Email"]) {
+    await expect(main.getByRole("link", { name })).toHaveCount(0);
+  }
+  await page.goto("/member/reset-password");
+  await expect(main).toContainText("there is no password to reset");
+  await expect(main.getByRole("button")).toHaveCount(0);
+  await checkPage(page);
+  await page.goto("/member/change-email");
+  await expect(page).toHaveURL(activityCenter);
   await page.goto("/dashboard");
   await expect(page.locator("dl")).toContainText("Didsbury, Manchester");
 });

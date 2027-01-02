@@ -37,7 +37,7 @@ export default async function VerifyEmailPage({
           {error ? (
             <FormMessage kind="error">
               This link has expired or was already used. You can start again
-              from your dashboard.
+              from Change Email in your account settings.
             </FormMessage>
           ) : (
             <>
@@ -57,8 +57,8 @@ export default async function VerifyEmailPage({
               </p>
             </>
           )}
-          <Link href="/dashboard" className={buttonVariants()}>
-            Go to your dashboard
+          <Link href="/member/change-email" className={buttonVariants()}>
+            Go to Change Email
           </Link>
         </div>
       </FormCard>

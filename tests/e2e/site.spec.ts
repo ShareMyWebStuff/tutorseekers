@@ -95,7 +95,13 @@ test("signed-out visitors cannot use protected pages or the search", async ({
   page,
   request,
 }) => {
-  for (const path of ["/places", "/dashboard", "/member"]) {
+  for (const path of [
+    "/places",
+    "/dashboard",
+    "/member",
+    "/member/reset-password",
+    "/member/change-email",
+  ]) {
     await page.goto(path);
     await expect(page).toHaveURL(`/sign-in?next=${path}`);
   }

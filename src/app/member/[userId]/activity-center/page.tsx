@@ -10,6 +10,7 @@ import {
   requireUser,
   verificationPath,
 } from "@/lib/session";
+import { getSignInMethods } from "@/lib/sign-in-methods";
 import { accountTypes } from "@/lib/sign-up/schema";
 
 export const metadata: Metadata = { title: "Activity Center" };
@@ -22,6 +23,7 @@ export default async function ActivityCenterPage({
   const user = await requireUser("/member");
   // People only ever see their own.
   if ((await params).userId !== user.id) redirect(activityCenterPath(user.id));
+  const cards = activityCards(user, await getSignInMethods(user.id));
 
   return (
     <div className="mx-auto w-full max-w-[1280px] space-y-6 px-4 py-8 md:space-y-8 md:px-6 md:py-10">
@@ -45,7 +47,7 @@ export default async function ActivityCenterPage({
       ) : null}
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
-        {activityCards(user).map((card) => (
+        {cards.map((card) => (
           <ActivityCard key={card.title} {...card} />
         ))}
       </div>

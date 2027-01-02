@@ -1,7 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChangeEmailForm } from "@/components/auth/change-email-form";
 import { buttonVariants } from "@/components/ui/button";
 import { db } from "@/db";
 import { places, profiles } from "@/db/schema";
@@ -54,13 +53,6 @@ export default async function DashboardPage() {
       <Link href="/places" className={buttonVariants({ className: "mt-6" })}>
         Find nearby places
       </Link>
-      <section className="mt-12 max-w-md">
-        <h2 className="text-xl font-bold">Change your email address</h2>
-        <p className="mt-2 mb-5 text-muted-foreground">
-          We will ask you to confirm from both your old and new addresses.
-        </p>
-        <ChangeEmailForm currentEmail={user.email} />
-      </section>
     </div>
   );
 }

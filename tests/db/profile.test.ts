@@ -2,8 +2,10 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as aboutRoute } from "@/app/api/profile/about/route";
 import { POST as overviewRoute } from "@/app/api/profile/overview/route";
+import { POST as personalInfoRoute } from "@/app/api/profile/personal-info/route";
 import { db, pool } from "@/db";
 import {
+  account,
   places,
   postcodes,
   profileAbout,
@@ -14,6 +16,7 @@ import {
 } from "@/db/schema";
 import { getOwnProfile } from "@/lib/profile/read";
 import type { Role } from "@/lib/roles";
+import { getSignInMethods } from "@/lib/sign-in-methods";
 
 const signedIn = vi.hoisted(() => ({
   user: null as { id: string; role: string } | null,
@@ -99,6 +102,24 @@ const plainOverview = {
   postcode: "M20 2RN",
   placeId: 10,
   town: "Didsbury",
+  countryCode: "GB",
+};
+
+const personalInfo = async (body: unknown) =>
+  (await personalInfoRoute(request(body))).status;
+const personalDetails = {
+  preferredName: "Sammy",
+  title: "Dr",
+  firstName: "Samira",
+  lastName: "Example",
+  phone: "",
+  mobile: " 07700 900123 ",
+  addressLine1: "1 Test Street",
+  addressLine2: "",
+  postcode: "m202rn",
+  placeId: 10,
+  town: "Didsbury",
+  county: "Manchester",
   countryCode: "GB",
 };
 
@@ -266,6 +287,96 @@ describe("overview", () => {
       preferredName: "Sammy",
       placeId: 10,
       location: didsbury,
+    });
+  });
+});
+
+describe("personal info", () => {
+  it("is for signed-in tutors, and only what the form asks for", async () => {
+    as(null);
+    expect(await personalInfo(personalDetails)).toBe(401);
+    for (const role of ["parent", "student", "admin"] as const) {
+      as(role);
+      expect(await personalInfo(personalDetails)).toBe(403);
+    }
+    as("tutor");
+    for (const wrong of [
+      { userId: "bob" },
+      { gender: "Male" },
+      { title: "" },
+      { firstName: " " },
+      { county: "" },
+      { addressLine1: "" },
+      { mobile: "0".repeat(21) },
+      { postcode: "M20" },
+      { countryCode: "FR" },
+    ]) {
+      expect(await personalInfo({ ...personalDetails, ...wrong })).toBe(400);
+    }
+    expect((await getOwnProfile("ann")).firstName).toBeNull();
+  });
+
+  it("saves a tutor's own details, without touching their headline", async () => {
+    await db.update(profiles).set({ profileTitle: "Maths tutor" });
+    as("tutor");
+    expect(await personalInfo(personalDetails)).toBe(200);
+    expect(await getOwnProfile("ann")).toMatchObject({
+      preferredName: "Sammy",
+      honorific: "Dr",
+      firstName: "Samira",
+      lastName: "Example",
+      phone: null,
+      mobile: "07700 900123",
+      addressLine1: "1 Test Street",
+      addressLine2: null,
+      postcode: "M20 2RN",
+      county: "Manchester",
+      title: { text: "Maths tutor", status: "verified" },
+    });
+    const names = await db.select({ id: user.id, name: user.name }).from(user);
+    expect(names).toContainEqual({ id: "ann", name: "Sammy" });
+    expect(names).toContainEqual({ id: "bob", name: "Sam" });
+    expect((await getOwnProfile("bob")).firstName).toBeNull();
+  });
+
+  it("only accepts a town near the postcode", async () => {
+    as("tutor");
+    const far = { ...personalDetails, placeId: 13, town: "Far Away" };
+    expect(await personalInfo(far)).toBe(422);
+    expect((await getOwnProfile("ann")).preferredName).toBe("Sam");
+    const moved = { ...personalDetails, postcode: "M20 3AA", placeId: 11 };
+    expect(await personalInfo(moved)).toBe(200);
+    expect(await getOwnProfile("ann")).toMatchObject({
+      postcode: "M20 3AA",
+      placeId: 11,
+      town: "Withington",
+    });
+  });
+});
+
+describe("sign-in methods", () => {
+  const add = (providerId: string, password: string | null, day: number) =>
+    db.insert(account).values({
+      id: `${providerId}-${day}`,
+      accountId: "ann",
+      userId: "ann",
+      providerId,
+      password,
+      createdAt: new Date(2026, 0, day),
+      updatedAt: new Date(),
+    });
+
+  it("tells a password account from one made with Google", async () => {
+    await add("google", null, 2);
+    expect(await getSignInMethods("ann")).toEqual({
+      hasPassword: false,
+      createdWithGoogle: true,
+    });
+    // The password came first, and Google was linked to it later.
+    await add("credential", "hash", 1);
+    expect(await getSignInMethods("ann")).toEqual({
+      hasPassword: true,
+      createdWithGoogle: false,
     });
   });
 });

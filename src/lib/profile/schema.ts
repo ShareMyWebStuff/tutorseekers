@@ -7,6 +7,7 @@ import {
   nameStep,
   text,
   tutorLocationStep,
+  tutorNameStep,
 } from "@/lib/sign-up/schema";
 
 /** The profile rules, used by both the browser and the server. */
@@ -73,6 +74,18 @@ export const plainOverviewSchema = z.strictObject({
   countryCode: tutorLocationStep.countryCode,
 });
 export type PlainOverview = z.output<typeof plainOverviewSchema>;
+
+/** Tutors only. Full names, addresses and phone numbers stay private. */
+export const personalInfoSchema = z.strictObject({
+  preferredName: tutorNameStep.preferredName,
+  title: tutorNameStep.title,
+  firstName: tutorNameStep.firstName,
+  lastName: tutorNameStep.lastName,
+  phone: text("Phone", 0, 20),
+  mobile: text("Mobile", 0, 20),
+  ...tutorLocationStep,
+});
+export type PersonalInfo = z.output<typeof personalInfoSchema>;
 
 export const MAX_RATE = 999.99;
 

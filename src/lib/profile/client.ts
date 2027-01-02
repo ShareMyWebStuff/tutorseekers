@@ -6,6 +6,7 @@ export async function saveProfile(
   part:
     | "about"
     | "overview"
+    | "personal-info"
     | "subjects"
     | "subjects/remove"
     | "languages"

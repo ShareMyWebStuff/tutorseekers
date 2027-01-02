@@ -4,8 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { TextField } from "@/components/form/fields";
 import { FormMessage } from "@/components/form/form-message";
+import { StepTextField } from "@/components/sign-up/step-fields";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { authMessage } from "@/lib/messages";
@@ -22,7 +22,7 @@ export function ChangeEmailForm({ currentEmail }: { currentEmail: string }) {
       "This is already your email address",
     ),
   });
-  const { register, handleSubmit, formState } = useForm({
+  const { register, handleSubmit, formState, reset } = useForm({
     resolver: zodResolver(schema),
     defaultValues: { newEmail: "" },
   });
@@ -33,22 +33,22 @@ export function ChangeEmailForm({ currentEmail }: { currentEmail: string }) {
       newEmail,
       callbackURL: "/verify-email?status=email-change",
     });
-    setResult(
-      error
-        ? { kind: "error", text: authMessage(error) }
-        : {
-            kind: "success",
-            text: "We have sent an email to your current address. Open the link in it to confirm the change.",
-          },
-    );
+    if (error) return setResult({ kind: "error", text: authMessage(error) });
+    // The same whether or not the new address has an account.
+    setResult({
+      kind: "success",
+      text: `We have sent a confirmation link to ${currentEmail}. Once you open it, we will send another link to ${newEmail} to finish the change.`,
+    });
+    reset();
   });
 
   return (
     <form method="post" onSubmit={submit} noValidate className="grid gap-5">
-      <TextField
+      <StepTextField
         id="newEmail"
         type="email"
         label="New email address"
+        placeholder="name@example.com"
         autoComplete="email"
         error={formState.errors.newEmail?.message}
         {...register("newEmail")}
@@ -58,11 +58,10 @@ export function ChangeEmailForm({ currentEmail }: { currentEmail: string }) {
       ) : null}
       <Button
         type="submit"
-        variant="outline"
         disabled={formState.isSubmitting}
         className="justify-self-start"
       >
-        {formState.isSubmitting ? "Sending…" : "Change email address"}
+        {formState.isSubmitting ? "Sending…" : "Change email"}
       </Button>
     </form>
   );

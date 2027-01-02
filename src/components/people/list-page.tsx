@@ -4,7 +4,7 @@ import { BackLink } from "@/components/profile/back-link";
 import { RoundIcon } from "@/components/profile/cards";
 import { activityCenterPath } from "@/lib/session";
 
-/** A list of people, opened from the activity center. */
+/** A page opened from the activity center, such as a list of people. */
 export function ListPage({
   userId,
   title,

@@ -14,11 +14,14 @@ import {
 /** The back button around an editing form, which asks before losing changes. */
 export function EditorFrame({
   profileHref,
+  backLabel = "Back to Profile",
   isDirty,
   onSave,
   children,
 }: {
+  /** Where the back button leads. */
   profileHref: string;
+  backLabel?: string;
   isDirty: boolean;
   onSave: () => void;
   children: ReactNode;
@@ -33,7 +36,7 @@ export function EditorFrame({
         onClick={() => (isDirty ? setIsAsking(true) : router.push(profileHref))}
       >
         <ArrowLeft aria-hidden="true" />
-        Back to Profile
+        {backLabel}
       </Button>
       {children}
       <Dialog open={isAsking} onOpenChange={setIsAsking}>

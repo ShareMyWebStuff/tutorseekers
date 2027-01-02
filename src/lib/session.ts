@@ -65,6 +65,10 @@ export const profileVisitsPath = (userId: string) =>
 export const favouritesPath = (userId: string) =>
   `/member/${userId}/favourites` as const;
 
+/** Where tutors change their name, contact details and address. */
+export const personalInfoPath = (userId: string) =>
+  `/member/${userId}/personal-info` as const;
+
 /** What other people see. */
 export const publicProfilePath = (userId: string) =>
   `/members/${userId}` as const;
@@ -105,6 +109,16 @@ export async function requireVerification(
   return user;
 }
 
+/** For the page where tutors change their personal details. */
+export async function requirePersonalInfo(
+  userId: string,
+): Promise<CurrentUser> {
+  const user = await requireUser("/member");
+  if (user.role !== "tutor") redirect(activityCenterPath(user.id));
+  if (userId !== user.id) redirect(personalInfoPath(user.id));
+  return user;
+}
+
 export async function requireAdmin(): Promise<CurrentUser> {
   const user = await requireUser("/member");
   if (user.role !== "admin") redirect(activityCenterPath(user.id));
@@ -115,6 +129,8 @@ export const returnPaths = [
   "/member",
   "/member/profile",
   "/member/messages",
+  "/member/reset-password",
+  "/member/change-email",
   "/dashboard",
   "/places",
 ] as const;

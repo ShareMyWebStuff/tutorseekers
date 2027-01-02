@@ -1,6 +1,7 @@
 import "server-only";
 import type { ZodType } from "zod";
 import { problem, readBody } from "@/lib/api";
+import { PlaceNotOfferedError } from "@/lib/geography/resolve-place";
 import type { Role } from "@/lib/roles";
 import { currentUser } from "@/lib/session";
 
@@ -35,3 +36,20 @@ export const tutorRoute = <T>(
   schema: ZodType<T>,
   save: (userId: string, input: T) => Promise<boolean | string | void>,
 ) => memberRoute(schema, save, ["tutor"]);
+
+/** Saves someone's name and location, and answers the request. */
+export async function saveLocated(
+  save: () => Promise<void>,
+): Promise<Response> {
+  try {
+    await save();
+  } catch (error) {
+    if (error instanceof PlaceNotOfferedError) {
+      return problem(422, "Please choose your town again.");
+    }
+    // Database errors can repeat what was entered, so only log their type.
+    console.error("Profile not saved:", error instanceof Error && error.name);
+    return problem(500, "Something went wrong. Please try again.");
+  }
+  return Response.json({ ok: true });
+}

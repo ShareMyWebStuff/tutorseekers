@@ -13,6 +13,7 @@ import type { CurrentUser } from "@/lib/session";
 import {
   needsReview,
   type AboutText,
+  type PersonalInfo,
   type PlainOverview,
   type TutorOverview,
 } from "./schema";
@@ -91,8 +92,43 @@ export async function savePlainOverview(
   member: Member,
   input: PlainOverview,
 ): Promise<void> {
-  const { profileTitle, preferredName, postcode, placeId, town } = input;
-  const isMine = eq(profiles.userId, member.id);
+  const { profileTitle, preferredName, postcode, countryCode } = input;
+  const place = await placeIfMoved(member.id, input);
+  await db.transaction(async (tx) => {
+    await saveTitle(tx, member, profileTitle);
+    await saveDetails(tx, member.id, {
+      preferredName,
+      postcode,
+      countryCode,
+      ...place,
+    });
+  });
+}
+
+/** Throws PlaceNotOfferedError if the town is not near the postcode. */
+export async function savePersonalInfo(
+  userId: string,
+  { placeId, town, ...details }: PersonalInfo,
+): Promise<void> {
+  const { postcode } = details;
+  const place = await placeIfMoved(userId, { postcode, placeId, town });
+  await db.transaction((tx) =>
+    saveDetails(tx, userId, {
+      ...details,
+      addressLine2: details.addressLine2 || null,
+      phone: details.phone || null,
+      mobile: details.mobile || null,
+      ...place,
+    }),
+  );
+}
+
+/** An old town may have left our list, so only a new choice is checked. */
+async function placeIfMoved(
+  userId: string,
+  input: Pick<PlainOverview, "postcode" | "placeId" | "town">,
+) {
+  const { postcode, placeId, town } = input;
   const [before] = await db
     .select({
       postcode: profiles.postcode,
@@ -100,31 +136,25 @@ export async function savePlainOverview(
       town: profiles.town,
     })
     .from(profiles)
-    .where(isMine);
-  // An old town may have left our list, so only a new choice is checked.
+    .where(eq(profiles.userId, userId));
   const hasMoved =
     postcode !== before?.postcode ||
     placeId !== before.placeId ||
     (placeId === null && town !== before.town);
-  const place = hasMoved ? await resolvePlace(input) : {};
+  return hasMoved ? resolvePlace(input) : {};
+}
 
-  await db.transaction(async (tx) => {
-    await saveTitle(tx, member, profileTitle);
-    await tx
-      .update(profiles)
-      .set({
-        preferredName,
-        postcode,
-        countryCode: input.countryCode,
-        ...place,
-      })
-      .where(isMine);
-    // Better Auth keeps its own copy, which emails and the dashboard use.
-    await tx
-      .update(user)
-      .set({ name: preferredName })
-      .where(eq(user.id, member.id));
-  });
+async function saveDetails(
+  tx: Transaction,
+  userId: string,
+  details: Partial<typeof profiles.$inferInsert> & { preferredName: string },
+): Promise<void> {
+  await tx.update(profiles).set(details).where(eq(profiles.userId, userId));
+  // Better Auth keeps its own copy, which emails and the dashboard use.
+  await tx
+    .update(user)
+    .set({ name: details.preferredName })
+    .where(eq(user.id, userId));
 }
 
 /** The same rules as `saveAbout`. */

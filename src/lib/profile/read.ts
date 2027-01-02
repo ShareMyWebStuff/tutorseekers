@@ -43,6 +43,8 @@ export async function getOwnProfile(userId: string) {
   };
   return {
     ...profile,
+    /** Such as "Mrs". Below, `title` is the profile's headline. */
+    honorific: profile.title,
     title: {
       text: title,
       note: titleChange?.note ?? null,

@@ -9,11 +9,13 @@ import { ImProfile } from "react-icons/im";
 import type { Role } from "@/lib/roles";
 import {
   favouritesPath,
+  personalInfoPath,
   profilePath,
   profileVisitsPath,
   verificationPath,
   type CurrentUser,
 } from "@/lib/session";
+import type { SignInMethods } from "@/lib/sign-in-methods";
 
 export type ActivityCardContent = {
   title: string;
@@ -25,10 +27,10 @@ export type ActivityCardContent = {
 export type ActivityLink = string | { label: string; href: string };
 
 /** The cards each kind of account sees, as on the original site. */
-export function activityCards({
-  id,
-  role,
-}: Pick<CurrentUser, "id" | "role">): ActivityCardContent[] {
+export function activityCards(
+  { id, role }: Pick<CurrentUser, "id" | "role">,
+  { hasPassword, createdWithGoogle }: SignInMethods,
+): ActivityCardContent[] {
   const isTutor = role === "tutor";
   return [
     {
@@ -48,9 +50,15 @@ export function activityCards({
       title: "Account Settings",
       icon: FaBookReader,
       links: [
-        "Reset Password",
-        "Change Email",
-        ...(isTutor ? ["Personal Info"] : []),
+        ...(hasPassword
+          ? [{ label: "Reset Password", href: "/member/reset-password" }]
+          : []),
+        ...(createdWithGoogle
+          ? []
+          : [{ label: "Change Email", href: "/member/change-email" }]),
+        ...(isTutor
+          ? [{ label: "Personal Info", href: personalInfoPath(id) }]
+          : []),
         "Settings",
       ],
     },

@@ -27,6 +27,8 @@ test("a parent's activity center shows their cards, and only the built pages lea
     Messages: /^\/member\/messages$/,
     "Profile Visits": /\/profile-visits$/,
     Favourites: /\/favourites$/,
+    "Reset Password": /^\/member\/reset-password$/,
+    "Change Email": /^\/member\/change-email$/,
     "Holidays / Illness": /\/profile\/holidays-illness$/,
   };
   for (const [name, href] of Object.entries(built)) {

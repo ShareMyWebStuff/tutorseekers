@@ -240,13 +240,20 @@ Made-up users for testing (2 January 2027)
 - Running it again puts their profiles back as they were. Messages, visits and favourites stay, and nobody else is touched.
 - They also have weekly availability, which the original lacked, so those filters can be tried. Payment details are left out, as there is nowhere to keep them yet.
 
+Account settings (2 January 2027)
+- Dave asked for the Account Settings pages of **[co-uk]**. Reset Password, Change Email and Personal Info open from the activity center. "Settings" still leads nowhere: on the original it was an empty placeholder page.
+- As on the original, Reset Password is hidden from people with no password, Change Email is hidden from people who signed up with Google, and Personal Info is for tutors. Everyone else changes their name and town in Profile Details.
+- Changing an email address moved here from `/dashboard`. The original put the new address in the URL on the way back. Ours does not.
+- Personal Info picks the town from the postcode, as sign-up does. The original let people type any town, which the tutor search could not measure from. Choosing a town also fills in its county.
+- Personal Info changes are saved at once, with no admin check, as on the original. Gender is not on the page, as the original left it out too.
+
 ## Known limitations
 
 - Never run for real: Railway, Cloudflare and Resend. `TODO-DAVE.md` has the steps.
 - The 50-place limit reaches only 1.6 miles in central London and 3.8 miles in south Manchester. The full 15 miles is only covered in remote areas. The tutor search measures the distance to tutors, so it does not have this limit.
 - The legal pages are drafts. The original wording describes things this site does not do yet, such as payments, tutor checks and recorded lessons.
 - Tutors cannot yet prove their ID or address, or ask for references. Those steps are shown on their verification page, but lead nowhere.
-- People cannot yet change their phone number or full address, or close their account, and old accounts are not deleted automatically.
+- People cannot yet close their account, and old accounts are not deleted automatically.
 - Admins can only check what people submit. They cannot yet look up, change or ban someone from a page.
 - Admins cannot read or search messages, and people cannot report or block each other yet. Once both people delete a conversation, nothing is kept.
 - `npm audit` reports 9 problems with no safe update yet. One is in a package React Email uses: it needs deeply nested HTML, and visitors can only add short, escaped names to our emails. The other is in drizzle-kit, which only runs on a developer's computer. Check again each month.
@@ -255,7 +262,7 @@ Made-up users for testing (2 January 2027)
 
 1. Get staging running, and test the emails and visitor limits there.
 2. The other verification steps: ID, address and references.
-3. Edit personal details, change password and close account.
+3. Close account, and decide what belongs under "Settings".
 4. Booking lessons, and reviews, which the tutor search can then show and sort by.
 
 ## Stack
