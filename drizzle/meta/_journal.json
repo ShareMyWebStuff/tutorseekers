@@ -82,8 +82,15 @@
     {
       "idx": 11,
       "version": "7",
-      "when": 1798849004833,
-      "tag": "0011_profile_visits_favourites",
+      "when": 1798848851372,
+      "tag": "0011_messages",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798882835034,
+      "tag": "0012_profile_visits_favourites",
       "breakpoints": true
     }
   ]

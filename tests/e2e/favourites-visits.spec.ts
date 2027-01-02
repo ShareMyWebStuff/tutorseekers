@@ -68,6 +68,13 @@ test("a parent looks at a tutor and saves them, and the tutor sees both", async 
     family.getByRole("button", { name: "Remove Sam from favourites" }),
   ).toBeVisible();
   await checkPage(family);
+  await family.getByRole("button", { name: "Message Sam" }).click();
+  await family
+    .getByLabel("Message", { exact: true })
+    .fill("Could you help with fractions?");
+  await family.getByRole("button", { name: "Send enquiry" }).click();
+  await expect(family.getByText("Message sent to the tutor.")).toBeVisible();
+  await family.getByRole("button", { name: "Close" }).last().click();
   await view.click();
   await family.getByRole("link", { name: "Show next week" }).click();
   await expect(family).toHaveURL(/week=/);
@@ -122,7 +129,7 @@ test("a tutor looks at another tutor, and cannot save them", async ({
 
   await signInAs(page, "tutor");
   await page.goto(path);
-  await expect(page.getByRole("link", { name: "Message Sam" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Message Sam" })).toBeEnabled();
   await expect(page.getByRole("button", { name: /favourites/ })).toHaveCount(0);
   await open(page, "Profile Visits");
   await page.getByRole("link", { name: "Tutors you've viewed (1)" }).click();

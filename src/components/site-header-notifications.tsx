@@ -2,7 +2,7 @@
 
 import { Mail, MessageSquareMore } from "lucide-react";
 import Link from "next/link";
-import { PlaceholderLink } from "@/components/placeholder-link";
+import { MaybeLink } from "@/components/maybe-link";
 import { useNotifications } from "@/components/use-notifications";
 import type {
   MarkRead,
@@ -11,11 +11,12 @@ import type {
   NotificationList,
 } from "@/lib/notification-types";
 
-// The messages and bookings pages are not built yet, so the icons stay put.
+// The bookings page is not built yet, so its icon stays put.
 const menus = [
   {
     kind: "message",
     label: "Open messages",
+    href: "/member/messages",
     icon: Mail,
     title: "New messages",
     empty: "No unread messages.",
@@ -31,6 +32,7 @@ const menus = [
 
 type Menu = {
   label: string;
+  href?: string;
   icon: typeof Mail;
   title: string;
   empty: string;
@@ -55,6 +57,7 @@ export function SiteHeaderNotifications({ userId }: { userId: string }) {
 function NotificationMenu({
   kind,
   label,
+  href,
   icon: Icon,
   title,
   empty,
@@ -67,7 +70,8 @@ function NotificationMenu({
 }) {
   return (
     <div className="group relative">
-      <PlaceholderLink
+      <MaybeLink
+        href={href}
         className="relative inline-flex size-10 items-center justify-center rounded-full border text-[#e7e9ec] transition-colors hover:bg-[#e7e9ec]/10"
         aria-label={unread ? `${label}. ${unread} unread.` : label}
       >
@@ -77,7 +81,7 @@ function NotificationMenu({
             {unread > 9 ? "9+" : unread}
           </span>
         ) : null}
-      </PlaceholderLink>
+      </MaybeLink>
       {/* Read aloud when it changes, for people who cannot see the number. */}
       <p role="status" className="sr-only">
         {unread ? `${title}: ${unread} unread` : ""}

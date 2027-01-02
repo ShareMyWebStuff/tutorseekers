@@ -24,6 +24,7 @@ test("a parent's activity center shows their cards, and only the built pages lea
   expect(links).toHaveLength(14);
   const built = {
     "Create / Amend Profile": /\/profile$/,
+    Messages: /^\/member\/messages$/,
     "Profile Visits": /\/profile-visits$/,
     Favourites: /\/favourites$/,
     "Holidays / Illness": /\/profile\/holidays-illness$/,

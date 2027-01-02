@@ -39,7 +39,7 @@ export function activityCards({
         ...(isTutor
           ? [{ label: "Verification & Safety", href: verificationPath(id) }]
           : []),
-        "Messages",
+        { label: "Messages", href: "/member/messages" },
         { label: "Profile Visits", href: profileVisitsPath(id) },
         { label: "Favourites", href: favouritesPath(id) },
       ],

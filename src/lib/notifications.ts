@@ -74,3 +74,15 @@ export async function markRead(userId: string, what: MarkRead): Promise<void> {
     );
   await announce(userId);
 }
+
+/** Deletes what someone was told about a page, once they have seen to it. */
+export async function clearNotifications(
+  userId: string,
+  href: `/${string}`,
+): Promise<void> {
+  const cleared = await db
+    .delete(notifications)
+    .where(and(eq(notifications.userId, userId), eq(notifications.href, href)))
+    .returning({ id: notifications.id });
+  if (cleared.length > 0) await announce(userId);
+}

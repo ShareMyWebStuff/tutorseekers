@@ -61,6 +61,11 @@ Until the secrets exist, the deploy skips itself and the checks still run.
       tutors can see which parents, students and tutors looked at their profile,
       and which families saved them. Families are not told on the site either.
       Decide whether they should be.
+- [ ] **Messages and safeguarding:** tutors and students can now write to each
+      other. Admins cannot read messages, there is no report button, and once
+      both people delete a conversation it is gone for good. Decide with your
+      adviser whether to keep deleted messages for a time, and who may read
+      them. The privacy policy does not mention messages yet.
 - [ ] **Data protection:** the site stores names, addresses and postcodes. Check
       whether you must register with the ICO:
       https://ico.org.uk/for-organisations/data-protection-fee/

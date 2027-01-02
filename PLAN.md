@@ -149,7 +149,7 @@ Profile pages (1 January 2027)
 - It shows a preferred name and town, never a county, full name, address or postcode. Only approved titles, words, photos, videos and qualifications appear, and never a certificate or a note. `src/lib/profile/public.ts` decides all of this.
 - Admins, banned people and anyone who has not verified their email have no such page.
 - "Last online" is saved at most every five minutes, in `profiles.last_online_at`. People who have not been back since it was added show when they joined. Your own page still says "Now".
-- Messages, booking requests and "Back to Search" on that page are placeholders, as those parts are not built. Favourites and visits were added on 2 January 2027 (below).
+- Booking requests and "Back to Search" on that page are placeholders, as those parts are not built. Messages, favourites and visits were added on 2 January 2027 (below).
 - A tutor's "Teacher", "Student" and "Degree" answers are their own word, as on the original. "DBS Verified" is ours: it needs a certificate that an admin approved and that is still in date.
 - The original kept the tips pages under Profile Visits. Ours are `/member/{user id}/profile/tips` for tutors and `/guide` for families, as the profile is what leads there. The tips page uses the profile's own checklist, because the original's two lists gave different percentages.
 - Admins check things at `/admin/verify/{what}`: photos, videos, titles, About sections, qualifications and DBS certificates, the longest wait first. One page does them all; the original had a page for each. They approve each one, or send it back with a note that only its owner sees.
@@ -169,7 +169,7 @@ Profile Visits and Favourites (2 January 2027)
 - Only visits to tutors' pages are saved. The original also saved tutors' visits to families, but never showed them to anyone.
 - Tutors cannot save other tutors. The original let them, but then had no page that showed them.
 - Admins' visits and favourites are never shown to tutors. The original listed them as "Member". Banned people are left out too.
-- The lists show a town but no county, as only the town may be shown. There are no ratings or "Top Rated", as reviews are not built. "Message" and "Find a Tutor" are placeholders.
+- The lists show a town but no county, as only the town may be shown. There are no ratings or "Top Rated", as reviews are not built. "Find a Tutor" is a placeholder.
 - "New" means the last 24 hours on both pages. On the original every favourite said "New", however old.
 - The tip that a photo brings "up to 3x more favourites" was reworded, as nothing backs it up.
 
@@ -190,9 +190,23 @@ Live notifications (1 January 2027)
 - Soketi only says "look again". The words come from our own server, which checks who is asking, so nothing private passes through it.
 - Notifications are saved in a `notifications` table first, so people who are away see them later, and nothing is lost if Soketi is down.
 - Browsers learn Soketi's address from our server while the site runs. The original fixed it when the site was built, which is easy to get wrong. The content security policy moved to `src/proxy.ts` for the same reason.
-- Nothing sends real notifications yet, as messages and bookings are not built. `npm run notify:test` sends a made-up one.
+- Messages and admin checks send notifications. Bookings are not built yet. `npm run notify:test` sends a made-up one.
 - The phone menu has no notification icons, as on the original.
 - Soketi is rarely updated now. Anything else that speaks Pusher's language, such as Sockudo or Pusher itself, can replace it by changing the `SOKETI_` settings.
+
+Messages (2 January 2027)
+- Dave asked for the messages of **[co-uk]**, which open from the activity center. This replaces "messaging" under Not in this build.
+- `/member/messages` shows someone's conversations and the one they opened. As on the original, each new message to a tutor starts a new conversation, either person can reply, and ticks show when a message was seen.
+- A conversation starts from "Message" on a tutor's public page. Only tutors can be written to first, as on the original's pages. Its server would have accepted anyone's ID; ours checks.
+- As on the original, deleting a conversation only removes it for that person, a later reply brings it back with only the new messages, and it is gone for good once both have deleted it.
+- The original showed people each other's email address under their name, and sometimes their full name. Here it is only the preferred name and town.
+- The latest message puts its conversation at the top. The original kept the order they were started in.
+- A message counts as seen when it is on the recipient's screen, not when the page is fetched. "Seen" appears live.
+- Messages use `notify()`, so they show under the message icon, which now opens this page. Reading or deleting a conversation deletes its notifications, as they hold the start of each message.
+- On a phone the list and the conversation are separate screens. The original put one under the other.
+- The original's "All" and filter buttons did nothing, so they are left out. So are the groups, people search, single-message delete and blocking in its code, as no page used them. Its separate page for writing to a tutor is left out too, as nothing linked to it.
+- The original also sends messages about bookings, payments and courses. Those come with those parts.
+- People can send 20 messages a minute. Nobody can write to a banned person.
 
 Phase 7
 - A `Dockerfile` rather than Railway's automatic build, so the exact image can be built and tested on any computer.
@@ -217,6 +231,7 @@ Phase 8
 - Tutors cannot yet prove their ID or address, or ask for references. Those steps are shown on their verification page, but lead nowhere.
 - People cannot yet change their phone number or full address, or close their account, and old accounts are not deleted automatically.
 - Admins can only check what people submit. They cannot yet look up, change or ban someone from a page.
+- Admins cannot read or search messages, and people cannot report or block each other yet. Once both people delete a conversation, nothing is kept.
 - `npm audit` reports 9 problems with no safe update yet. One is in a package React Email uses: it needs deeply nested HTML, and visitors can only add short, escaped names to our emails. The other is in drizzle-kit, which only runs on a developer's computer. Check again each month.
 
 ## Suggested next steps

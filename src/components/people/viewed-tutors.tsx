@@ -1,6 +1,6 @@
 import { Clock, Lightbulb, MapPin } from "lucide-react";
 import Link from "next/link";
-import { PlaceholderLink } from "@/components/placeholder-link";
+import { MessageTutor } from "@/components/messages/message-tutor";
 import { EmptyState, RoundIcon } from "@/components/profile/cards";
 import { buttonVariants } from "@/components/ui/button";
 import { isNew, visitLabel } from "@/lib/profile/labels";
@@ -104,11 +104,11 @@ export function ViewedTutors({
                     View profile
                     <span className="sr-only"> of {tutor.preferredName}</span>
                   </Link>
-                  {/* Messages are not built yet. */}
-                  <PlaceholderLink className={buttonVariants()}>
-                    Message
-                    <span className="sr-only"> {tutor.preferredName}</span>
-                  </PlaceholderLink>
+                  <MessageTutor
+                    tutorId={tutor.id}
+                    name={tutor.preferredName}
+                    isShort
+                  />
                   <FavouriteButton
                     tutorId={tutor.id}
                     name={tutor.preferredName}

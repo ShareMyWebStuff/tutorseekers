@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { lookAgain, onLookAgain } from "@/components/look-again";
 import type { MarkRead, NotificationsResponse } from "@/lib/notification-types";
 import { NOTIFICATIONS_CHANGED, userChannel } from "@/lib/realtime/channel";
 import type { RealtimeConnection } from "@/lib/realtime/settings";
@@ -21,12 +22,16 @@ export function useNotifications(userId: string) {
   useEffect(() => {
     // Covers anything missed while a phone or laptop was asleep.
     const onVisible = () => {
-      if (document.visibilityState === "visible") void refresh();
+      if (document.visibilityState === "visible") lookAgain();
     };
+    const stop = onLookAgain(() => void refresh());
     // eslint-disable-next-line react-hooks/set-state-in-effect -- it sets state only after the answer arrives
     void refresh();
     document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [refresh]);
 
   const live = data?.live;
@@ -34,8 +39,8 @@ export function useNotifications(userId: string) {
   const connection = live ? JSON.stringify(live) : null;
   useEffect(() => {
     if (!connection) return;
-    return listen(JSON.parse(connection), userId, () => void refresh());
-  }, [connection, userId, refresh]);
+    return listen(JSON.parse(connection), userId, lookAgain);
+  }, [connection, userId]);
 
   const markRead = useCallback(
     async (what: MarkRead) => {

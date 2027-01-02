@@ -1,12 +1,10 @@
 import {
-  ArrowRight,
   BadgeCheck,
   BookOpen,
   CalendarDays,
   GraduationCap,
   Languages,
   MapPin,
-  MessageSquareText,
   ShieldCheck,
   Sparkles,
   Star,
@@ -14,8 +12,8 @@ import {
 } from "lucide-react";
 import type { ComponentProps } from "react";
 import { WeekGrid } from "@/components/availability/week-grid";
+import { MessageTutor } from "@/components/messages/message-tutor";
 import { FavouriteButton } from "@/components/people/favourite-button";
-import { PlaceholderLink } from "@/components/placeholder-link";
 import { AboutWords } from "@/components/profile/about-card";
 import {
   EmptyState,
@@ -31,7 +29,6 @@ import {
 import { PhotoFrame } from "@/components/profile/header-card";
 import { LanguagesTable } from "@/components/profile/languages-table";
 import { TaughtSubjects } from "@/components/profile/taught-subjects";
-import { Button, buttonVariants } from "@/components/ui/button";
 import { joinedLabel, lastOnlineLabel } from "@/lib/profile/labels";
 import type { PublicProfile, PublicTeaching } from "@/lib/profile/public";
 import { cn } from "@/lib/utils";
@@ -236,7 +233,11 @@ function Header({
             />
           </div>
           {contact === "hidden" ? null : (
-            <ContactBox name={preferredName} isDisabled={contact === "own"} />
+            <ContactBox
+              tutorId={profile.id}
+              name={preferredName}
+              isDisabled={contact === "own"}
+            />
           )}
         </div>
       </div>
@@ -244,21 +245,15 @@ function Header({
   );
 }
 
-/** Messages are not built yet. */
 function ContactBox({
+  tutorId,
   name,
   isDisabled,
 }: {
+  tutorId: string;
   name: string;
   isDisabled: boolean;
 }) {
-  const label = (
-    <>
-      <MessageSquareText aria-hidden="true" />
-      <span className="min-w-0 flex-1 truncate text-left">Message {name}</span>
-      <ArrowRight aria-hidden="true" />
-    </>
-  );
   return (
     <div className="rounded-3xl border border-[#d8c49a] bg-linear-to-b from-[#fff8ec] to-white p-5 shadow-sm">
       <h3 className="inline-flex items-center gap-2 rounded-full border border-[#ead8b6] bg-white px-3 py-1 text-xs font-semibold tracking-widest text-[#855c10] uppercase">
@@ -269,15 +264,7 @@ function ContactBox({
         Reach out about subject fit, learning goals, lesson style, and
         availability before booking.
       </p>
-      {isDisabled ? (
-        <Button className="w-full" disabled>
-          {label}
-        </Button>
-      ) : (
-        <PlaceholderLink className={cn(buttonVariants(), "w-full")}>
-          {label}
-        </PlaceholderLink>
-      )}
+      <MessageTutor tutorId={tutorId} name={name} isDisabled={isDisabled} />
     </div>
   );
 }
