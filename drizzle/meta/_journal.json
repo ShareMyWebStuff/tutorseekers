@@ -78,6 +78,13 @@
       "when": 1798844952336,
       "tag": "0010_admin_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798849004833,
+      "tag": "0011_profile_visits_favourites",
+      "breakpoints": true
     }
   ]
 }

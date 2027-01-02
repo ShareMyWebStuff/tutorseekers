@@ -57,6 +57,7 @@ tests/unit            No database; tests/db uses a real test database; tests/e2e
 - Tutors' profile words wait for an admin (`src/lib/profile`, `src/lib/admin`). Show other people
   only what is approved: never use `getOwnProfile()` for someone else's page.
 - What people may see of each other is decided in `src/lib/profile/public.ts`.
+  Lists of people use its `isShown` and `getPeople()`.
 - To tell someone about something, call `notify()` in `src/lib/notifications.ts`
   after saving your change. It saves the notification and shows it live.
 - People's files go through `src/lib/files`, which removes where they were taken.

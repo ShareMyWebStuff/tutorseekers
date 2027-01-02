@@ -57,6 +57,14 @@ export const verificationPath = (
 ) =>
   `/member/${userId}/verification${section ? (`/${section}` as const) : ""}` as const;
 
+/** Who has looked at a tutor, or the tutors a family has looked at. */
+export const profileVisitsPath = (userId: string) =>
+  `/member/${userId}/profile-visits` as const;
+
+/** The tutors a family has saved, or who has saved a tutor. */
+export const favouritesPath = (userId: string) =>
+  `/member/${userId}/favourites` as const;
+
 /** What other people see. */
 export const publicProfilePath = (userId: string) =>
   `/members/${userId}` as const;

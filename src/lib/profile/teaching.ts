@@ -64,6 +64,50 @@ export async function getTaughtSubjects(
   return [...found.values()];
 }
 
+export type TeachingSummary = {
+  subjects: string[];
+  levels: string[];
+  /** Their lowest hourly rate. */
+  fromPence: number;
+};
+
+/** The short version for lists, for each tutor who teaches something. */
+export async function getTeachingSummaries(
+  userIds: string[],
+): Promise<Map<string, TeachingSummary>> {
+  const rows = await db
+    .select({
+      userId: profileSubjects.userId,
+      subject: subjects.name,
+      level: subjectLevels.name,
+      // Skips whichever is null. They always have one.
+      pence: sql<number>`least(${profileSubjects.inPersonPence}, ${profileSubjects.onlinePence})`,
+    })
+    .from(profileSubjects)
+    .innerJoin(subjects, eq(subjects.id, profileSubjects.subjectId))
+    .innerJoin(
+      subjectLevels,
+      and(
+        eq(subjectLevels.groupCode, profileSubjects.groupCode),
+        eq(subjectLevels.position, profileSubjects.position),
+      ),
+    )
+    .where(inArray(profileSubjects.userId, userIds))
+    .orderBy(subjectLevels.groupCode, subjectLevels.position, subjects.name);
+  return new Map(
+    userIds.flatMap((userId) => {
+      const own = rows.filter((row) => row.userId === userId);
+      if (own.length === 0) return [];
+      const summary = {
+        subjects: [...new Set(own.map(({ subject }) => subject))].sort(),
+        levels: [...new Set(own.map(({ level }) => level))],
+        fromPence: Math.min(...own.map(({ pence }) => pence)),
+      };
+      return [[userId, summary] as const];
+    }),
+  );
+}
+
 /**
  * Adds levels of a subject, or changes their rates if already there. False if
  * we do not offer those levels for that subject.

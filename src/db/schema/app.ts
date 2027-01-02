@@ -495,6 +495,50 @@ export const profileLanguages = pgTable(
   (table) => [primaryKey({ columns: [table.userId, table.languageId] })],
 );
 
+/**
+ * Who has looked at which tutor's page, and when they last did. Only kept for
+ * tutors' pages (src/lib/profile/visits.ts).
+ */
+export const profileVisits = pgTable(
+  "profile_visits",
+  {
+    visitorId: text("visitor_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    tutorId: text("tutor_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    visitedAt: time("visited_at").notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.visitorId, table.tutorId] }),
+    index("profile_visits_tutor_idx").on(table.tutorId, table.visitedAt),
+    check(
+      "profile_visits_not_own",
+      sql`${table.visitorId} <> ${table.tutorId}`,
+    ),
+  ],
+);
+
+/** The tutors people have saved for later. */
+export const favourites = pgTable(
+  "favourites",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    tutorId: text("tutor_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: time("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.tutorId] }),
+    index("favourites_tutor_idx").on(table.tutorId, table.createdAt),
+    check("favourites_not_own", sql`${table.userId} <> ${table.tutorId}`),
+  ],
+);
+
 /** What the header icons show. Saved, so people who are away see them later. */
 export const notifications = pgTable(
   "notifications",

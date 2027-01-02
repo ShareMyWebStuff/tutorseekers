@@ -57,6 +57,10 @@ Until the secrets exist, the deploy skips itself and the checks still run.
 - [ ] **Public profiles in the privacy policy:** it does not yet say that anyone
       can see a tutor's profile, that tutors can see a parent's or student's, or
       that both show when the person was last online.
+- [ ] **Visits and favourites in the privacy policy:** it does not yet say that
+      tutors can see which parents, students and tutors looked at their profile,
+      and which families saved them. Families are not told on the site either.
+      Decide whether they should be.
 - [ ] **Data protection:** the site stores names, addresses and postcodes. Check
       whether you must register with the ICO:
       https://ico.org.uk/for-organisations/data-protection-fee/

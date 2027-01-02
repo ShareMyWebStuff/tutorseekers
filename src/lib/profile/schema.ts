@@ -232,3 +232,10 @@ export const dbsSchema = z.strictObject({
     }),
 });
 export type DbsInput = z.output<typeof dbsSchema>;
+
+/** Saves a tutor for later, or stops saving them. */
+export const favouriteSchema = z.strictObject({
+  tutorId: z.string().min(1).max(100),
+  isFavourite: z.boolean(),
+});
+export type FavouriteInput = z.output<typeof favouriteSchema>;

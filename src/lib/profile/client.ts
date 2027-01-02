@@ -1,4 +1,5 @@
 import type { Decision } from "@/lib/admin/check-types";
+import type { FavouriteInput } from "./schema";
 
 /** Saves part of your own profile. Answers with a message if it did not work. */
 export async function saveProfile(
@@ -21,6 +22,10 @@ export async function saveProfile(
 ): Promise<string | null> {
   return send(`/api/profile/${part}`, values);
 }
+
+/** Saves a tutor for later, or stops saving them. */
+export const saveFavourite = (values: FavouriteInput) =>
+  send("/api/favourites", values);
 
 /** Approves something, or sends it back. */
 export const sendDecision = (decision: Decision) =>

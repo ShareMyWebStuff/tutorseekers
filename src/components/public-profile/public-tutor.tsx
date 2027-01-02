@@ -4,7 +4,6 @@ import {
   BookOpen,
   CalendarDays,
   GraduationCap,
-  Heart,
   Languages,
   MapPin,
   MessageSquareText,
@@ -15,6 +14,7 @@ import {
 } from "lucide-react";
 import type { ComponentProps } from "react";
 import { WeekGrid } from "@/components/availability/week-grid";
+import { FavouriteButton } from "@/components/people/favourite-button";
 import { PlaceholderLink } from "@/components/placeholder-link";
 import { AboutWords } from "@/components/profile/about-card";
 import {
@@ -28,7 +28,7 @@ import {
   tutoringFacts,
   yesNo,
 } from "@/components/profile/facts";
-import { PhotoFrame, roundButton } from "@/components/profile/header-card";
+import { PhotoFrame } from "@/components/profile/header-card";
 import { LanguagesTable } from "@/components/profile/languages-table";
 import { TaughtSubjects } from "@/components/profile/taught-subjects";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -46,11 +46,14 @@ export function PublicTutor({
   teaching: { subjects, languages, qualifications, week, isDbsVerified },
   weekLinks,
   contact,
+  isFavourite,
 }: {
   profile: PublicProfile;
   teaching: PublicTeaching;
   weekLinks: Pick<ComponentProps<typeof WeekGrid>, "previousHref" | "nextHref">;
   contact: Contact;
+  /** Null for people who cannot save tutors. */
+  isFavourite: boolean | null;
 }) {
   const { preferredName, about } = profile;
   return (
@@ -72,6 +75,7 @@ export function PublicTutor({
         subjects={subjects.map(({ name }) => name)}
         isDbsVerified={isDbsVerified}
         contact={contact}
+        isFavourite={isFavourite}
       />
       <SectionCard title={`About ${preferredName}`} icon={UserRound}>
         {about.aboutYou || about.experience || about.methods ? (
@@ -156,11 +160,13 @@ function Header({
   subjects,
   isDbsVerified,
   contact,
+  isFavourite,
 }: {
   profile: PublicProfile;
   subjects: string[];
   isDbsVerified: boolean;
   contact: Contact;
+  isFavourite: boolean | null;
 }) {
   const { preferredName, title, photoUrl, videoUrl } = profile;
   const others = subjects.length - SUBJECTS_SHOWN;
@@ -177,14 +183,14 @@ function Header({
               alt={`${preferredName}'s profile photo`}
               className="size-32 md:size-40"
             >
-              {contact === "ready" ? (
-                <PlaceholderLink
-                  aria-label={`Add ${preferredName} to favourites`}
-                  className={cn(roundButton, "absolute -top-2 -right-2")}
-                >
-                  <Heart className="size-4" aria-hidden="true" />
-                </PlaceholderLink>
-              ) : null}
+              {isFavourite === null ? null : (
+                <FavouriteButton
+                  tutorId={profile.id}
+                  name={preferredName}
+                  isFavourite={isFavourite}
+                  className="absolute -top-2 -right-2"
+                />
+              )}
             </PhotoFrame>
             <div className="min-w-0 space-y-3 text-sm text-brand-slate">
               <p className="flex items-center gap-1 break-words">

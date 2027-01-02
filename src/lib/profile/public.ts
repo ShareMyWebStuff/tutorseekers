@@ -6,10 +6,14 @@ import { weekOf, type AvailabilityDay } from "@/lib/availability";
 import { lessonRoles, type Role } from "@/lib/roles";
 import type { CurrentUser } from "@/lib/session";
 import { getAvailability, getTimeOff } from "./availability";
-import { getOwnDbs, hasValidDbs } from "./dbs";
+import { findDbsVerified, getOwnDbs, hasValidDbs } from "./dbs";
 import { mediaUrl } from "./media";
 import { getOwnQualifications } from "./qualifications";
-import { getKnownLanguages, getTaughtSubjects } from "./teaching";
+import {
+  getKnownLanguages,
+  getTaughtSubjects,
+  getTeachingSummaries,
+} from "./teaching";
 
 /**
  * What people may see of each other. Only pick details here that anyone may
@@ -26,7 +30,7 @@ const maySee = (viewer: Viewer, owner: { id: string; role: string | null }) =>
   viewer?.role === "admin";
 
 /** Leaves out admins, banned people and anyone who never verified their email. */
-const isShown = and(
+export const isShown = and(
   eq(user.emailVerified, true),
   not(sql`coalesce(${user.banned}, false)`),
   inArray(user.role, [...lessonRoles]),
@@ -116,6 +120,60 @@ export async function getPublicTeaching(tutorId: string, monday: string) {
   };
 }
 export type PublicTeaching = Awaited<ReturnType<typeof getPublicTeaching>>;
+
+/**
+ * The short version of each person, for lists. The caller decides who may see
+ * them, with `isShown` and their role.
+ */
+export async function getPeople(ids: string[]) {
+  if (ids.length === 0) return new Map<string, never>();
+  const [rows, teaching, verified] = await Promise.all([
+    db
+      .select({
+        id: user.id,
+        role: sql<Role>`${user.role}`,
+        preferredName: profiles.preferredName,
+        town: profiles.town,
+        title: profiles.profileTitle,
+        teachesAtHome: profiles.teachesAtHome,
+        travelMiles: profiles.travelMiles,
+        teachesOnline: profiles.teachesOnline,
+        qualifiedTeacher: profiles.qualifiedTeacher,
+        createdAt: profiles.createdAt,
+        lastOnlineAt: profiles.lastOnlineAt,
+        photoId: profileMedia.id,
+      })
+      .from(profiles)
+      .innerJoin(user, eq(user.id, profiles.userId))
+      .leftJoin(
+        profileMedia,
+        and(
+          eq(profileMedia.userId, profiles.userId),
+          eq(profileMedia.kind, "photo"),
+          profileMedia.isActive,
+        ),
+      )
+      .where(inArray(profiles.userId, ids)),
+    getTeachingSummaries(ids),
+    findDbsVerified(ids),
+  ]);
+  return new Map(
+    rows.map(({ photoId, lastOnlineAt, ...row }) => [
+      row.id,
+      {
+        ...row,
+        lastOnlineAt: lastOnlineAt ?? row.createdAt,
+        photoUrl: photoId ? mediaUrl(photoId) : null,
+        isDbsVerified: verified.has(row.id),
+        teaching: teaching.get(row.id) ?? null,
+      },
+    ]),
+  );
+}
+export type Person =
+  Awaited<ReturnType<typeof getPeople>> extends Map<string, infer T>
+    ? T
+    : never;
 
 /** One photo or video: their own, or one shown to them. Admins check them all. */
 export async function findVisibleMedia(viewer: Viewer, id: string) {

@@ -56,7 +56,7 @@ test("a tutor sees what others see, and anyone can visit", async ({
     visitor.getByRole("link", { name: "Message Sam" }),
   ).toBeVisible();
   await expect(
-    visitor.getByRole("link", { name: /Add Sam to favourites/ }),
+    visitor.getByRole("button", { name: "Add Sam to favourites" }),
   ).toBeVisible();
   await checkPage(visitor);
   await visitor.context().close();

@@ -149,7 +149,7 @@ Profile pages (1 January 2027)
 - It shows a preferred name and town, never a county, full name, address or postcode. Only approved titles, words, photos, videos and qualifications appear, and never a certificate or a note. `src/lib/profile/public.ts` decides all of this.
 - Admins, banned people and anyone who has not verified their email have no such page.
 - "Last online" is saved at most every five minutes, in `profiles.last_online_at`. People who have not been back since it was added show when they joined. Your own page still says "Now".
-- Favourites, messages, booking requests and "Back to Search" on that page are placeholders, as those parts are not built. Nobody's visits are recorded until the Profile Visits page is asked for.
+- Messages, booking requests and "Back to Search" on that page are placeholders, as those parts are not built. Favourites and visits were added on 2 January 2027 (below).
 - A tutor's "Teacher", "Student" and "Degree" answers are their own word, as on the original. "DBS Verified" is ours: it needs a certificate that an admin approved and that is still in date.
 - The original kept the tips pages under Profile Visits. Ours are `/member/{user id}/profile/tips` for tutors and `/guide` for families, as the profile is what leads there. The tips page uses the profile's own checklist, because the original's two lists gave different percentages.
 - Admins check things at `/admin/verify/{what}`: photos, videos, titles, About sections, qualifications and DBS certificates, the longest wait first. One page does them all; the original had a page for each. They approve each one, or send it back with a note that only its owner sees.
@@ -161,6 +161,17 @@ Profile pages (1 January 2027)
 - Tutors add DBS certificates at `/member/{user id}/verification/dbs`, in `dbs_certificates` and `dbs_files`: the number, issue date and up to 4 files. They can keep 5. They count for 12 months from the issue date, as on the original, and older ones are refused, as they would expire at once.
 - Only the tutor and admins can open a DBS certificate, and browsers are told not to keep a copy. Tutors can delete theirs, which the original did not allow. Others only see whether the DBS is verified.
 - The admin compares the name, number and date by eye. Nothing asks the DBS itself, as on the original.
+
+Profile Visits and Favourites (2 January 2027)
+- Dave asked for both pages of **[co-uk]**, at `/member/{user id}/profile-visits` and `/favourites`, in the tables `profile_visits` and `favourites`. Only the structure came across: no old visits or favourites were copied, as people have new accounts.
+- As on the original, tutors see who looked at them and who saved them. Parents, students and admins see the tutors they looked at ("My Tutors") and saved. Tutors get a second list once they have looked at another tutor.
+- `profile_visits` has one row for each visitor and tutor, with the latest time, as on the original. The pages show the last 30 days. Older rows stay until the person looks again or an account is deleted.
+- Only visits to tutors' pages are saved. The original also saved tutors' visits to families, but never showed them to anyone.
+- Tutors cannot save other tutors. The original let them, but then had no page that showed them.
+- Admins' visits and favourites are never shown to tutors. The original listed them as "Member". Banned people are left out too.
+- The lists show a town but no county, as only the town may be shown. There are no ratings or "Top Rated", as reviews are not built. "Message" and "Find a Tutor" are placeholders.
+- "New" means the last 24 hours on both pages. On the original every favourite said "New", however old.
+- The tip that a photo brings "up to 3x more favourites" was reworded, as nothing backs it up.
 
 Google sign-in (1 January 2027)
 - Dave asked for Google on sign-in and sign-up, as in **[co-uk]**. This replaces "Google login" under Not in this build.

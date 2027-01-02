@@ -7,10 +7,8 @@ import { joinedLabel } from "@/lib/profile/labels";
 import type { OwnProfile } from "@/lib/profile/read";
 import { cn } from "@/lib/utils";
 import { panelStyle, profileButton, ReviewNote, StatusBadge } from "./cards";
+import { roundButton } from "./round-button";
 import { Facts, studyFacts, tutoringFacts, yesNo } from "./facts";
-
-export const roundButton =
-  "inline-flex size-10 items-center justify-center rounded-full border bg-card text-brand-ink shadow-sm transition-colors hover:bg-muted";
 
 /** What the profile page needs to know about someone's photos and videos. */
 export type MediaSummary = {

@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { dbsCertificates, dbsFiles, profiles } from "@/db/schema";
 import { ukToday } from "@/lib/availability";
@@ -75,6 +75,29 @@ export async function getOwnDbs(userId: string): Promise<OwnDbs[]> {
 /** Whether an admin has approved one that is still in date. */
 export const hasValidDbs = (certificates: Pick<OwnDbs, "status">[]) =>
   certificates.some(({ status }) => status === "verified");
+
+/** Which of these tutors `hasValidDbs` is true for. */
+export async function findDbsVerified(userIds: string[]): Promise<Set<string>> {
+  const rows = await db
+    .select({
+      userId: dbsCertificates.userId,
+      issuedOn: dbsCertificates.issuedOn,
+    })
+    .from(dbsCertificates)
+    .where(
+      and(
+        inArray(dbsCertificates.userId, userIds),
+        isNotNull(dbsCertificates.approvedAt),
+        isNull(dbsCertificates.note),
+      ),
+    );
+  const today = ukToday();
+  return new Set(
+    rows
+      .filter(({ issuedOn }) => dbsValidUntil(issuedOn) >= today)
+      .map(({ userId }) => userId),
+  );
+}
 
 /** One page of a certificate, for its tutor or an admin. */
 export async function findDbsFile(
