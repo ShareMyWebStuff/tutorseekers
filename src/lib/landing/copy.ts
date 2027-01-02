@@ -1,3 +1,6 @@
+import { tutorSearchHref } from "@/lib/search/criteria";
+import { levelKey } from "@/lib/subjects";
+
 export const homeHeroCopy = {
   description:
     "Compare tutor profiles, check real availability, and choose your next step with confidence.",
@@ -128,36 +131,52 @@ export const featuredSearchesCopy = {
   items: [
     {
       title: "Maths Tutors",
+      href: tutorSearchHref({ subject: "maths" }),
       description:
         "GCSE, A-Level and university support for confidence, revision and exam technique.",
     },
     {
       title: "English Tutors",
+      href: tutorSearchHref({ subject: "english" }),
       description:
         "Reading, writing, literature and exam support in one-to-one lessons.",
     },
     {
       title: "Biology Tutors",
+      href: tutorSearchHref({ subject: "biology" }),
       description:
         "Clear support for core concepts, revision planning and exam practice.",
     },
     {
       title: "Chemistry Tutors",
+      href: tutorSearchHref({ subject: "chemistry" }),
       description:
         "Help with calculations, practical understanding and question technique.",
     },
     {
       title: "Physics Tutors",
+      href: tutorSearchHref({ subject: "physics" }),
       description:
         "Support for formulas, problem-solving and confidence with longer questions.",
     },
     {
       title: "Online Tutors",
+      href: tutorSearchHref({ isOnline: true }),
       description:
         "Widen the search and focus on tutors who can teach online from anywhere.",
     },
   ],
-  quickLinks: ["GCSE Tutors", "A-Level Tutors", "Browse all tutors"],
+  quickLinks: [
+    {
+      label: "GCSE Tutors",
+      href: tutorSearchHref({ level: levelKey("ACADEMIC", 3) }),
+    },
+    {
+      label: "A-Level Tutors",
+      href: tutorSearchHref({ level: levelKey("ACADEMIC", 4) }),
+    },
+    { label: "Browse all tutors", href: tutorSearchHref() },
+  ],
 } as const;
 
 export const homePlatformBenefitsCopy = {

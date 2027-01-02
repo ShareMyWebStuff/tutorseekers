@@ -75,7 +75,7 @@ Phase 6
 
 Original design (31 December 2026)
 - Dave asked for the header, footer, home page and colour theme of **[co-uk]**. This replaces the theme, logo and header rules in Phase 1. The favicon and app icons come from the picture Dave supplied.
-- Links and buttons to pages that are not built use `PlaceholderLink` and stay on the page. Only Home, Sign In, Sign Up, Become a Tutor, the FAQs and the legal pages lead anywhere. The hero's search button does nothing yet.
+- Links and buttons to pages that are not built use `PlaceholderLink` and stay on the page. Only Home, Sign In, Sign Up, Become a Tutor, the FAQs and the legal pages lead anywhere. The hero's search button did nothing until the tutor search was built (below).
 - The home page and the logo take signed-in people to the dashboard (later the activity center), as the original did with its member area.
 - `subject_level_groups` says which levels each subject has, from the original seed. Subject categories are still left out: nothing uses them.
 - Some original colours miss WCAG AA for small text: grey and teal text, and white on orange. They were kept so the design matches. `tests/e2e/helpers.ts` lists them, and everything else is still checked.
@@ -149,7 +149,7 @@ Profile pages (1 January 2027)
 - It shows a preferred name and town, never a county, full name, address or postcode. Only approved titles, words, photos, videos and qualifications appear, and never a certificate or a note. `src/lib/profile/public.ts` decides all of this.
 - Admins, banned people and anyone who has not verified their email have no such page.
 - "Last online" is saved at most every five minutes, in `profiles.last_online_at`. People who have not been back since it was added show when they joined. Your own page still says "Now".
-- Booking requests and "Back to Search" on that page are placeholders, as those parts are not built. Messages, favourites and visits were added on 2 January 2027 (below).
+- Booking requests on that page are placeholders, as that part is not built. "Back to Search" works since the tutor search was added (below). Messages, favourites and visits were added on 2 January 2027 (below).
 - A tutor's "Teacher", "Student" and "Degree" answers are their own word, as on the original. "DBS Verified" is ours: it needs a certificate that an admin approved and that is still in date.
 - The original kept the tips pages under Profile Visits. Ours are `/member/{user id}/profile/tips` for tutors and `/guide` for families, as the profile is what leads there. The tips page uses the profile's own checklist, because the original's two lists gave different percentages.
 - Admins check things at `/admin/verify/{what}`: photos, videos, titles, About sections, qualifications and DBS certificates, the longest wait first. One page does them all; the original had a page for each. They approve each one, or send it back with a note that only its owner sees.
@@ -169,7 +169,7 @@ Profile Visits and Favourites (2 January 2027)
 - Only visits to tutors' pages are saved. The original also saved tutors' visits to families, but never showed them to anyone.
 - Tutors cannot save other tutors. The original let them, but then had no page that showed them.
 - Admins' visits and favourites are never shown to tutors. The original listed them as "Member". Banned people are left out too.
-- The lists show a town but no county, as only the town may be shown. There are no ratings or "Top Rated", as reviews are not built. "Find a Tutor" is a placeholder.
+- The lists show a town but no county, as only the town may be shown. There are no ratings or "Top Rated", as reviews are not built. "Find a Tutor" leads to the tutor search (below).
 - "New" means the last 24 hours on both pages. On the original every favourite said "New", however old.
 - The tip that a photo brings "up to 3x more favourites" was reworded, as nothing backs it up.
 
@@ -223,10 +223,27 @@ Phase 8
 - Next.js was adding its own text to `AGENTS.md` whenever the site ran, so that is switched off.
 - The search says "the 50 closest" when it reaches that limit, because in a city they are all within a few miles.
 
+Tutor search (2 January 2027)
+- `/tutor-search` copies the page of **[co-uk]**: subject, level, location, lesson start, the same filters, and 20 tutors a page. The header, footer, home page and hero search lead to it. Anyone can use it, as anyone can open a tutor's page.
+- Every choice is in the address, so a search can be shared and the back button works. A full postcode is shortened to its sector (`M20 2RN` to `M20 2`) before it gets there.
+- A location finds tutors whose **town** is within 15 miles, plus everyone who teaches online. Measuring from a tutor's postcode would be more exact, but repeated searches could then work out where they live.
+- Tutors who typed their town by hand have no known place, so a location only finds them if they teach online. A place we do not know gives online tutors only, and says so.
+- "Tutor online" now shows only online tutors (the original ignored it), and the top price means "£150 or more" (the original hid dearer tutors).
+- Lesson Starting can be blank. With a date, day or time, only tutors with free time that week are shown, leaving out time off. Without a date it means the next seven days.
+- There are no ratings, as reviews are not built. Results come nearest first, or by who was online last when there is no location.
+- Cards show a town but no county. "All our tutors are verified" became "Look for the DBS tick", as it was not true.
+- The original's older `/search` and `/subjects` pages are left out, as its own menu no longer used them.
+
+Made-up users for testing (2 January 2027)
+- `npm run db:seed:test-users` adds 100 tutors, 100 parents and 100 students, as the original did, in Byfleet, Woking and Guildford. They use `@example.com` addresses, so no real person gets an email. The password is printed.
+- It refuses to run on production, as anyone with the code knows the password.
+- Running it again puts their profiles back as they were. Messages, visits and favourites stay, and nobody else is touched.
+- They also have weekly availability, which the original lacked, so those filters can be tried. Payment details are left out, as there is nowhere to keep them yet.
+
 ## Known limitations
 
 - Never run for real: Railway, Cloudflare and Resend. `TODO-DAVE.md` has the steps.
-- The 50-place limit reaches only 1.6 miles in central London and 3.8 miles in south Manchester. The full 15 miles is only covered in remote areas. A future tutor search should measure the distance to tutors, not use this list.
+- The 50-place limit reaches only 1.6 miles in central London and 3.8 miles in south Manchester. The full 15 miles is only covered in remote areas. The tutor search measures the distance to tutors, so it does not have this limit.
 - The legal pages are drafts. The original wording describes things this site does not do yet, such as payments, tutor checks and recorded lessons.
 - Tutors cannot yet prove their ID or address, or ask for references. Those steps are shown on their verification page, but lead nowhere.
 - People cannot yet change their phone number or full address, or close their account, and old accounts are not deleted automatically.
@@ -239,7 +256,7 @@ Phase 8
 1. Get staging running, and test the emails and visitor limits there.
 2. The other verification steps: ID, address and references.
 3. Edit personal details, change password and close account.
-4. Tutor search by subject and distance.
+4. Booking lessons, and reviews, which the tutor search can then show and sort by.
 
 ## Stack
 

@@ -1,8 +1,9 @@
-import { PlaceholderLink } from "@/components/placeholder-link";
+import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { homeCtaBandCopy } from "@/lib/landing/copy";
 import { primaryCtaClass } from "@/lib/landing/cta-styles";
+import { TUTOR_SEARCH_PATH } from "@/lib/search/criteria";
 import { cn } from "@/lib/utils";
 
 export function CtaBandSection() {
@@ -20,7 +21,8 @@ export function CtaBandSection() {
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:items-end">
-              <PlaceholderLink
+              <Link
+                href={TUTOR_SEARCH_PATH}
                 className={cn(
                   buttonVariants({ size: "lg" }),
                   "min-w-[13rem]",
@@ -28,7 +30,7 @@ export function CtaBandSection() {
                 )}
               >
                 {homeCtaBandCopy.cta}
-              </PlaceholderLink>
+              </Link>
               <p className="text-sm leading-6 text-primary-foreground/78">
                 {homeCtaBandCopy.supportingNote}
               </p>

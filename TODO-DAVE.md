@@ -61,6 +61,9 @@ Until the secrets exist, the deploy skips itself and the checks still run.
       tutors can see which parents, students and tutors looked at their profile,
       and which families saved them. Families are not told on the site either.
       Decide whether they should be.
+- [ ] **Tutor search in the privacy policy:** it does not yet say that anyone,
+      signed in or not, can find tutors by subject, price, gender, country and
+      how near their town is.
 - [ ] **Messages and safeguarding:** tutors and students can now write to each
       other. Admins cannot read messages, there is no report button, and once
       both people delete a conversation it is gone for good. Decide with your

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, gt } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { profiles, tutorAvailability, timeOff } from "@/db/schema";
 import {
@@ -7,7 +7,9 @@ import {
   MAX_TIME_OFF,
   overlaps,
   ukNow,
+  weekOf,
   type Availability,
+  type AvailabilityDay,
   type AvailabilityInput,
   type TimeOff,
   type TimeOffInput,
@@ -20,8 +22,17 @@ export async function getAvailability(
   userId: string,
   from: Connection = db,
 ): Promise<Availability[]> {
+  const rows = await readAvailability(
+    eq(tutorAvailability.userId, userId),
+    from,
+  );
+  return rows.map(({ entry }) => entry);
+}
+
+async function readAvailability(whose: SQL, from: Connection = db) {
   const rows = await from
     .select({
+      userId: tutorAvailability.userId,
       id: tutorAvailability.id,
       startDate: tutorAvailability.startDate,
       endDate: tutorAvailability.endDate,
@@ -31,18 +42,46 @@ export async function getAvailability(
       bookingMode: tutorAvailability.bookingMode,
     })
     .from(tutorAvailability)
-    .where(eq(tutorAvailability.userId, userId))
+    .where(whose)
     .orderBy(
       asc(tutorAvailability.startDate),
       asc(tutorAvailability.startTime),
       asc(tutorAvailability.id),
     );
-  return rows.map((row) => ({
-    ...row,
-    // The database adds seconds.
-    startTime: row.startTime.slice(0, 5),
-    endTime: row.endTime.slice(0, 5),
+  return rows.map(({ userId, ...row }) => ({
+    userId,
+    entry: {
+      ...row,
+      // The database adds seconds.
+      startTime: row.startTime.slice(0, 5),
+      endTime: row.endTime.slice(0, 5),
+    },
   }));
+}
+
+/** The seven days from a date, for each tutor who has any availability. */
+export async function getWeeks(
+  userIds: string[],
+  first: string,
+): Promise<Map<string, AvailabilityDay[]>> {
+  if (userIds.length === 0) return new Map();
+  const [available, away] = await Promise.all([
+    readAvailability(inArray(tutorAvailability.userId, userIds)),
+    readTimeOff(inArray(timeOff.userId, userIds)),
+  ]);
+  const awayOf = Map.groupBy(away, ({ userId }) => userId);
+  return new Map(
+    [...Map.groupBy(available, ({ userId }) => userId)].map(
+      ([userId, rows]) => [
+        userId,
+        weekOf(
+          first,
+          rows.map(({ entry }) => entry),
+          (awayOf.get(userId) ?? []).map(({ entry }) => entry),
+        ),
+      ],
+    ),
+  );
 }
 
 /** Answers with a message if it cannot be saved. */
@@ -92,22 +131,32 @@ export async function getTimeOff(
   userId: string,
   from: Connection = db,
 ): Promise<TimeOff[]> {
+  const rows = await readTimeOff(eq(timeOff.userId, userId), from);
+  return rows.map(({ entry }) => entry);
+}
+
+/** Includes the notes, so never pass these rows on. */
+async function readTimeOff(whose: SQL, from: Connection = db) {
   const rows = await from
     .select({
+      userId: timeOff.userId,
       id: timeOff.id,
       startsAt: timeOff.startsAt,
       endsAt: timeOff.endsAt,
       note: timeOff.note,
     })
     .from(timeOff)
-    .where(and(eq(timeOff.userId, userId), gt(timeOff.endsAt, ukNow())))
+    .where(and(whose, gt(timeOff.endsAt, ukNow())))
     .orderBy(asc(timeOff.startsAt), asc(timeOff.id));
-  return rows.map(({ startsAt, endsAt, ...row }) => ({
-    ...row,
-    startDate: startsAt.slice(0, 10),
-    startTime: startsAt.slice(11, 16),
-    endDate: endsAt.slice(0, 10),
-    endTime: endsAt.slice(11, 16),
+  return rows.map(({ userId, startsAt, endsAt, ...row }) => ({
+    userId,
+    entry: {
+      ...row,
+      startDate: startsAt.slice(0, 10),
+      startTime: startsAt.slice(11, 16),
+      endDate: endsAt.slice(0, 10),
+      endTime: endsAt.slice(11, 16),
+    },
   }));
 }
 

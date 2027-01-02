@@ -6,12 +6,13 @@ import {
   LaptopMinimal,
   Microscope,
 } from "lucide-react";
+import Link from "next/link";
 import { FeatureGrid } from "@/components/landing/feature-grid";
 import { SectionHeading } from "@/components/landing/section-heading";
-import { PlaceholderLink } from "@/components/placeholder-link";
 import { buttonVariants } from "@/components/ui/button";
 import { featuredSearchesCopy } from "@/lib/landing/copy";
 import { primaryCtaClass, pillClass } from "@/lib/landing/cta-styles";
+import { TUTOR_SEARCH_PATH } from "@/lib/search/criteria";
 import { cn } from "@/lib/utils";
 
 const featuredSearchIcons = [
@@ -48,27 +49,29 @@ export function FeaturedSearchesSection() {
         />
 
         <div className="mt-10 flex justify-center">
-          <PlaceholderLink
+          <Link
+            href={TUTOR_SEARCH_PATH}
             className={cn(
               buttonVariants({ size: "lg" }),
               `min-w-[13.5rem] ${primaryCtaClass}`,
             )}
           >
             Find tutors
-          </PlaceholderLink>
+          </Link>
         </div>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          {featuredSearchesCopy.quickLinks.map((link) => (
-            <PlaceholderLink
-              key={link}
+          {featuredSearchesCopy.quickLinks.map(({ label, href }) => (
+            <Link
+              key={label}
+              href={href}
               className={cn(
                 buttonVariants({ variant: "secondary" }),
                 pillClass,
               )}
             >
-              {link}
-            </PlaceholderLink>
+              {label}
+            </Link>
           ))}
         </div>
       </div>

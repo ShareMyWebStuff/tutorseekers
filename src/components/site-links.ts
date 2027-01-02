@@ -1,9 +1,17 @@
-/** Menu entries whose pages are not built yet. */
-export const resourceLinks = [
-  "Knowledge Centre",
-  "Video Courses",
-  "Tutor Courses",
-  "Blogs",
+import { tutorSearchHref } from "@/lib/search/criteria";
+
+/** No `href` when the page is not built yet. */
+export type SiteLink = { label: string; href?: string };
+
+export const resourceLinks: SiteLink[] = [
+  { label: "Knowledge Centre" },
+  { label: "Video Courses" },
+  { label: "Tutor Courses" },
+  { label: "Blogs" },
 ];
 
-export const searchLinks = ["Courses", "Tutor Search", "Maths Tutors"];
+export const searchLinks: SiteLink[] = [
+  { label: "Courses" },
+  { label: "Tutor Search", href: tutorSearchHref() },
+  { label: "Maths Tutors", href: tutorSearchHref({ subject: "maths" }) },
+];

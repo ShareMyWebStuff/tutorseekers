@@ -10,6 +10,11 @@ import { canFavourite, findFavourites } from "@/lib/profile/favourites";
 import { getPublicProfile, getPublicTeaching } from "@/lib/profile/public";
 import { recordVisit } from "@/lib/profile/visits";
 import {
+  parseTutorSearch,
+  tutorSearchHref,
+  tutorSearchQuery,
+} from "@/lib/search/criteria";
+import {
   currentUser,
   favouritesPath,
   profilePath,
@@ -30,9 +35,10 @@ export default async function PublicProfilePage({
   if (!profile) notFound();
   const { id, role } = profile;
   const isOwn = viewer?.id === id;
-  const { week, from } = await searchParams;
+  const { week, from, search } = await searchParams;
   const monday = chosenWeek(week);
-  const cameFrom = viewer ? listPage(viewer, from) : undefined;
+  const cameFrom =
+    (viewer && listPage(viewer, from)) ?? searchPage(from, search);
   const isFavourite =
     viewer && canFavourite(viewer)
       ? (await findFavourites(viewer.id, [id])).has(id)
@@ -44,10 +50,7 @@ export default async function PublicProfilePage({
       {isOwn ? (
         <BackLink label="Back to My Profile" href={profilePath(id)} />
       ) : (
-        <BackLink
-          label={cameFrom?.label ?? "Back to Search"}
-          href={cameFrom?.href}
-        />
+        <BackLink label={cameFrom.label} href={cameFrom.href} />
       )}
       {isOwn ? (
         <p className="flex items-start gap-3 rounded-xl border border-brand-teal-line bg-brand-teal-soft px-4 py-3 text-sm font-medium">
@@ -64,7 +67,7 @@ export default async function PublicProfilePage({
         <PublicTutor
           profile={profile}
           teaching={await getPublicTeaching(id, monday)}
-          weekLinks={weekLinks(publicProfilePath(id), monday, cameFrom?.from)}
+          weekLinks={weekLinks(publicProfilePath(id), monday, cameFrom.query)}
           contact={isOwn ? "own" : viewer ? "ready" : "hidden"}
           isFavourite={isFavourite}
         />
@@ -78,11 +81,28 @@ export default async function PublicProfilePage({
 /** The list someone opened this page from, to lead back to it. */
 function listPage({ id, role }: CurrentUser, from: unknown) {
   if (from === "favourites") {
-    return { from, label: "Back to Favourites", href: favouritesPath(id) };
+    return {
+      query: { from },
+      label: "Back to Favourites",
+      href: favouritesPath(id),
+    };
   }
   if (from === "profile-visits") {
     const label =
       role === "tutor" ? "Back to Profile Visits" : "Back to My Tutors";
-    return { from, label, href: profileVisitsPath(id) };
+    return { query: { from }, label, href: profileVisitsPath(id) };
   }
+}
+
+/** Read and written again, so a link can only ever lead to our own search. */
+function searchPage(from: unknown, search: unknown) {
+  const isKnown = from === "search" && typeof search === "string";
+  const wanted = parseTutorSearch(
+    Object.fromEntries(new URLSearchParams(isKnown ? search : "")),
+  );
+  return {
+    query: isKnown ? { from, search: tutorSearchQuery(wanted) } : undefined,
+    label: "Back to Search",
+    href: tutorSearchHref(wanted),
+  };
 }

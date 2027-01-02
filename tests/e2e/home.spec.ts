@@ -45,8 +45,6 @@ test("the hero search offers real subjects and their levels", async ({
   await expect(page.getByLabel("Location / lesson mode")).toHaveValue(
     "Online tutors only",
   );
-  await search.click();
-  await expect(page).toHaveURL("/");
 
   // Choosing another subject clears the level.
   await subject.fill("violin");
@@ -56,6 +54,14 @@ test("the hero search offers real subjects and their levels", async ({
   await expect(
     page.getByRole("option", { name: "Initial Grade" }),
   ).toBeVisible();
+  await page.getByRole("option", { name: "Initial Grade" }).click();
+  await search.click();
+  await expect(page).toHaveURL(
+    /^[^?]+\/tutor-search\?subject=violin&level=MUSICAL_GRADE_INIT_1_8%3A1&locationMode=online$/,
+  );
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Violin Initial Grade Tutors",
+  );
 });
 
 test("only links to pages that exist lead anywhere", async ({ page }) => {
@@ -65,7 +71,10 @@ test("only links to pages that exist lead anywhere", async ({ page }) => {
   const targets = await page
     .locator("a")
     .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-  const inside = targets.filter((href) => href !== "#main");
+  // Searches for a subject all lead to the same page.
+  const inside = targets
+    .filter((href) => href !== "#main")
+    .map((href) => href?.replace(/^(\/tutor-search)\?.*/, "$1"));
   expect(new Set(inside)).toEqual(
     new Set([
       "#",
@@ -73,6 +82,7 @@ test("only links to pages that exist lead anywhere", async ({ page }) => {
       "/sign-in",
       "/sign-up",
       "/become-a-tutor",
+      "/tutor-search",
       "/company/legal/terms",
       "/company/legal/privacy",
       "/company/legal/cookie",

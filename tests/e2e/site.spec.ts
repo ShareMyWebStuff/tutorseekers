@@ -15,6 +15,7 @@ import {
 for (const path of [
   "/",
   "/become-a-tutor",
+  "/tutor-search",
   "/company/legal/terms",
   "/company/legal/privacy",
   "/company/legal/cookie",

@@ -2,7 +2,8 @@
 
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { PlaceholderLink } from "@/components/placeholder-link";
+import { MaybeLink } from "@/components/maybe-link";
+import type { SiteLink } from "@/components/site-links";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +13,7 @@ export function SiteHeaderDropdown({
   items,
 }: {
   label: string;
-  items: string[];
+  items: SiteLink[];
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
@@ -50,14 +51,15 @@ export function SiteHeaderDropdown({
           isOpen ? "visible opacity-100" : "invisible opacity-0",
         )}
       >
-        {items.map((item) => (
-          <li key={item}>
-            <PlaceholderLink
+        {items.map(({ label, href }) => (
+          <li key={label}>
+            <MaybeLink
+              href={href}
               className="block rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-brand-teal/8 hover:text-brand-teal focus:bg-brand-teal/8 focus:outline-none"
               onClick={close}
             >
-              {item}
-            </PlaceholderLink>
+              {label}
+            </MaybeLink>
           </li>
         ))}
       </ul>
