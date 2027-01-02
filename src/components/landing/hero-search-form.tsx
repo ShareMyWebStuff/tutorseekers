@@ -1,29 +1,21 @@
 "use client";
 
-import { ChevronDown, Search } from "lucide-react";
+import { Search } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
+import { LevelOptions, levelNamesOf } from "@/components/level-options";
+import { LocationBox } from "@/components/search/location-box";
 import { SubjectSearch } from "@/components/subject-search";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import {
   Select,
   SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import { primaryCtaClass } from "@/lib/landing/cta-styles";
-import { levelKey, type Subject, type SubjectCatalogue } from "@/lib/subjects";
+import { subjectSlug, tutorSearchHref } from "@/lib/search/criteria";
+import type { Subject, SubjectCatalogue } from "@/lib/subjects";
 import { cn } from "@/lib/utils";
 
 const labelClass = "mb-2 block text-sm font-semibold text-muted-foreground";
@@ -32,6 +24,7 @@ const controlClass =
 
 export function HeroSearchForm({ catalogue }: { catalogue: SubjectCatalogue }) {
   const id = useId();
+  const router = useRouter();
   const [subject, setSubject] = useState<Subject | null>(null);
   const [level, setLevel] = useState<string | null>(null);
   const [online, setOnline] = useState(false);
@@ -40,11 +33,7 @@ export function HeroSearchForm({ catalogue }: { catalogue: SubjectCatalogue }) {
   const groups = catalogue.levelGroups.filter((group) =>
     subject?.groupCodes.includes(group.code),
   );
-  const levelNames = new Map(
-    groups.flatMap(({ code, levels }) =>
-      levels.map(({ position, name }) => [levelKey(code, position), name]),
-    ),
-  );
+  const levelNames = levelNamesOf(groups);
   const hasSeveralLevels = levelNames.size > 1;
   if (hasSeveralLevels) levelNames.set("all", "All levels");
 
@@ -62,8 +51,20 @@ export function HeroSearchForm({ catalogue }: { catalogue: SubjectCatalogue }) {
   return (
     <form
       className="grid grid-cols-1 gap-4 md:grid-cols-2 md:items-end lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)_minmax(0,1.15fr)_auto]"
-      // The results page is not built yet, so searching stays here.
-      onSubmit={(event) => event.preventDefault()}
+      // Before the page's scripts arrive, this keeps a postcode out of the address.
+      method="post"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!ready) return;
+        router.push(
+          tutorSearchHref({
+            subject: subjectSlug(subject.name),
+            level: level === "all" ? null : level,
+            isOnline: online,
+            location: postcode,
+          }),
+        );
+      }}
       noValidate
     >
       <div>
@@ -97,26 +98,7 @@ export function HeroSearchForm({ catalogue }: { catalogue: SubjectCatalogue }) {
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {hasSeveralLevels ? (
-              <>
-                <SelectItem value="all">All levels</SelectItem>
-                <SelectSeparator />
-              </>
-            ) : null}
-            {groups.map((group, index) => (
-              <SelectGroup key={group.code}>
-                {index > 0 ? <SelectSeparator /> : null}
-                <SelectLabel>{group.name}</SelectLabel>
-                {group.levels.map(({ position, name }) => (
-                  <SelectItem
-                    key={position}
-                    value={levelKey(group.code, position)}
-                  >
-                    {name}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            ))}
+            <LevelOptions groups={groups} hasAll={hasSeveralLevels} />
           </SelectContent>
         </Select>
       </div>
@@ -125,41 +107,19 @@ export function HeroSearchForm({ catalogue }: { catalogue: SubjectCatalogue }) {
         <label className={labelClass} htmlFor={`${id}-location`}>
           Location / lesson mode
         </label>
-        <div className="relative">
-          <Input
-            id={`${id}-location`}
-            className={cn(controlClass, "px-3 pr-11")}
-            placeholder="e.g. London postcode"
-            autoComplete="off"
-            value={online ? "Online tutors only" : postcode}
-            readOnly={online}
-            onChange={(event) => setPostcode(event.target.value)}
-          />
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-2xl text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              aria-label="Location mode"
-            >
-              <ChevronDown className="size-4" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuRadioGroup
-                value={online ? "online" : "postcode"}
-                onValueChange={(value) => {
-                  setOnline(value === "online");
-                  setPostcode("");
-                }}
-              >
-                <DropdownMenuRadioItem value="postcode" closeOnClick>
-                  Use a postcode
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="online" closeOnClick>
-                  Online tutors only
-                </DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+        <LocationBox
+          id={`${id}-location`}
+          className={cn(controlClass, "px-3")}
+          placeholder="e.g. London postcode"
+          onlineLabel="Online tutors only"
+          placeLabel="Use a postcode"
+          isOnline={online}
+          location={postcode}
+          onChange={(next) => {
+            setOnline(next.isOnline);
+            setPostcode(next.location);
+          }}
+        />
       </div>
 
       <Button

@@ -1,12 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PlaceholderLink } from "@/components/placeholder-link";
+import { MaybeLink } from "@/components/maybe-link";
+import type { SiteLink } from "@/components/site-links";
 import { legalDocNames, legalDocs, legalPath } from "@/lib/legal-docs";
-
-type FooterLink = { label: string; href?: string };
+import {
+  subjectSlug,
+  TUTOR_SEARCH_PATH,
+  tutorSearchHref,
+} from "@/lib/search/criteria";
 
 /** Pages that are not built yet. */
-const placeholders = (...labels: string[]): FooterLink[] =>
+const placeholders = (...labels: string[]): SiteLink[] =>
   labels.map((label) => ({ label }));
 
 const linkClass =
@@ -26,12 +30,10 @@ const groups = [
   },
   {
     title: "For Families",
-    links: placeholders(
-      "Find a Tutor",
-      "Knowledge Centre",
-      "Blogs",
-      "Questions & Answers",
-    ),
+    links: [
+      { label: "Find a Tutor", href: TUTOR_SEARCH_PATH },
+      ...placeholders("Knowledge Centre", "Blogs", "Questions & Answers"),
+    ],
   },
   {
     title: "For Tutors",
@@ -42,14 +44,17 @@ const groups = [
   },
   {
     title: "Popular Subjects",
-    links: placeholders(
+    links: [
       "Maths",
       "English",
       "Biology",
       "Chemistry",
       "Physics",
       "French",
-    ),
+    ].map((label) => ({
+      label,
+      href: tutorSearchHref({ subject: subjectSlug(label) }),
+    })),
   },
 ];
 
@@ -82,15 +87,9 @@ export function SiteFooter() {
               <ul className="mt-4 space-y-2">
                 {group.links.map(({ label, href }) => (
                   <li key={label}>
-                    {href ? (
-                      <Link href={href} className={linkClass}>
-                        {label}
-                      </Link>
-                    ) : (
-                      <PlaceholderLink className={linkClass}>
-                        {label}
-                      </PlaceholderLink>
-                    )}
+                    <MaybeLink href={href} className={linkClass}>
+                      {label}
+                    </MaybeLink>
                   </li>
                 ))}
               </ul>

@@ -84,9 +84,14 @@ export function chosenWeek(value: unknown): string {
 }
 
 /** Where a page's buttons for other weeks lead. None before this week. */
-export function weekLinks(path: string, monday: string, from?: string) {
+export function weekLinks(
+  path: string,
+  monday: string,
+  /** What else the address says. */
+  query?: Record<string, string>,
+) {
   const to = (date: string) =>
-    `${path}?week=${date}${from ? `&from=${from}` : ""}`;
+    `${path}?${new URLSearchParams({ week: date, ...query })}`;
   return {
     previousHref:
       monday > weekStart(ukToday()) ? to(addDays(monday, -7)) : undefined,

@@ -1,12 +1,12 @@
-import { sql, type SQL } from "drizzle-orm";
+import { sql, type SQL, type SQLWrapper } from "drizzle-orm";
 import { db } from "@/db";
 import { parsePoint, type Point } from "@/db/geography";
 import { places, postcodeDistricts, postcodes } from "@/db/schema";
 import { parsePostcode } from "./postcode";
 
 /**
- * The one place postcodes are looked up, for the places search, sign-up and
- * future tutor searches. It only uses our own database.
+ * The one place postcodes and towns are looked up, for the places search,
+ * sign-up and the tutor search. It only uses our own database.
  */
 
 export const SEARCH_MILES = 15;
@@ -95,8 +95,39 @@ async function position(query: SQL): Promise<Point | null> {
 const toGeography = ({ longitude, latitude }: Point) =>
   sql`ST_SetSRID(ST_MakePoint(${longitude}, ${latitude}), 4326)::geography`;
 
-const isNear = (location: Point) =>
-  sql`ST_DWithin(${places.location}, ${toGeography(location)}, ${SEARCH_METRES})`;
+/** Whether a position is within 15 miles of somewhere. */
+export const isNear = (
+  location: Point,
+  position: SQLWrapper = places.location,
+) => sql`ST_DWithin(${position}, ${toGeography(location)}, ${SEARCH_METRES})`;
+
+export const metresFrom = (
+  location: Point,
+  position: SQLWrapper = places.location,
+) => sql<number>`ST_Distance(${position}, ${toGeography(location)})`;
+
+/** The biggest town with this name, or whose name starts with it. */
+export async function findTown(name: string) {
+  const start = name.trim().toLowerCase();
+  if (start.length < 3) return null;
+  const town = sql`lower(${places.asciiName})`;
+  const [found] = await db
+    .select({
+      geonameId: places.geonameId,
+      label: places.label,
+      location: places.location,
+    })
+    .from(places)
+    .where(
+      sql`${places.countryCode} = ${COUNTRY} AND ${places.active}
+        AND ${town} LIKE ${`${start.replace(/[\\%_]/g, "\\$&")}%`}`,
+    )
+    .orderBy(
+      sql`${town} = ${start} DESC, ${places.population} DESC, ${places.geonameId}`,
+    )
+    .limit(1);
+  return found ?? null;
+}
 
 export type NearbyPlace = {
   geonameId: number;
@@ -109,7 +140,7 @@ export type NearbyPlace = {
 export async function findNearbyPlaces(
   location: Point,
 ): Promise<NearbyPlace[]> {
-  const distance = sql<number>`ST_Distance(${places.location}, ${toGeography(location)})`;
+  const distance = metresFrom(location);
   const rows = await db
     .select({
       geonameId: places.geonameId,

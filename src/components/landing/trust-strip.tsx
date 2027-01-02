@@ -1,10 +1,11 @@
 import { MessageSquareText, SearchCheck, Star } from "lucide-react";
 import { SectionHeading } from "@/components/landing/section-heading";
-import { PlaceholderLink } from "@/components/placeholder-link";
+import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { homeConfidenceSectionCopy } from "@/lib/landing/copy";
 import { primaryCtaClass } from "@/lib/landing/cta-styles";
+import { TUTOR_SEARCH_PATH } from "@/lib/search/criteria";
 import { cn } from "@/lib/utils";
 
 const confidenceIcons = [SearchCheck, Star, MessageSquareText] as const;
@@ -60,7 +61,8 @@ export function TrustStripSection() {
         </div>
 
         <div className="mt-8 flex justify-center">
-          <PlaceholderLink
+          <Link
+            href={TUTOR_SEARCH_PATH}
             title={homeConfidenceSectionCopy.primaryCta.title}
             aria-label={homeConfidenceSectionCopy.primaryCta.ariaLabel}
             className={cn(
@@ -69,7 +71,7 @@ export function TrustStripSection() {
             )}
           >
             {homeConfidenceSectionCopy.primaryCta.label}
-          </PlaceholderLink>
+          </Link>
         </div>
       </div>
     </section>

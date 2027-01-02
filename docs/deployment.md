@@ -198,6 +198,15 @@ It is safe to repeat whenever you want fresh data. It changes everything in one
 go, or nothing. It stops if the new files have over 10% fewer rows than last
 time. If you are sure they are right, add `--force`.
 
+## Made-up people on staging
+
+This adds 300 made-up people to staging, or puts them back as they were. Load the
+places first. It refuses to run on production, as their password is in the code.
+
+```bash
+npm run test-users:staging
+```
+
 ## Live notifications
 
 Soketi runs as its own service, **soketi**, and has no data to back up. If it

@@ -11,8 +11,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { PlaceholderLink } from "@/components/placeholder-link";
-import { resourceLinks, searchLinks } from "@/components/site-links";
+import { MaybeLink } from "@/components/maybe-link";
+import {
+  resourceLinks,
+  searchLinks,
+  type SiteLink,
+} from "@/components/site-links";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Sheet,
@@ -20,6 +24,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { TUTOR_SEARCH_PATH } from "@/lib/search/criteria";
 import { cn } from "@/lib/utils";
 
 const outlineClass =
@@ -108,9 +113,13 @@ export function SiteMobileMenu({
               {isSignedIn ? (
                 <Section label="Search" items={searchLinks} onChoose={close} />
               ) : (
-                <PlaceholderLink onClick={close} className={itemClass}>
+                <Link
+                  href={TUTOR_SEARCH_PATH}
+                  onClick={close}
+                  className={itemClass}
+                >
                   Find a Tutor
-                </PlaceholderLink>
+                </Link>
               )}
               <Section
                 label={isSignedIn ? "Services" : "Resources"}
@@ -131,7 +140,7 @@ function Section({
   onChoose,
 }: {
   label: string;
-  items: string[];
+  items: SiteLink[];
   onChoose: () => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -149,14 +158,15 @@ function Section({
       </button>
       {isOpen ? (
         <div className="mt-1 ml-3 space-y-1 border-l pl-3">
-          {items.map((item) => (
-            <PlaceholderLink
-              key={item}
+          {items.map(({ label, href }) => (
+            <MaybeLink
+              key={label}
+              href={href}
               onClick={onChoose}
               className="block rounded-md px-2 py-1.5 text-sm hover:bg-primary-hover"
             >
-              {item}
-            </PlaceholderLink>
+              {label}
+            </MaybeLink>
           ))}
         </div>
       ) : null}

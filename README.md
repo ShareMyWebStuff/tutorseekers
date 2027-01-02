@@ -32,6 +32,18 @@ minutes. Until then, sign-up asks for a typed town, and searches find nothing.
 npm run geonames:import -- GB
 ```
 
+**Made-up people** for trying the tutor search and messages: 100 tutors, 100
+parents and 100 students. Load the places first, so that searching by location
+finds them.
+
+```bash
+npm run db:seed:test-users
+```
+
+Sign in as `tutor1@example.com`, `parent1@example.com` or `student1@example.com`
+(up to 100) with the password it prints. You can run it again at any time to put
+them back as they were.
+
 **Live notifications** come from Soketi, which `npm run db:up` also starts. Sign in,
 leave the page open, then run this to see one arrive:
 

@@ -139,6 +139,8 @@ export async function getPeople(ids: string[]) {
         travelMiles: profiles.travelMiles,
         teachesOnline: profiles.teachesOnline,
         qualifiedTeacher: profiles.qualifiedTeacher,
+        inEducation: profiles.inEducation,
+        hasDegree: profiles.hasDegree,
         createdAt: profiles.createdAt,
         lastOnlineAt: profiles.lastOnlineAt,
         photoId: profileMedia.id,

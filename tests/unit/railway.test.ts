@@ -73,7 +73,7 @@ it("names the environment in every command, and can never delete", () => {
   const commands = Object.entries(packageJson.scripts).filter(([, script]) =>
     script.includes("railway "),
   );
-  expect(commands).toHaveLength(4);
+  expect(commands).toHaveLength(5);
   for (const [name, script] of commands) {
     const environment = name.split(":")[1];
     for (const command of script.split(" && ")) {

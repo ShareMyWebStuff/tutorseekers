@@ -5,20 +5,21 @@ and decisions are in `PLAN.md`. Things only Dave can do are in `TODO-DAVE.md`.
 
 ## Commands
 
-| Command                                   | What it does                              |
-| ----------------------------------------- | ----------------------------------------- |
-| `npm run dev`                             | Run the site at http://localhost:3000     |
-| `npm run check`                           | Formatting, lint, types and tests         |
-| `npm run build`                           | Production build                          |
-| `npm run format`                          | Fix formatting                            |
-| `npm run db:up` / `db:down`               | Start or stop PostGIS and Soketi (Docker) |
-| `npm run db:generate`                     | Write a migration after a schema change   |
-| `npm run db:migrate` / `db:seed`          | Apply migrations / load the fixed lists   |
-| `npm run test:e2e`                        | Playwright journeys                       |
-| `npm run geonames:import -- GB`           | Load places and postcodes                 |
-| `npm run admin:grant -- user@example.com` | Make a verified user an admin             |
-| `npm run notify:test -- user@example.com` | Send a test live notification             |
-| `npm run email:preview`                   | Preview the emails at port 3001           |
+| Command                                   | What it does                                |
+| ----------------------------------------- | ------------------------------------------- |
+| `npm run dev`                             | Run the site at http://localhost:3000       |
+| `npm run check`                           | Formatting, lint, types and tests           |
+| `npm run build`                           | Production build                            |
+| `npm run format`                          | Fix formatting                              |
+| `npm run db:up` / `db:down`               | Start or stop PostGIS and Soketi (Docker)   |
+| `npm run db:generate`                     | Write a migration after a schema change     |
+| `npm run db:migrate` / `db:seed`          | Apply migrations / load the fixed lists     |
+| `npm run db:seed:test-users`              | Add 300 made-up people, never on production |
+| `npm run test:e2e`                        | Playwright journeys                         |
+| `npm run geonames:import -- GB`           | Load places and postcodes                   |
+| `npm run admin:grant -- user@example.com` | Make a verified user an admin               |
+| `npm run notify:test -- user@example.com` | Send a test live notification               |
+| `npm run email:preview`                   | Preview the emails at port 3001             |
 
 `npm run check` needs the local database running.
 
@@ -27,7 +28,7 @@ and decisions are in `PLAN.md`. Things only Dave can do are in `TODO-DAVE.md`.
 ```
 .railway/railway.ts   Railway infrastructure
 .github/workflows/    verify.yml (pull requests), ship.yml (deploys)
-data/                 CSV files for seeding: subjects and languages
+data/                 CSV files for seeding, and photos for the made-up people
 docs/deployment.md    Releases, secrets, rollback and backups
 docs/dns.md           Domain names, and the DNS records to leave alone
 drizzle/              SQL migrations (generated; do not edit once shipped)
@@ -58,6 +59,7 @@ tests/unit            No database; tests/db uses a real test database; tests/e2e
   only what is approved: never use `getOwnProfile()` for someone else's page.
 - What people may see of each other is decided in `src/lib/profile/public.ts`.
   Lists of people use its `isShown` and `getPeople()`.
+- The tutor search is in `src/lib/search`. It measures from a tutor's town, never their postcode.
 - To tell someone about something, call `notify()` in `src/lib/notifications.ts`
   after saving your change. It saves the notification and shows it live.
 - Messages between people are in `src/lib/messaging`. Each person deletes only their own copy.

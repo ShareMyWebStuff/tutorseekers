@@ -4,13 +4,13 @@ import { LogIn, LogOut, User, UserPlus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { PlaceholderLink } from "@/components/placeholder-link";
 import { SiteHeaderDropdown } from "@/components/site-header-dropdown";
 import { SiteHeaderNotifications } from "@/components/site-header-notifications";
 import { resourceLinks, searchLinks } from "@/components/site-links";
 import { SiteMobileMenu } from "@/components/site-mobile-menu";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { TUTOR_SEARCH_PATH } from "@/lib/search/criteria";
 import { cn } from "@/lib/utils";
 
 const ghostClass = cn(
@@ -113,9 +113,9 @@ export function SiteHeader() {
             </>
           ) : (
             <>
-              <PlaceholderLink className={navClass}>
+              <Link href={TUTOR_SEARCH_PATH} className={navClass}>
                 Find a Tutor
-              </PlaceholderLink>
+              </Link>
               <SiteHeaderDropdown label="Resources" items={resourceLinks} />
             </>
           )}

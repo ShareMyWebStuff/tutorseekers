@@ -7,11 +7,11 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
-import { PlaceholderLink } from "@/components/placeholder-link";
 import { buttonVariants } from "@/components/ui/button";
 import type { Favourites } from "@/lib/profile/favourites";
 import type { Person } from "@/lib/profile/public";
 import { formatRateRange } from "@/lib/profile/rates";
+import { TUTOR_SEARCH_PATH } from "@/lib/search/criteria";
 import { favouritesPath, publicProfilePath } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { RemoveFavourite } from "./favourite-button";
@@ -94,13 +94,12 @@ export function SavedTutors({
   );
 }
 
-/** Tutor search is not built yet. */
 function FindTutor({ label, className }: { label: string; className: string }) {
   return (
-    <PlaceholderLink className={className}>
+    <Link href={TUTOR_SEARCH_PATH} className={className}>
       <Search aria-hidden="true" />
       {label}
-    </PlaceholderLink>
+    </Link>
   );
 }
 
